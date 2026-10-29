@@ -1,0 +1,205 @@
+// Before/after screenshots: the same states rendered from two builds, compared pixel by pixel.
+//   node scripts/snapshots.mjs capture ref  work/snap/ref    original prototype (reference/index.html)
+//   node scripts/snapshots.mjs capture dist work/snap/new    production build (run `npm run build` first)
+//   node scripts/snapshots.mjs compare work/snap/ref work/snap/new
+// `npm run snapshots` does all of it (build + both captures + compare).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
+import pixelmatch from 'pixelmatch';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+
+// The prototype is an HTML fragment: the host it was published on wrapped it in this skeleton.
+const SKELETON = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>';
+
+function serve(target) {
+  const roots = target === 'ref' ? [path.join(ROOT, 'public'), ROOT] : [path.join(ROOT, 'dist')];
+  const server = http.createServer((req, res) => {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p === '/' || p === '/index.html') {
+      if (target === 'ref') {
+        res.writeHead(200, { 'content-type': TYPES['.html'] });
+        return res.end(SKELETON + fs.readFileSync(path.join(ROOT, 'reference/index.html'), 'utf8') + '</body></html>');
+      }
+    }
+    for (const r of roots) {
+      const f = path.join(r, p === '/' ? 'index.html' : p);
+      if (f.startsWith(r) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+        res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+        return fs.createReadStream(f).pipe(res);
+      }
+    }
+    res.writeHead(404); res.end();
+  });
+  return new Promise(ok => server.listen(0, '127.0.0.1', () => ok(server)));
+}
+
+// v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}
+const tok = (o = {}) => {
+  const d = { A: 'leon-7120', B: 'x', hm: '1530', fa: 270, se: 'yaz', we: 'acik', bl: 55, me: 'kaset1', vi: 'in', la: 'tr', sp: 50, co: 'pz0', ...o };
+  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co].join('-');
+};
+
+const DESK = { width: 1440, height: 1000, dpr: 1 };
+const DESK2 = { width: 1440, height: 1000, dpr: 2 };
+const MOB = { width: 390, height: 844, dpr: 2, mobile: true };
+
+const STATES = [
+  // time of day, inside, one screen fabric
+  ['in-0700-screen', tok({ hm: '0700', fa: 90 })],
+  ['in-1400-screen', tok({ hm: '1400' })],
+  ['in-1954-screen', tok({ hm: '1954' })],
+  ['in-2048-screen', tok({ hm: '2048' })],
+  ['in-2230-screen', tok({ hm: '2230' })],
+  ['in-1400-winter-south', tok({ hm: '1400', se: 'kis', fa: 180 })],
+  ['in-1400-overcast-north', tok({ hm: '1400', we: 'bulutlu', fa: 0, bl: 100 })],
+  // each fabric group, a light and a dark colour, several blind heights
+  ['in-screen-luna690-100', tok({ A: 'luna-690', hm: '1700', bl: 100 })],
+  ['in-screen-js8000-0', tok({ A: 'js-8000', hm: '1700', bl: 0 })],
+  ['in-tul-tr27-pattern', tok({ A: 'tr27-27400', hm: '1400', bl: 90 })],
+  ['in-tul-tr5-1954', tok({ A: 'tr5-5970', hm: '1954', bl: 80 })],
+  ['in-tul-vual-2230', tok({ A: 'vual-8710', hm: '2230', bl: 70 })],
+  ['in-duz-ma801-1400', tok({ A: 'ma-801', hm: '1400', bl: 90 })],
+  ['in-duz-nx945-1954', tok({ A: 'nx-945', hm: '1954', bl: 60 })],
+  ['in-stor-bu1000-1400', tok({ A: 'bu-1000', hm: '1400', bl: 100 })],
+  ['in-stor-bt7130-2048', tok({ A: 'bt-7130', hm: '2048', bl: 85 })],
+  // mechanism and cord
+  ['in-open-roll-white-ipcord', tok({ hm: '1400', me: 'acik0', co: 'ip3' })],
+  ['in-cassette-grey-metal-chrome', tok({ hm: '1954', me: 'kaset2', co: 'mz4' })],
+  ['in-open-roll-beige-metal', tok({ A: 'tr27-27500', hm: '1100', me: 'acik3', co: 'mz1', bl: 30 })],
+  // outside
+  ['out-1400-screen', tok({ hm: '1400', vi: 'out', bl: 80 })],
+  ['out-2230-screen', tok({ hm: '2230', vi: 'out', bl: 80 })],
+  ['out-2230-tul', tok({ A: 'tr5-5970', hm: '2230', vi: 'out', bl: 90 })],
+  ['out-2230-duz', tok({ A: 'ma-801', hm: '2230', vi: 'out', bl: 90 })],
+  ['out-2230-stor', tok({ A: 'bu-1000', hm: '2230', vi: 'out', bl: 100 })],
+  ['out-1954-stor', tok({ A: 'bt-7130', hm: '1954', vi: 'out', bl: 60 })],
+  // compare
+  ['cmp-screen-vs-stor', tok({ A: 'leon-7120', B: 'bu-1000', hm: '1400', bl: 90 })],
+  ['cmp-tul-vs-duz-split30-out', tok({ A: 'tr5-5970', B: 'ma-801', hm: '2230', vi: 'out', sp: 30, bl: 90 })],
+  ['cmp-en-2048', tok({ A: 'luna-610', B: 'luna-690', hm: '2048', la: 'en', sp: 70 })],
+  // language, theme, viewport
+  ['en-1400', tok({ hm: '1400', la: 'en' })],
+  ['en-dark-duz', tok({ A: 'nx-902', hm: '1954', la: 'en' }), { scheme: 'dark' }],
+  ['tr-dark', tok({ hm: '1400' }), { scheme: 'dark' }],
+  ['desk-dpr2-tul', tok({ A: 'tr34-3420', hm: '1400', bl: 90 }), { vp: DESK2 }],
+  ['mob-tr-1400', tok({ hm: '1400' }), { vp: MOB }],
+  ['mob-en-cmp', tok({ A: 'leon-7120', B: 'bm-7130', hm: '1954', la: 'en' }), { vp: MOB }],
+  ['mob-dark-out', tok({ A: 'tr8-8160', hm: '2230', vi: 'out', bl: 90 }), { vp: MOB, scheme: 'dark' }],
+  // panel interactions
+  ['backlit-screen', tok({ hm: '1400' }), { act: 'backlit' }],
+  ['backlit-tul', tok({ A: 'pj-10', hm: '1400' }), { act: 'backlit' }],
+  ['backlit-stor', tok({ A: 'bu-1000', hm: '1400' }), { act: 'backlit' }],
+  ['lens-screen', tok({ hm: '1400', bl: 90 }), { act: 'lens' }],
+  ['lens-tul-pattern', tok({ A: 'gaia-7000', hm: '1400', bl: 90 }), { act: 'lens' }],
+  ['samples-box', tok({ hm: '1400' }), { act: 'samples' }],
+  // the same states reached by clicking instead of by link
+  ['click-group-series-swatch', tok({ hm: '1400' }), { clicks: ['#cat button[data-v="stor"]', '#series button[data-i="12"]', '#swatches button[data-i="2"]'] }],
+  ['click-lang-view-facade', tok({ hm: '1954' }), { clicks: ['#lang button[data-v="en"]', '#view button[data-v="out"]', '#facade button[data-v="90"]', '#season button[data-v="kis"]'] }],
+  ['click-mech-cord', tok({ hm: '1400' }), { clicks: ['#mech button[data-v="acik"]', '#mcol button[data-i="2"]', '#cord button[data-v="mz"]', '#ccol button[data-i="1"]', '#cord button[data-v="ip"]'] }],
+  ['click-compare-side', tok({ hm: '1400' }), { clicks: ['#cmpBtn', '#cat button[data-v="tul"]', '#side button[data-v="A"]', '#cat button[data-v="duz"]'] }],
+  ['drag-blind', tok({ hm: '1400', bl: 20 }), { act: 'drag' }],
+  ['mob-drag-blind', tok({ hm: '1400', bl: 20 }), { act: 'drag', vp: MOB }],
+];
+
+const FONTS = path.join(ROOT, 'work/fontcache');
+async function cachedFont(route) {
+  const key = Buffer.from(route.request().url()).toString('base64url').slice(-120);
+  const f = path.join(FONTS, key);
+  if (fs.existsSync(f)) { const { headers, body } = JSON.parse(fs.readFileSync(f, 'utf8'));
+    return route.fulfill({ status: 200, headers, body: Buffer.from(body, 'base64') }); }
+  const r = await route.fetch(); const body = await r.body();
+  const headers = { 'content-type': r.headers()['content-type'], 'access-control-allow-origin': '*' };
+  fs.mkdirSync(FONTS, { recursive: true }); fs.writeFileSync(f, JSON.stringify({ headers, body: body.toString('base64') }));
+  return route.fulfill({ status: 200, headers, body });
+}
+
+async function settle(page) {
+  await page.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 30000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+async function capture(target, out) {
+  fs.mkdirSync(out, { recursive: true });
+  const server = target.startsWith('http') ? null : await serve(target);
+  const base = server ? `http://127.0.0.1:${server.address().port}/` : target;
+  // software rendering + cached web fonts: the same page gives the same pixels on every run
+  const browser = await chromium.launch({ channel: 'chrome',
+    args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu', '--disable-lcd-text', '--disable-partial-raster'] });
+  const report = {};
+  for (const [name, token, opt = {}] of STATES) {
+    const vp = opt.vp || DESK;
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr,
+      isMobile: !!vp.mobile, hasTouch: !!vp.mobile, colorScheme: opt.scheme || 'light', locale: 'tr-TR' });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, cachedFont);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text()); });
+    page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(r.status() + ' ' + r.url()); });
+    await page.goto(base + '#' + token);
+    await settle(page);
+    for (const sel of opt.clicks || []) { await page.click(sel); await settle(page); }
+    if (opt.act === 'drag') {
+      const b = await page.locator('#scene').boundingBox();
+      await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.3); await page.mouse.down();
+      await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5, { steps: 5 }); await page.mouse.up();
+      await settle(page);
+    }
+    if (opt.act === 'backlit') { await page.click('#lit button[data-v="back"]'); await settle(page); }
+    if (opt.act === 'samples') {
+      await page.click('#addSample');
+      await page.click('#swatches button[data-i="3"]'); await settle(page);
+      await page.click('#addSample');
+      await page.click('#sendSample'); await settle(page);
+    }
+    if (opt.act === 'lens') {
+      await page.click('#lensBtn');
+      const b = await page.locator('#scene').boundingBox();
+      await page.mouse.move(b.x + b.width * 0.42, b.y + b.height * 0.45);
+      await settle(page);
+    }
+    const hscroll = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    await page.screenshot({ path: path.join(out, name + '.png'), fullPage: true, animations: 'disabled', caret: 'hide' });
+    report[name] = { errors, hscroll };
+    await ctx.close();
+    process.stdout.write('.');
+  }
+  await browser.close(); server?.close();
+  fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
+  const bad = Object.entries(report).filter(([, r]) => r.errors.length || r.hscroll);
+  console.log(`\n${target}: ${STATES.length} görüntü → ${out}` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
+}
+
+function compare(a, b) {
+  const diffDir = path.join(b, 'diff'); fs.mkdirSync(diffDir, { recursive: true });
+  let fail = 0;
+  for (const [name] of STATES) {
+    const A = PNG.sync.read(fs.readFileSync(path.join(a, name + '.png')));
+    const B = PNG.sync.read(fs.readFileSync(path.join(b, name + '.png')));
+    if (A.width !== B.width || A.height !== B.height) { console.log(`✗ ${name}: boyut farklı ${A.width}×${A.height} / ${B.width}×${B.height}`); fail++; continue; }
+    const D = new PNG({ width: A.width, height: A.height });
+    const n = pixelmatch(A.data, B.data, D.data, A.width, A.height, { threshold: 0 });
+    if (n) { fs.writeFileSync(path.join(diffDir, name + '.png'), PNG.sync.write(D)); fail++; }
+    console.log(`${n ? '✗' : '✓'} ${name}: ${n} farklı piksel (${(100 * n / (A.width * A.height)).toFixed(4)} %)`);
+  }
+  console.log(fail ? `\n${fail} durumda fark var → ${diffDir}` : `\nTüm ${STATES.length} durum piksel piksel aynı.`);
+  return fail;
+}
+
+const [cmd, x, y] = process.argv.slice(2);
+if (cmd === 'capture') await capture(x, y);
+else if (cmd === 'compare') process.exit(compare(x, y) ? 1 : 0);
+else {
+  await capture('ref', 'work/snap/ref');
+  await capture('dist', 'work/snap/new');
+  process.exit(compare('work/snap/ref', 'work/snap/new') ? 1 : 0);
+}

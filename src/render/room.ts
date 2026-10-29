@@ -1,0 +1,92 @@
+/* Room effects shared by every product type: photo blend, sun patch on the floor, glow behind the glass,
+   light leaking round an opaque fabric. */
+import { R, blurC, blurX, patchC, patchX } from './context';
+import { W, H, FAB, SCENE, projF, type Rect } from '../data/scene';
+import { clamp, css, type RGB } from '../util';
+import type { Sun, Blend } from '../light/sun';
+
+export function drawBlend(pb: number, keyA: string, keyB: string) {
+  const ctx = R.ctx, photos = R.photos;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(photos[keyA], 0, 0, W, H);
+  if (pb > 0.001 && keyB !== keyA) { ctx.globalAlpha = pb; ctx.drawImage(photos[keyB], 0, 0, W, H); ctx.globalAlpha = 1; }
+}
+/* blurred copy of the scene, for the colour of the light behind the glass */
+export function blurCopy(keyA: string, keyB: string, t: number) {
+  blurX.globalAlpha = 1; blurX.drawImage(R.photos[keyA], 0, 0, blurC.width, blurC.height);
+  if (t > 0.001 && keyB !== keyA) { blurX.globalAlpha = t; blurX.drawImage(R.photos[keyB], 0, 0, blurC.width, blurC.height); blurX.globalAlpha = 1; }
+}
+export function drawRoom(pb: Blend) {
+  drawBlend(pb.t, pb.a, pb.b);
+  blurCopy(pb.a, pb.b, pb.t);
+}
+/* outside: night photo with the day photo over it */
+export function drawFacade(day: number) {
+  const ctx = R.ctx, { day: D, night: N } = SCENE.outside;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(R.photos[N], 0, 0, W, H);
+  if (day > 0.001) { ctx.globalAlpha = day; ctx.drawImage(R.photos[D], 0, 0, W, H); ctx.globalAlpha = 1; }
+  blurCopy(N, D, day);
+}
+
+/* sunlight through the window onto the floor, between heights h1 and h2 (m) of the window opening */
+export function sunPatch(e: Sun, h1: number, h2: number, color: RGB, alpha: number) {
+  if (e.direct <= 0 || alpha <= 0.004 || h2 <= h1) return;
+  const ctx = R.ctx, A = SCENE.sunArea;
+  const ta = Math.tan(Math.max(3, e.alt) * Math.PI / 180), tr = Math.tan(clamp(e.rel, -78, 78) * Math.PI / 180);
+  const pt = (X: number, h: number) => { const D = Math.min(4.6, h / ta); return projF(X - D * tr, 0, D); };
+  const p = [pt(-1.13, h2), pt(1.13, h2), pt(1.13, h1), pt(-1.13, h1)];
+  patchX.setTransform(1, 0, 0, 1, 0, 0); patchX.clearRect(0, 0, patchC.width, patchC.height);
+  patchX.setTransform(patchC.width / W, 0, 0, patchC.height / H, 0, 0);
+  patchX.fillStyle = css(color, 1); patchX.beginPath(); p.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
+  // mullion shadow
+  patchX.globalCompositeOperation = 'destination-out'; patchX.fillStyle = 'rgba(0,0,0,.9)';
+  const m = [pt(-0.025, h2), pt(0.025, h2), pt(0.025, h1), pt(-0.025, h1)]; patchX.beginPath(); m.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
+  // feather the sides so the patch never ends in a hard edge near the sofa or the plant
+  patchX.globalCompositeOperation = 'destination-in';
+  const fm = patchX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
+  patchX.fillStyle = fm; patchX.fillRect(0, 0, W, H);
+  patchX.globalCompositeOperation = 'source-over';
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(A.x0, A.y0); ctx.lineTo(A.x1, A.y0); ctx.lineTo(A.x1, H); ctx.lineTo(A.x0, H); ctx.closePath(); ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha; ctx.drawImage(patchC, 0, 0, W, H);
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * 0.32; ctx.drawImage(patchC, 0, 0, W, H);
+  ctx.restore();
+}
+
+/* smooth glow per pane: average brightness behind the glass, as a soft vertical gradient,
+   tinted by the yarn colour (diffuse transmission carries no image detail) */
+export function paneGlow(panes: Rect[], rgb: RGB, warm?: boolean) {
+  const ctx = R.ctx;
+  const d = blurX.getImageData(0, 0, blurC.width, blurC.height).data, bw = blurC.width, sx = bw / W, sy = blurC.height / H;
+  for (const p of panes) {
+    const g = ctx.createLinearGradient(0, p[1], 0, p[3]);
+    for (let i = 0; i <= 4; i++) {
+      const y = Math.min(blurC.height - 1, Math.round((p[1] + (p[3] - p[1]) * i / 4) * sy));
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let x = Math.round(p[0] * sx); x <= Math.round(p[2] * sx); x++) { const k = (y * bw + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
+      const lum = (0.2126 * r + 0.7152 * gg + 0.0722 * b) / n / 255;
+      g.addColorStop(i / 4, warm ? css([rgb[0] * r / n / 255 * 1.6, rgb[1] * gg / n / 255 * 1.6, rgb[2] * b / n / 255 * 1.6]) : css([rgb[0] * lum * 1.1, rgb[1] * lum * 1.1, rgb[2] * lum * 1.1]));
+    }
+    ctx.fillStyle = g; ctx.fillRect(p[0], p[1], p[2] - p[0], p[3] - p[1]);
+  }
+}
+
+/* opaque fabric: light escapes only around the sides and glows on the wall */
+export function lightLeak(k: number, y0: number, y1: number) {
+  if (k < 0.02 || y1 - y0 < 4) return;
+  const ctx = R.ctx;
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const N = 24, hh = (y1 - y0) / N;
+  for (const [xe, dir] of [[FAB.x0, -1], [FAB.x1, 1]]) {
+    for (let i = 0; i < N; i++) {
+      const t = (i + 0.5) / N, a = k * Math.pow(Math.sin(Math.PI * t), 0.7); // fades out at top and bottom
+      const g = ctx.createLinearGradient(xe, 0, xe + dir * 46, 0);
+      g.addColorStop(0, `rgba(255,244,226,${0.34 * a})`); g.addColorStop(0.3, `rgba(255,244,226,${0.12 * a})`); g.addColorStop(1, 'rgba(255,244,226,0)');
+      ctx.fillStyle = g; ctx.fillRect(Math.min(xe, xe + dir * 46), y0 + i * hh, 46, hh + 0.5);
+      ctx.fillStyle = `rgba(255,248,236,${0.3 * a})`; ctx.fillRect(dir < 0 ? xe - 1.5 : xe, y0 + i * hh, 1.5, hh + 0.5);
+    }
+  }
+  ctx.restore();
+}

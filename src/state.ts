@@ -1,0 +1,34 @@
+/* The single global state. sel.A / sel.B are the two fabrics; `series` / `color` point at the side being edited. */
+import { SERIES } from './data/catalog';
+import { MECH_COLORS } from './data/options';
+import { i18n } from './i18n';
+
+export interface Sel { series: number; color: number }
+export const state = {
+  product: 'stor', // product type (roller blind); fabric group is SERIES[..].cat
+  hour: 15.5, facade: 270, season: 'yaz', weather: 'acik', blind: 0.55, view: 'in', lit: 'front', mech: 'kaset', mcol: 1, cord: 'pz', ccol: 0,
+  sel: { A: { series: 3, color: 1 }, B: { series: 3, color: 4 } } as Record<'A' | 'B', Sel>, side: 'A' as 'A' | 'B', cmp: false, split: 0.5,
+  get series() { return this.sel[this.side].series }, set series(v) { this.sel[this.side].series = v },
+  get color() { return this.sel[this.side].color }, set color(v) { this.sel[this.side].color = v },
+};
+try {
+  const s = JSON.parse(localStorage.getItem('oba-isik') || 'null');
+  const ok = x => x && SERIES[x.series] && SERIES[x.series].colors[x.color];
+  if (s && s.sel) { if (ok(s.sel.A)) state.sel.A = { series: s.sel.A.series, color: s.sel.A.color }; if (ok(s.sel.B)) state.sel.B = { series: s.sel.B.series, color: s.sel.B.color }; }
+  if (s && typeof s.mcol === 'number' && MECH_COLORS[s.mcol]) state.mcol = s.mcol;
+  if (s && ['pz', 'mz', 'ip'].includes(s.cord) && typeof s.ccol === 'number' && s.ccol >= 0 && s.ccol < 5 && (s.ccol < 4 || s.cord === 'mz')) { state.cord = s.cord; state.ccol = s.ccol; }
+  if (s && (s.mech === 'kaset' || s.mech === 'acik')) state.mech = s.mech;
+} catch (e) { }
+
+/* sample box (max 3 fabric ids) */
+export const box = { samples: [] as string[] };
+try { box.samples = JSON.parse(localStorage.getItem('oba-numune') || '[]').filter(x => typeof x === 'string').slice(0, 3); } catch (e) { }
+
+export function withSide<T>(side: 'A' | 'B', fn: () => T): T { const keep = state.side; state.side = side; try { return fn(); } finally { state.side = keep; } }
+
+export function save() {
+  try {
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol }));
+    localStorage.setItem('oba-lang', i18n.lang);
+  } catch (e) { }
+}

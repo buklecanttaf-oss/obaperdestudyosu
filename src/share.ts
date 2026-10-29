@@ -1,0 +1,42 @@
+/* Share link: the whole view as one #token.
+   v1-{A fabric}-{B fabric|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}
+   New fields go at the END so old links keep opening. */
+import { state } from './state';
+import { clamp } from './util';
+import { ID2, idOf } from './data/catalog';
+import { MECH_COLORS, cordColOk } from './data/options';
+import { i18n } from './i18n';
+
+export const SHARE_BASE = 'https://claude.ai/artifact/LUXerFoQGz2fJxTW29ED5g'; // replace with the live address
+
+export function token() {
+  const m = Math.round(state.hour * 60);
+  return ['v1', idOf(state.sel.A), state.cmp ? idOf(state.sel.B) : 'x', String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'),
+    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol].join('-');
+}
+export function applyToken(tok: string) {
+  const p = String(tok || '').replace(/^#/, '').split('-'); if (p[0] !== 'v1') return false;
+  let i = 1; const take = () => p[i++];
+  const fab = () => { const k = take(); if (k === 'x') return null; const id = k + '-' + take(); return ID2[id] ? { series: ID2[id][0], color: ID2[id][1] } : undefined; };
+  const A = fab(), B = fab(); if (!A) return false;
+  const hm = take(), fa = +take(), se = take(), we = take(), bl = +take(), me = take() || '', vi = take(), la = take(), sp = +take(), co = take() || '';
+  const cm = /^(pz|mz|ip)(\d)$/.exec(co); if (cm && cordColOk(cm[1], +cm[2])) { state.cord = cm[1]; state.ccol = +cm[2]; }
+  state.sel.A = A; if (B) { state.sel.B = B; } state.cmp = !!B; state.side = state.cmp ? state.side : 'A';
+  if (/^\d{4}$/.test(hm)) state.hour = clamp(+hm.slice(0, 2) + (+hm.slice(2)) / 60, 5, 23);
+  if ([0, 90, 180, 270].includes(fa)) state.facade = fa;
+  if (se === 'yaz' || se === 'kis') state.season = se;
+  if (we === 'acik' || we === 'bulutlu') state.weather = we;
+  if (bl >= 0 && bl <= 100) state.blind = bl / 100;
+  const mm = /^(kaset|acik)(\d)$/.exec(me); if (mm && MECH_COLORS[+mm[2]]) { state.mech = mm[1]; state.mcol = +mm[2]; }
+  if (vi === 'in' || vi === 'out') state.view = vi;
+  if (la === 'tr' || la === 'en') i18n.lang = la;
+  if (sp >= 8 && sp <= 92) state.split = sp / 100;
+  return true;
+}
+
+let hashTimer = 0;
+export const hash = { last: '' };
+export function queueHash() {
+  clearTimeout(hashTimer); hashTimer = window.setTimeout(() => { const tk = token(); if (tk === hash.last) return; hash.last = tk;
+    try { if (location.hash !== '#' + tk) location.replace('#' + tk); } catch (e) { } }, 400);
+}

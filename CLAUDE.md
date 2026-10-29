@@ -12,8 +12,9 @@ etkileşimli bir web sitesi. Amaç müşterinin **"görmeden almam"** itirazın�
 Hedef kitle: **mimarlar** (teknik veri, karşılaştırma, paylaşılabilir seçim) ve **global son kullanıcılar**
 (etkileyici, ikna edici deneyim, numune talebi). Site TR ve EN.
 
-Şu an elimizde çalışan bir **konsept prototip** var (`index.html`). Bir sonraki aşama: kod tabanını
-düzenlemek, yeni ürün modellerini eklemek ve canlıya almak.
+Elimizde çalışan bir **konsept prototip** var. Tek dosyalık ilk hâli (`reference/index.html`) Vite + TypeScript
+modüllerine taşındı (§3); görünüm piksel piksel aynı kaldı. Sıradaki adımlar: yeni kumaş kategorileri
+(ek kataloglar), yeni ürün modelleri ve canlıya alma.
 
 ## 2. Mevcut özellikler (korunmalı)
 
@@ -37,29 +38,55 @@ düzenlemek, yeni ürün modellerini eklemek ve canlıya almak.
 ## 3. Dosya yapısı (şu an)
 
 ```
-index.html          Tek dosya: HTML + CSS + JS (~1100 satır). Tüm mantık ve kumaş verisi burada.
-photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
-tex/<kod>.jpg       Katalog numunesi kırpımı (300 dpi'ın %80'i). Panel küçük resmi, loupe, büyüteç, desenli tüller.
-tilehi/<kod>.jpg    Sahnede kullanılan dikişsiz karo (tam numune genişliği, 4 sıra istif).
-tools/              Doku üretim ve kontrol betikleri (Python). legacy/ = kullanılmış kırpma koordinatları.
+index.html                 HTML iskeleti (öğe id'leri JS'in kullandığı adlar; değiştirmeyin)
+src/main.ts                başlatma; window.__oba = araçlar/konsol için iç değişkenler
+src/styles.css             tüm CSS
+src/data/fabrics.json      37 seri / 201 renk: katalog teknik tablosu + renk başına rgb (bir satır = bir seri)
+src/data/categories.json   kumaş grupları (tül, screen, düz, blackout…) ve ışık modelleri (§4.4)
+src/data/catalog.ts        yukarıdaki iki dosyayı yükler; SERIES, CAT, ID2
+src/data/scenes.json       oda/cephe: ölçülmüş sabitler + fotoğraf ışık değerleri (PH); scene.ts yükler
+src/data/options.ts        mekanizma ve zincir renkleri
+src/i18n/{tr,en}.json      arayüz metinleri; index.ts: t(), tv(), pct(), mname()
+src/state.ts               tek global durum, withSide, localStorage
+src/share.ts               paylaşım token'ı (token / applyToken), SHARE_BASE
+src/light/sun.ts           güneş konumu, fotoğraf karışımı (keyframes, photoBlend, blendStats)
+src/light/fabric.ts        fabric() kumaş ışık modeli
+src/render/context.ts      R: ortak çizim bağlamı (R.ctx, R.pattern, R.photos, R.ready), ara canvas'lar
+src/render/scene.ts        render(), drawScene; karşılaştırma bölmesi
+src/render/room.ts         ürünlerden bağımsız oda efektleri: sunPatch, paneGlow, lightLeak, fotoğraf karışımı
+src/render/fabric.ts       doku: patFor, stepDown, mirrorTile, fabricLayer (moiré kuralları)
+src/render/mechanism.ts    kasa/rulo/braket, alt çubuk, mixTint
+src/render/cord.ts         zincir / ip
+src/render/lens.ts         büyüteç
+src/render/backlit.ts      panel yakın çekimi, "Işığa tut"
+src/products/types.ts      ProductRenderer arayüzü
+src/products/roller.ts     stor perde (şu an tek ürün tipi)
+src/products/index.ts      ürün tipi kaydı
+src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.ts, events.ts
+public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
+public/tex/<kod>.jpg       Katalog numunesi kırpımı (300 dpi'ın %80'i). Panel küçük resmi, loupe, büyüteç, desenli tüller.
+public/tilehi/<kod>.jpg    Sahnede kullanılan dikişsiz karo (tam numune genişliği, 4 sıra istif).
+reference/index.html       taşıma öncesi tek dosyalık prototip (karşılaştırma için; değiştirmeyin)
+scripts/snapshots.mjs      önce/sonra ekran görüntüsü karşılaştırması (§4.8)
+tools/                     Doku üretim ve kontrol betikleri (Python). legacy/ = kullanılmış kırpma koordinatları.
 ```
 
 Kumaş kodu biçimi: `<seri anahtarı>-<renk kodu>`, ör. `leon-7120`, `bu-1000`, `tr27-27400`.
 
-**Önemli:** Sayfa `file://` ile açılırsa tarayıcı canvas'ta `getImageData` engeller ("Işığa tut", ışık
-hesapları bozulur). Her zaman yerel sunucuyla çalıştırın: VS Code **Live Server** eklentisi,
-`npx serve .` ya da `python -m http.server 8000`.
+**Çalıştırma:** `npm install` (bir kez), sonra `npm run dev` → http://localhost:5173. Canlı sürüm: `npm run build`
+→ `dist/` klasörü (göreli yollar; bir alt klasörde de çalışır). `index.html`'i çift tıklayarak açmak çalışmaz.
 
-## 4. Mimari — index.html nasıl çalışıyor
+## 4. Mimari — nasıl çalışıyor
 
 ### 4.1 Koordinat sistemi
 Tüm çizim, sahne fotoğrafının orijinal piksel uzayında yapılır: `W=2528, H=1696`. Canvas,
-`ctx.setTransform(cv.width/W, …)` ile ölçeklenir. Ölçülmüş sabitler:
+`ctx.setTransform(cv.width/W, …)` ile ölçeklenir. Ölçülmüş sabitler `src/data/scenes.json` içinde:
 - `FAB` — kumaşın sol/sağ kenarı ve en alt noktası (`x0:726, x1:1802, bot:1143`)
 - `CAS` — kasa kutusu (`y0:281, y1:327`)
 - `PANES` — iç mekanda iki cam bölmesi; `XPANES` — dış cephede iki cam bölmesi
-- `projF(X,Y,D)` — zemin projeksiyonu (metre → piksel), güneş lekesi için
-Yeni bir oda/mekan eklenirse bu sabitler o fotoğraf için yeniden ölçülmeli (mekan başına bir nesne yapın).
+- `floor` + `projF(X,Y,D)` — zemin projeksiyonu (metre → piksel), güneş lekesi için; `sunArea` lekenin düşebileceği zemin
+- `chainBottom`, `facadeGlow` — zincirin alt ucu, gece cepheye vuran sıcak ışığın merkezi
+Yeni bir oda/mekan eklenirse bu sabitler o fotoğraf için yeniden ölçülüp `scenes.json`'a yeni bir kayıt olarak girilmeli.
 
 ### 4.2 Fotoğraf karışımı
 `PH` her fotoğrafın ölçülmüş ışık değerlerini tutar (`sky`, `room`, `roomRGB`, `day`, `lamp`).
@@ -72,18 +99,29 @@ Yeni bir oda/mekan eklenirse bu sabitler o fotoğraf için yeniden ölçülmeli 
 - Türetilenler: `view` (dışarıyı görme), `glare`, `privDay`, `privNight`.
 - `ofKnown:false` olan değerler **tahminidir** ve arayüzde "tahmini" etiketiyle gösterilmek zorundadır.
 
-### 4.4 Grup davranışları (`s.cat`)
-| cat | Ürün | İçeriden | Dışarıdan (gece) |
-|---|---|---|---|
-| `tul` | Tül stor | dışarısı sisli görünür; `pat:true` olan desenli seriler tam numuneyle aynalanarak döşenir | kişi seçilir |
-| `screen` | Screen stor | dışarısı ince görünür, açık renk parlar | kişi seçilir |
-| `duz` | Düz stor (ışık geçirgen) | görüş kapalı, ışık panosu gibi parlar (`paneGlow`) | sıcak parlar, kişi görünmez |
-| `stor` | Blackout | opak, oda kararır, kenar sızıntısı (`lightLeak`) | opak, cephedeki ışık söner |
+### 4.4 Kumaş grupları (`s.cat`) ve ışık modelleri
+Gruplar `src/data/categories.json`'dadır: ad (TR/EN), teknik tablodaki ürün adı, altyazıdaki isim ve **ışık modeli**
+(`light`). Kod grup adına değil modele bakar (`f.model`), bu yüzden yeni bir grup = bu dosyaya bir kayıt +
+`fabrics.json`'a serileri. Modeller: `open` (açıklık oranlı: tül, screen), `diffuse` (ışık geçirgen, görüş kapalı:
+düz), `opaque` (blackout). Gerçekten yeni bir ışık davranışı gerekiyorsa yeni bir model eklenir.
 
-### 4.5 Çizim sırası — `drawInside(e,f)`
-fotoğraf karışımı → oda kararması (`dim`) → zemin güneş lekesi (`sunPatch`) → kumaş katmanı
+| cat | light | Ürün | İçeriden | Dışarıdan (gece) |
+|---|---|---|---|---|
+| `tul` | open | Tül stor | dışarısı sisli görünür; `pat:true` olan desenli seriler tam numuneyle aynalanarak döşenir | kişi seçilir |
+| `screen` | open | Screen stor | dışarısı ince görünür, açık renk parlar | kişi seçilir |
+| `duz` | diffuse | Düz stor (ışık geçirgen) | görüş kapalı, ışık panosu gibi parlar (`paneGlow`) | sıcak parlar, kişi görünmez |
+| `stor` | opaque | Blackout | opak, oda kararır, kenar sızıntısı (`lightLeak`) | opak, cephedeki ışık söner |
+
+### 4.5 Çizim sırası ve ürün tipleri
+Ürün **tipi** (`state.product`: stor, ileride plise, jaluzi…) kumaş grubundan ayrıdır. Her tip bir
+`ProductRenderer` sağlar (`src/products/types.ts`): `drawInside`, `drawOutside`, `lightThrough` (odaya giren gün
+ışığı payı), `fabricArea` (büyüteç), `dragTo` (sahnede sürükleme), `controls`. Yeni tip = yeni dosya +
+`src/products/index.ts`'e kayıt. Oda efektleri (`sunPatch`, `paneGlow`, `lightLeak`) `src/render/room.ts`'te ortaktır.
+
+Stor perde (`roller.ts`), içeriden: fotoğraf karışımı (`drawRoom`) → oda kararması (`dim`) → zemin güneş lekesi (`sunPatch`) → kumaş katmanı
 (`fabricLayer` + önden ışık + cam arkası ışık geçişi + etek cebi + kenar gölgesi) → alt çubuk (`drawRail`)
-→ kasa/rulo (`drawMechanism`) → zincir (`drawChain`). `drawOutside(e,f)` dış cephe için benzeri.
+→ kasa/rulo (`drawMechanism`) → zincir (`drawChain`). Dışarıdan: `drawFacade` → `roller.drawOutside`.
+Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx`'i geçici olarak kendi canvas'larına çevirir.
 
 ### 4.6 Gerçekçilik kuralları (bunlar zor kazanıldı — bozmayın)
 1. **Işık bir kez uygulanır.** Önden ışık = ışık rengi (kromatiklik, %45 korunur) × ışık seviyesi
@@ -99,10 +137,18 @@ fotoğraf karışımı → oda kararması (`dim`) → zemin güneş lekesi (`sun
 6. Değişiklikten sonra **görsel kontrol** yapın: farklı saatler (14:00, 19:54, 20:48, 22:30), iç/dış bakış,
    her ürün grubundan birkaç kumaş. Toplu kontrol: `tools/contact_sheet.py`.
 
+### 4.8 Önce/sonra kontrolü — `npm run snapshots`
+`scripts/snapshots.mjs` 47 durumu (saatler, iç/dış, her gruptan kumaşlar, karşılaştırma, büyüteç, "Işığa tut",
+TR/EN, mobil 390 px, koyu tema, tıklama ve sürükleme) `reference/index.html` ve yeni build üzerinde çeker ve
+piksel piksel karşılaştırır; farkları `work/snap/new/diff/`'e kırmızıyla yazar, konsol hatası ve yatay kaydırmayı
+raporlar. Tarayıcı GPU'suz ve fontlar önbellekten çalışır; aynı sayfa her seferinde aynı pikselleri verir.
+Görünümü **bilerek** değiştiren işlerde (yeni ürün, yeni kategori) fark beklenir: farkın yalnızca beklenen yerde
+olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
+
 ### 4.7 Durum, dil, paylaşım
 - `state` — tek global durum. `state.sel.A/B` iki kumaş seçimi, `state.side` düzenlenen taraf;
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
-- `I18N.tr / I18N.en` + `t(key, vars)`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
+- `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
 - Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}`.
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE` canlı alan adıyla değiştirilmeli.
@@ -112,10 +158,12 @@ fotoğraf karışımı → oda kararması (`dim`) → zemin güneş lekesi (`sun
 1. Katalog PDF'ini `catalogs/` klasörüne koyun (git'e eklemeyin, büyük).
 2. Sayfa koordinatlarını belirleyip `specs/<grup>.json` yazın; `python tools/crop_swatches.py ...`
    (Oba katalog şablonu sabit: sol kolon x 83–471, sağ kolon 513–901; satırlar `tools/legacy/` içinde örnekli).
-3. `python tools/make_textures.py work/crops .` → `tex/` ve `tilehi/`.
-4. `crop_swatches.py`'nin ürettiği `rgb.json` değerlerini kumaş verisine ekleyin.
-5. Seri tanımı: `{k, name, cat, of, ofKnown, diff, comp, width, weight, thick, roll, fr, ab, codes:[…]}`
-   — katalogdaki teknik tabloyu birebir girin; olmayan değeri `null` bırakın, uydurmayın.
+3. `python tools/make_textures.py work/crops public` → `public/tex/` ve `public/tilehi/`.
+4. `crop_swatches.py`'nin ürettiği `rgb.json` değerlerini renklerin `rgb` alanına girin.
+5. `src/data/fabrics.json`'a bir satır: `{k, name, cat, of, ofKnown, diff?, pat?, comp, width, weight, thick, roll, fr, ab,
+   colors:[{code, rgb}]}` — katalogdaki teknik tabloyu birebir girin; olmayan değeri `null` bırakın, uydurmayın.
+   Yeni bir grupsa önce `src/data/categories.json`'a grubu ekleyin (§4.4). Seri sırası önemlidir: eski bağlantılar
+   kumaşı koduyla bulur ama localStorage seçimi sıra numarasıyla tutar — yeni serileri grubunun sonuna ekleyin.
 6. Kırpımları kontak sayfasıyla kontrol edin (etiket/çerçeve kalıntısı olmamalı), sonra sahnede kontrol edin.
 
 ## 6. Yol haritası

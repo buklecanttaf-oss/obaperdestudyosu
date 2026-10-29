@@ -1,13 +1,13 @@
 """300 dpi numune kırpımlarından sitenin kullandığı iki doku dosyasını üretir.
 
 Kullanım:
-  python tools/make_textures.py work/crops .
+  python tools/make_textures.py work/crops public
 
-  tex/<kod>.jpg     panel küçük resmi, yakın çekim (loupe), büyüteç ve desenli tüller için
+  public/tex/<kod>.jpg     panel küçük resmi, yakın çekim (loupe), büyüteç ve desenli tüller için
                     (300 dpi kırpımın %80'i)
-  tilehi/<kod>.jpg  sahnede kullanılan dikişsiz karo: numunenin TAM genişliği, büyütme yok,
+  public/tilehi/<kod>.jpg  sahnede kullanılan dikişsiz karo: numunenin TAM genişliği, büyütme yok,
                     ışık düzensizliği temizlenmiş, 4 sıra rastgele kaydırılarak istiflenmiş
-                    (tekrar fark edilmesin diye). index.html'de TILEK=0.28 bu ölçeğe göredir.
+                    (tekrar fark edilmesin diye). src/render/fabric.ts'de TILEK=0.28 bu ölçeğe göredir.
 
 Kural: karoyu asla küçük kare bir kesitten üretip büyütmeyin; düzensiz dokularda (Vera, Polka, JS)
 birkaç santimde bir tekrar eden yapay desen oluşur.

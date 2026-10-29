@@ -1,0 +1,68 @@
+/* Fabric texture on the scene. Two rules that were hard won (CLAUDE.md §4.6):
+   - no moiré: a texture is never shrunk in one step. stepDown() halves it in steps (each averages 2×2 pixels)
+     down to the exact device-pixel size it is drawn at, then it is drawn 1:1. The cache is cleared on resize.
+   - tiles are made from the full swatch width (tilehi/), never enlarged. */
+import { R, loadImage } from './context';
+import { W } from '../data/scene';
+import { css } from '../util';
+import { fabric, type Fabric } from '../light/fabric';
+import type { Color } from '../data/catalog';
+import { render } from './scene';
+
+const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
+const TILEK = 0.28; // tilehi: full-width swatch at 80 % of 300 dpi; 0.28 scene px per tile px
+
+const texCache: Record<string, Promise<HTMLImageElement>> = {};
+export function loadTex(c: Color) { if (!texCache[c.id]) texCache[c.id] = loadImage(c.file); return texCache[c.id]; }
+const tileHiCache: Record<string, Promise<HTMLImageElement>> = {};
+function loadTileHi(c: Color) { if (!tileHiCache[c.id]) tileHiCache[c.id] = loadImage('tilehi/' + c.id + '.jpg'); return tileHiCache[c.id]; }
+
+export function mirrorTile(im: HTMLImageElement, k: number) {
+  const w = Math.max(8, Math.round(im.width * k)), h = Math.max(8, Math.round(im.height * k));
+  const t = document.createElement('canvas'); t.width = w * 2; t.height = h * 2; const x = t.getContext('2d');
+  x.drawImage(im, 0, 0, w, h);
+  x.save(); x.translate(w * 2, 0); x.scale(-1, 1); x.drawImage(im, 0, 0, w, h); x.restore();
+  x.save(); x.translate(0, h * 2); x.scale(1, -1); x.drawImage(im, 0, 0, w, h); x.restore();
+  x.save(); x.translate(w * 2, h * 2); x.scale(-1, -1); x.drawImage(im, 0, 0, w, h); x.restore();
+  return t;
+}
+
+function stepDown(src: CanvasImageSource & { width: number; height: number }, tw: number, th: number) {
+  let c: any = src, w = src.width, h = src.height;
+  while (w / 2 >= tw * 1.0001 && h / 2 >= th * 1.0001) { const n = document.createElement('canvas'); n.width = Math.round(w / 2); n.height = Math.round(h / 2);
+    const x = n.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height); c = n; w = n.width; h = n.height; }
+  const o = document.createElement('canvas'); o.width = Math.max(2, Math.round(tw)); o.height = Math.max(2, Math.round(th));
+  const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); return o;
+}
+
+export const patCache: Record<string, CanvasPattern> = {};
+const patLoading: Record<string, boolean> = {};
+let patScale = 0;
+/* the scene pattern for a fabric, or null while it loads (render() runs again when it is ready) */
+export function patFor(f: Fabric): CanvasPattern | null {
+  const k = R.cv.width / W;
+  if (Math.abs(k - patScale) > 1e-4) { patScale = k; for (const id in patCache) delete patCache[id]; for (const id in patLoading) delete patLoading[id]; }
+  const id = f.c.id; if (patCache[id]) return patCache[id];
+  if (!patLoading[id]) { patLoading[id] = true;
+    const p = f.s.pat
+      ? loadTex(f.c).then(im => { const src = mirrorTile(im, 1), T = stepDown(src, src.width * PATK * k, src.height * PATK * k);
+          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(new DOMMatrix([PATK * src.width / T.width, 0, 0, PATK * src.height / T.height, 0, 0])); } catch (err) { } return q; })
+      : loadTileHi(f.c).then(im => { const T = stepDown(im, im.width * TILEK * k, im.height * TILEK * k);
+          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(new DOMMatrix([TILEK * im.width / T.width, 0, 0, TILEK * im.height / T.height, 0, 0])); } catch (err) { } return q; });
+    p.then(q => { if (Math.abs(k - patScale) > 1e-4) return; patCache[id] = q; render(); }).catch(() => { patLoading[id] = false; }); }
+  return null;
+}
+
+/* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores) */
+export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number) {
+  const ctx = R.ctx;
+  if (yBot - yTop < 1) return false;
+  ctx.save(); ctx.beginPath();
+  for (const r of clipRects) { const y0 = Math.max(r[1], yTop), y1 = Math.min(r[3], yBot); if (y1 > y0) ctx.rect(r[0], y0, r[2] - r[0], y1 - y0); }
+  ctx.clip();
+  ctx.globalAlpha = alpha;
+  if (R.pattern) { ctx.fillStyle = R.pattern; } else { ctx.fillStyle = css(fabric().c.rgb); }
+  ctx.fillRect(0, yTop, W, yBot - yTop);
+  ctx.globalAlpha = 1;
+  return true;
+}

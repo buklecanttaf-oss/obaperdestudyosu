@@ -1,0 +1,73 @@
+/* Caption under the scene, HUD, static texts. */
+import { state } from '../state';
+import { $, fmtH, pressGroup } from '../util';
+import { i18n, t, pct } from '../i18n';
+import { CAT } from '../data/catalog';
+import { product } from '../products';
+import type { Fabric } from '../light/fabric';
+import type { Sun } from '../light/sun';
+import { lens } from '../render/lens';
+
+export const word = (v: number) => { const w = t('words'); return v > 0.8 ? w[4] : v > 0.6 ? w[3] : v > 0.4 ? w[2] : v > 0.2 ? w[1] : w[0]; };
+export function lightPct(f: Fabric) { return f.blackout ? pct(0) : '≈ ' + pct(Math.round(f.Tv * 100)); }
+
+function caption(e: Sun, f: Fabric, r: any) {
+  const nm = `${f.s.name} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
+  const p = pct(Math.round(product().lightThrough(f) * 100));
+  if (f.blackout) {
+    if (state.view === 'in') return r.P.day < 0.12
+      ? (EN ? `<b>Night.</b> The lamp is on; ${nm} is lit from the front by the room and reads as a dense, opaque surface. Street lights and headlights stay outside.`
+           : `<b>Gece.</b> Lamba yanıyor; ${nm} odanın ışığıyla önden aydınlanan tok, opak bir yüzey. Sokak lambası ya da far ışığı içeri girmez.`)
+      : (EN ? `<b>${time}.</b> ${nm} blocks light; daylight only enters through the part left open, about <b>${p}</b>. Fully lowered, the room goes dark and light only leaks as a thin line at the fabric edges. A cassette and side channels reduce this further.`
+           : `<b>${time}.</b> ${nm} ışığı geçirmez; odaya giren gün ışığı yalnızca perdenin açık kalan kısmından, yaklaşık <b>${p}</b>. Tamamen indirildiğinde oda kararır, ışık sadece kumaş kenarlarından ince bir çizgi halinde sızar. Kasalı sistem ve yan profillerle bu sızıntı daha da azalır.`);
+    return r.Iin > 0.45
+      ? (EN ? `<b>Evening, lights on.</b> ${nm} blocks light, so people and furniture inside cannot be seen from outside; only a thin line of light shows at the edges. Full privacy at night.`
+           : `<b>Akşam, ışıklar açık.</b> ${nm} ışığı geçirmediği için içerideki kişi ve eşyalar dışarıdan görünmez; yalnızca kumaş kenarlarında ince bir ışık çizgisi seçilir. Tam gece mahremiyeti.`)
+      : (EN ? `<b>Daytime.</b> From outside ${nm} reads as an opaque surface; the room cannot be seen at any hour.`
+           : `<b>Gündüz.</b> ${nm} dışarıdan bakana opak bir yüzey olarak görünür; içerisi hiçbir saatte seçilmez.`);
+  }
+  let s = '';
+  if (state.view === 'in') {
+    if (r.P.day < 0.12) return EN ? `<b>Night.</b> The lamp is on; ${nm} is lit from the front by the room and looks like a ${f.L > 0.55 ? 'light, soft' : 'dark, dense'} surface. Switch to the “Outside” view to check privacy at night.`
+                              : `<b>Gece.</b> Lamba yanıyor; ${nm} odanın ışığıyla önden aydınlanıyor ve ${f.L > 0.55 ? 'açık, yumuşak' : 'koyu, tok'} bir yüzey gibi duruyor. Gece mahremiyetini görmek için “Dışarıdan” bakışa geçin.`;
+    if (f.model === 'diffuse') s = EN ? `<b>${time}.</b> About <b>${p}</b> of the daylight enters the room. ${nm} closes off the view but lets light through: in front of the glass it ${f.L > 0.6 ? 'glows softly like a light panel' : 'holds back more light because of its dark tone'}. The room stays bright and privacy is complete.`
+                            : `<b>${time}.</b> Gün ışığının yaklaşık <b>${p}</b>'i odaya giriyor. ${nm} görüşü tamamen kapatır ama ışığı geçirir: camın önünde ${f.L > 0.6 ? 'arkadan aydınlanıp yumuşak bir ışık panosu gibi parlıyor' : 'koyu tonu nedeniyle ışığı daha çok kısıyor'}. Oda karanlık kalmaz, mahremiyet tamdır.`;
+    else { const v = EN ? (f.view > 0.7 ? 'clearly' : f.view > 0.4 ? 'through a soft veil' : 'only faintly') : (f.view > 0.7 ? 'net' : f.view > 0.4 ? 'yumuşak bir tülün ardından' : 'belli belirsiz');
+      s = EN ? `<b>${time}.</b> About <b>${p}</b> of the daylight enters the room. In front of the glass ${nm} ${f.L > 0.6 ? 'diffuses the light and glows' : 'filters the light and stays dark'}, while the part in front of the wall takes the room's light. You see outside ${v}.`
+          : `<b>${time}.</b> Gün ışığının yaklaşık <b>${p}</b>'i odaya giriyor. Camın önünde ${nm} ${f.L > 0.6 ? 'ışığı dağıtıp parlıyor' : 'ışığı süzüp koyu kalıyor'}, duvar önündeki kısmı ise odanın ışığıyla görünüyor. Dışarıyı ${v} görüyorsunuz.`; }
+    if (e.direct > 0.15) s += EN ? ' The sun is on the window; notice how the patch on the floor softens where the blind is down.' : ' Güneş pencereye vuruyor; zemindeki ışığın perdenin indiği kısımda nasıl yumuşadığına bakın.';
+    else if (state.weather === 'acik' && e.alt > 0 && Math.abs(e.rel) >= 88) s += EN ? ` At this hour the sun does not reach a ${dir.toLowerCase()}-facing window.` : ` Bu saatte güneş ${dir.toLowerCase()} cepheye gelmiyor.`;
+    return s;
+  }
+  if (r.Iin > 0.45 && f.model === 'diffuse') return EN ? `<b>Evening, lights on.</b> ${nm} glows warmly from inside, but its dense weave keeps people and furniture out of sight. Choose blackout if you need to cut the light completely.`
+                                           : `<b>Akşam, ışıklar açık.</b> ${nm} içeriden aydınlanıp sıcak bir ışıkla parlıyor, ama dokusu sık olduğu için içerideki kişi ve eşyalar görünmüyor. Işığı tamamen kesmek gerekiyorsa blackout seçin.`;
+  const noun = CAT[f.s.cat].noun;
+  if (r.Iin > 0.45) return EN ? `<b>Evening, lights on.</b> The room is brighter than outside, so the person behind the ${noun.en} fabric can be made out. ${f.L > 0.6 ? 'A light fabric diffuses the light and softens the silhouette a little.' : 'With a dark fabric the room shows more clearly.'} For full privacy at night, pair it with a blackout layer.`
+                          : `<b>Akşam, ışıklar açık.</b> İçerisi dışarıdan daha aydınlık olduğu için ${noun.tr} kumaşın ardındaki kişi seçilebiliyor. ${f.L > 0.6 ? 'Açık ton kumaş ışığı dağıtıp silueti bir miktar yumuşatıyor.' : 'Koyu ton kumaşta içerisi daha net görünüyor.'} Gece tam mahremiyet için kumaşın arkasına karartma (blackout) katman önerilir.`;
+  return EN ? `<b>Daytime.</b> Outside is brighter than inside, so ${nm} does not reveal the room; the person inside disappears behind the fabric.`
+           : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için ${nm} dışarıdan bakana içeriyi göstermiyor; içerideki kişi kumaşın ardında kayboluyor.`;
+}
+
+export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
+  $('hudTime').textContent = fmtH(state.hour);
+  $('hourVal').textContent = fmtH(state.hour);
+  $('hudInfo').textContent = t('hud', { dir: t('d' + state.facade), season: t(state.season), weather: t(state.weather).toLowerCase() });
+  $('blindVal').textContent = pct(Math.round(state.blind * 100));
+  let s = caption(e, fA, rA);
+  if (fB) { const nA = `${fA.s.name} ${fA.c.code}`, nB = `${fB.s.name} ${fB.c.code}`;
+    s += i18n.lang === 'en'
+      ? `<span class="cmpline"><b>Comparison.</b> <i class="dot a"></i>Left, ${nA}: light ${lightPct(fA)}, view out ${word(fA.view)}. <i class="dot b"></i>Right, ${nB}: light ${lightPct(fB)}, view out ${word(fB.view)}.</span>`
+      : `<span class="cmpline"><b>Karşılaştırma.</b> <i class="dot a"></i>Sol, ${nA}: ışık ${lightPct(fA)}, dışarıyı görme ${word(fA.view)}. <i class="dot b"></i>Sağ, ${nB}: ışık ${lightPct(fB)}, dışarıyı görme ${word(fB.view)}.</span>`;
+    $('labA').textContent = `A · ${nA}`; $('labB').textContent = `B · ${nB}`;
+  }
+  $('caption').innerHTML = s;
+}
+
+export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t('dragHint'); }
+export function applyStatic() {
+  document.documentElement.lang = i18n.lang;
+  document.querySelectorAll<HTMLElement>('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll<HTMLElement>('[data-ia]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.ia)); });
+  pressGroup($('lang'), i18n.lang);
+  setHint();
+}

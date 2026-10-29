@@ -1,0 +1,30 @@
+/* Start-up. A shared link wins over this viewer's last visit. */
+import './styles.css';
+import { $ } from './util';
+import { i18n, t } from './i18n';
+import { state } from './state';
+import { SERIES } from './data/catalog';
+import { PHOTO_KEYS } from './data/scene';
+import { R, sizeCanvas, loadImage } from './render/context';
+import { render } from './render/scene';
+import { patCache } from './render/fabric';
+import { loupeCanvas, drawLoupe } from './render/backlit';
+import { applyStatic } from './ui/text';
+import { buildCats, buildPanel } from './ui/panel';
+import { bindEvents, syncControls } from './ui/events';
+import { applyToken, hash } from './share';
+
+buildCats();
+bindEvents();
+
+try { const l = localStorage.getItem('oba-lang'); if (l === 'tr' || l === 'en') i18n.lang = l; else i18n.lang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch (e) { }
+if (location.hash.length > 1 && applyToken(location.hash)) hash.last = location.hash.slice(1);
+applyStatic(); syncControls();
+new ResizeObserver(() => { sizeCanvas(); render(); }).observe($('box'));
+new ResizeObserver(() => drawLoupe()).observe(loupeCanvas);
+sizeCanvas(); buildPanel();
+Promise.all(PHOTO_KEYS.map(k => loadImage('photo/' + k + '.jpg').then(im => { R.photos[k] = im; }))).then(() => { R.ready = true; $('loading').hidden = true; render(); })
+  .catch(() => { $('loading').textContent = t('loadFail'); });
+
+/* for tools/contact_sheet.py and the console */
+(window as any).__oba = { state, render, SERIES, patCache, R, get ready() { return R.ready; } };

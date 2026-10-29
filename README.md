@@ -5,17 +5,24 @@ deneyimleten etkileşimli ışık simülatörü (konsept prototip).
 
 ## Çalıştırma
 
-Sayfayı doğrudan çift tıklayarak açmayın (tarayıcı güvenliği bazı ışık hesaplarını engeller).
-Yerel sunucuyla açın:
+Bir kez: [Node.js](https://nodejs.org) (LTS) kurulu olmalı. Proje klasöründe Terminal'de:
 
-- VS Code'da **Live Server** eklentisini kurun → `index.html` üzerinde sağ tık → "Open with Live Server", ya da
-- terminalde proje klasöründe: `npx serve .` veya `python -m http.server 8000` → http://localhost:8000
+```
+npm install        # ilk seferde: gerekli araçları indirir
+npm run dev        # simülatörü açar → http://localhost:5173
+```
+
+Durdurmak için Terminal'de `Ctrl + C`. `index.html`'i çift tıklayarak açmak çalışmaz.
+
+Canlıya alınacak sürüm: `npm run build` → `dist/` klasörü (olduğu gibi bir web sunucusuna yüklenir).
 
 ## Klasörler
 
-- `index.html` — simülatörün tamamı
-- `photo/` — oda ve dış cephe fotoğrafları
-- `tex/`, `tilehi/` — kumaş dokuları (201 kumaş)
+- `src/` — simülatörün kodu (veri: `src/data/`, metinler: `src/i18n/`, çizim: `src/render/`, ürün tipleri: `src/products/`)
+- `src/data/fabrics.json` — kumaş serileri ve teknik değerler; `src/data/categories.json` — kumaş grupları
+- `public/photo/` — oda ve dış cephe fotoğrafları; `public/tex/`, `public/tilehi/` — kumaş dokuları (201 kumaş)
+- `reference/index.html` — taşıma öncesi tek dosyalık prototip (karşılaştırma için)
+- `scripts/snapshots.mjs` — önce/sonra ekran görüntüsü karşılaştırması (`npm run snapshots`)
 - `tools/` — yeni katalog eklemek için doku üretim ve kontrol betikleri
 
 Ayrıntılı teknik rehber ve yol haritası: **CLAUDE.md**
