@@ -118,16 +118,16 @@ function drawControls(f: Fabric, G: Geo, L: Look) {
   const ctx = R.ctx, cx = G.left ? FAB.x0 - 2 : FAB.x1 + 2, top = CAS.y0 + RAIL_MM * MM, bot = top + (FAB.bot - top) * 0.62;
   const col = scale([236, 236, 232], L.mul[1]);
   // cord
-  ctx.lineCap = 'round'; ctx.strokeStyle = css(scale(col, 0.75)); ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round'; ctx.strokeStyle = css(scale(col, 0.75)); ctx.lineWidth = 3.5 * MM;
   ctx.beginPath(); ctx.moveTo(cx + (G.left ? 6 : -6), top); ctx.lineTo(cx + (G.left ? 6 : -6), bot + 30); ctx.stroke();
-  ctx.fillStyle = css(scale(col, 0.85)); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx + (G.left ? 2 : -10), bot + 30, 8, 20, 3) : ctx.rect(cx + (G.left ? 2 : -10), bot + 30, 8, 20); ctx.fill();
-  // bead chain loop
-  for (const dx of [-3, 3]) for (let y = top; y <= bot; y += 7.5) {
-    ctx.fillStyle = css(scale(col, 0.5), 0.8); ctx.beginPath(); ctx.arc(cx + dx + 0.6, y + 0.7, 2.5, 0, Math.PI * 2); ctx.fill();
-    const g = ctx.createRadialGradient(cx + dx - 0.8, y - 0.9, 0.3, cx + dx, y, 2.4); g.addColorStop(0, css(scale(col, 1.15))); g.addColorStop(1, css(scale(col, 0.7)));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + dx, y, 2.3, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.strokeStyle = css(scale(col, 0.8)); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, bot, 3, 0, Math.PI); ctx.stroke();
+  ctx.fillStyle = css(scale(col, 0.85)); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx + (G.left ? 6 : -6) - 3, bot + 30, 6, 17, 2.5) : ctx.rect(cx + (G.left ? 6 : -6) - 3, bot + 30, 6, 17); ctx.fill(); // ≈14 × 40 mm weight
+  // bead chain loop at real size: 4.5 mm plastic beads every 6 mm, strands ≈14 mm apart
+  const r = 4.5 / 2 * MM, step = 6 * MM, pts: number[][] = [];
+  for (const dx of [-3, 3]) for (let y = top; y <= bot; y += step) pts.push([cx + dx, y]);
+  for (let i = 1; i < 6; i++) { const a = Math.PI - Math.PI * i / 6; pts.push([cx + 3 * Math.cos(a), bot + 3 * Math.sin(a)]); }
+  ctx.fillStyle = css(scale(col, 0.5), 0.75); ctx.beginPath(); for (const [x, y] of pts) { ctx.moveTo(x + 0.3 + r, y + 0.35); ctx.arc(x + 0.3, y + 0.35, r * 1.08, 0, Math.PI * 2); } ctx.fill();
+  ctx.fillStyle = css(col); ctx.beginPath(); for (const [x, y] of pts) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); } ctx.fill();
+  ctx.fillStyle = css(scale(col, 1.2), 0.9); ctx.beginPath(); for (const [x, y] of pts) { ctx.moveTo(x - r * 0.3 + r * 0.38, y - r * 0.35); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.38, 0, Math.PI * 2); } ctx.fill();
 }
 
 const roomPsi = (x: number) => Math.atan2(x - SCENE.floor.cx, PXM * SCENE.floor.Z0); // azimuth of a louver from the camera
