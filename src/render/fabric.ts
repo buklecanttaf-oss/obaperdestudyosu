@@ -8,7 +8,7 @@ import { css } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
 import type { Color } from '../data/catalog';
 import { render } from './scene';
-import { glFabric, tileInfo, type Glow } from './gl';
+import { glFabric, tileInfo, type Glow, type Geo } from './gl';
 import { cam, extraSigma } from './camera';
 
 const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
@@ -60,7 +60,7 @@ export function patFor(f: Fabric): CanvasPattern | null {
 /* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores).
    With `mul` (front light, 0..255 per channel) the WebGL stage draws fabric and light in one pass and the result
    is 'gl': the caller then skips its own multiply. Otherwise the 2D path draws the fabric only (result true). */
-export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number, mul?: number[], glow?: Glow): boolean | 'gl' {
+export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number, mul?: number[], glow?: Glow, geo?: Geo): boolean | 'gl' {
   const ctx = R.ctx;
   if (yBot - yTop < 1) return false;
   ctx.save(); ctx.beginPath();
@@ -68,11 +68,25 @@ export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, a
   ctx.clip();
   if (mul) {
     const xs = clipRects.map(r => r[0]), xe = clipRects.map(r => r[2]);
-    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot, glow, { blur: extraSigma(cam.sigma), grain: cam.grain })) return 'gl';
+    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot, glow, { blur: extraSigma(cam.sigma), grain: cam.grain }, geo)) return 'gl';
   }
   ctx.globalAlpha = alpha;
   if (R.pattern) { ctx.fillStyle = R.pattern; } else { ctx.fillStyle = css(fabric().c.rgb); }
   ctx.fillRect(0, yTop, W, yBot - yTop);
   ctx.globalAlpha = 1;
   return true;
+}
+
+/* Cloth shape for the WebGL stage (REALISM.md A4). Wave height from the catalogue weight (g/m²): light sheers hang
+   wavier than heavy blackouts. ASSUMPTION (not catalogue data): 4 mm at ≤120 g/m², 2 mm at ≥400 g/m², and 200 g/m²
+   when the catalogue gives no weight. Light: by day the room light falls on the cloth from above, at night from the
+   floor lamp on the right of the room. */
+const SCENE_MM = 0.426; // scene px per mm at the window wall (scenes.json floor.pxPerM / 1000)
+export function clothGeo(weight: string | null | undefined, x0: number, x1: number, top: number, bot: number, lamp: number): Geo {
+  const g = weight ? parseFloat(String(weight).replace(',', '.')) : NaN, w = isFinite(g) ? g : 200;
+  const mm = 4 - 2 * Math.min(1, Math.max(0, (w - 120) / 280));
+  const day = [0.12, -0.55, 0.83], night = [0.62, -0.12, 0.78];
+  const l = day.map((v, i) => v + (night[i] - v) * lamp), n = Math.hypot(l[0], l[1], l[2]);
+  // the light on the cloth grazes it (it comes from above and from the window's side), so small tilts show: gain 9
+  return { amp: mm * SCENE_MM, x0, x1, top, bot, light: l.map(v => v / n), gain: 9 };
 }

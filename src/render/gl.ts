@@ -5,7 +5,10 @@
    A2: in linear light (sRGB decoded, mixed, lit, then encoded with a soft highlight shoulder), with the light
        transmitted through the fabric in front of the glass, and the sun patch on the floor.
    A3: camera matching: the fabric (and any 2D-drawn layer: slats, louvers, cassette, rail, chain) is softened to
-       the photo's measured sharpness and given grain of the photo's strength (render/camera.ts). */
+       the photo's measured sharpness and given grain of the photo's strength (render/camera.ts).
+   A4: fabric geometry: a height field (soft waves, tension lines from the bottom rail, the bend out of the roll,
+       a slight curl at the edges) tilts the surface; each tilt is lit by the room (light from above by day, from
+       the floor lamp at night). The shape is fixed to the cloth, so it moves up and down with the blind. */
 
 export interface TileInfo { T: HTMLCanvasElement; m: DOMMatrix } // pre-filtered tile and its pattern matrix (tile px → scene px)
 export const tileInfo = new WeakMap<CanvasPattern, TileInfo>();
@@ -50,7 +53,24 @@ uniform vec3 glow[10];       // per pane, 5 colours top → bottom (0..1 sRGB)
 uniform vec2 span;           // fabric top and bottom (scene y)
 uniform float blurS;         // extra softness for the fabric, gaussian sigma in device px (0 = none)
 uniform float grain;         // grain strength, standard deviation in 0..255
+uniform float geoA;          // wave height, scene px (0 = flat)
+uniform vec4 geoBox;         // fabric x0, x1, top (roll exit), bottom (rail) in scene px
+uniform vec3 geoL;           // direction the front light comes from (x right, y down, z towards the camera)
+uniform float geoGain;       // how strongly a tilt shows (grazing light on cloth)
 out vec4 o;
+/* height of the cloth (scene px) at a scene point; material-fixed: v is measured up from the bottom rail */
+float height(vec2 s) {
+  float u = (s.x - geoBox.x) / (geoBox.y - geoBox.x), v = geoBox.w - s.y;
+  float h = 0.55 * sin(6.2832 * (u * 2.3 + 0.13) + 0.6 * sin(v * 0.004))   // broad, slow undulation
+          + 0.35 * sin(6.2832 * (u * 5.1 + 0.70)) * exp(-v / 220.0)        // tension lines from the rail's weight
+          + 0.25 * sin(v * 0.012 + u * 3.0);                               // a gentle diagonal
+  h *= geoA;
+  float d = s.y - geoBox.z;                    // the bend out of the roll: the top 2 cm lean back
+  if (d < 18.0) h -= geoA * 0.45 * pow(1.0 - max(d, 0.0) / 18.0, 2.0);
+  float e = min(s.x - geoBox.x, geoBox.y - s.x); // edges curl slightly towards the room
+  if (e < 12.0) h += geoA * 0.4 * pow(1.0 - max(e, 0.0) / 12.0, 2.0);
+  return h;
+}
 vec3 fabricAt(vec2 scene) { return hasTile ? texture(tile, scene / tileScale / tileSize).rgb : flatCol; }
 vec3 glowAt(int i, float t) {
   float f = clamp(t, 0.0, 1.0) * 4.0; int a = int(min(floor(f), 3.0));
@@ -68,7 +88,15 @@ void main() {
     fab = acc / ws;
   } else fab = toLin(fabricAt(scene));
   vec3 behind = toLin(texelFetch(bg, ivec2(floor(dev)), 0).rgb);
-  vec3 c = (fab * alpha + behind * (1.0 - alpha)) * toLin(mul);
+  float shade = 1.0, cover = alpha;
+  if (geoA > 0.0) {
+    float hx = height(scene + vec2(1.0, 0.0)) - height(scene - vec2(1.0, 0.0));
+    float hy = height(scene + vec2(0.0, 1.0)) - height(scene - vec2(0.0, 1.0));
+    vec3 n = normalize(vec3(-hx * 0.5, -hy * 0.5, 1.0));
+    shade = clamp(1.0 + geoGain * (dot(n, geoL) - geoL.z), 0.78, 1.14); // tilts towards the light are lighter
+    cover = 1.0 - (1.0 - alpha) * n.z;                            // seen at a slant, the weave closes a little
+  }
+  vec3 c = (fab * cover * shade + behind * (1.0 - cover)) * toLin(mul);
   if (glowA > 0.0) for (int i = 0; i < 2; i++) {
     vec4 p = pane[i];
     if (scene.x >= p.x && scene.x <= p.z && scene.y >= max(p.y, span.x) && scene.y <= min(p.w, span.y))
@@ -142,7 +170,7 @@ function init() {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -184,12 +212,14 @@ function end(ctx: CanvasRenderingContext2D, dx0: number, dy0: number) {
   glState.uses++;
 }
 
+/* cloth shape: wave height (scene px), fabric box, light direction (unit), shading gain */
+export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number }
 export interface Glow { a: number; panes: number[][]; stops: number[][][] } // stops: per pane 5 colours 0..255
 
 /* Draw the fabric into ctx over the scene rectangle [x0,x1]×[y0,y1] (the caller has set the clip).
    pattern: the scene pattern (or null while it loads; flat colour is used). mul: front light 0..255 per channel.
    glow: light transmitted in front of the glass (drawn in the same pass). Returns false → use the 2D path. */
-export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern | null, flat: number[], alpha: number, mul: number[], x0: number, y0: number, x1: number, y1: number, glow?: Glow, camera?: { blur: number; grain: number }) {
+export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern | null, flat: number[], alpha: number, mul: number[], x0: number, y0: number, x1: number, y1: number, glow?: Glow, camera?: { blur: number; grain: number }, geo?: Geo) {
   if (glState.ok === null) init();
   if (!glState.ok) return false;
   const info = pattern ? tileInfo.get(pattern) : null;
@@ -203,6 +233,8 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform1f(u.alpha, alpha); gl.uniform3f(u.mul, mul[0] / 255, mul[1] / 255, mul[2] / 255);
   gl.uniform2f(u.span, y0, y1);
   gl.uniform1f(u.blurS, camera ? camera.blur : 0); gl.uniform1f(u.grain, camera ? camera.grain : 0);
+  gl.uniform1f(u.geoA, geo ? geo.amp : 0);
+  if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain); }
   gl.uniform1f(u.glowA, glow ? glow.a : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());

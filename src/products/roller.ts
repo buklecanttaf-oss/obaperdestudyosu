@@ -4,7 +4,7 @@ import { R, glowC, glowX, blurC } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale } from '../util';
-import { fabricLayer } from '../render/fabric';
+import { fabricLayer, clothGeo } from '../render/fabric';
 import { sunPatch, paneGlow, paneGlowStops, lightLeak } from '../render/room';
 import { drawMechanism, drawRail, mechColor, fabricTop } from '../render/mechanism';
 import { drawChain } from '../render/cord';
@@ -45,16 +45,20 @@ export const roller: ProductRenderer = {
     // added in the same pass (linear light), otherwise screened on below
     const skyN = clamp(P.sky / 0.68), glowA = f.blackout ? 0 : clamp(clamp(0.62 * skyN + e.direct * 0.3 * P.day) * f.gk);
     const glow = glowA > 0 ? { a: glowA, panes: PANES, stops: paneGlowStops(PANES, f.c.rgb) } : undefined;
-    const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front, glow);
+    const geo = clothGeo(f.s.weight, FAB.x0, FAB.x1, topY, yb, P.lamp);
+    const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front, glow, geo);
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(front); ctx.fillRect(0, 0, W, H); }
-      // gentle tension shading: a touch lighter under the roll, faint vertical ripples
+      // gentle tension shading: a touch lighter under the roll, faint vertical ripples (on the WebGL stage the
+      // cloth's real shape does this, see clothGeo)
+      if (layer !== 'gl') {
       ctx.globalCompositeOperation = 'soft-light';
       const vg = ctx.createLinearGradient(0, topY, 0, yb); vg.addColorStop(0, 'rgba(255,255,255,.10)'); vg.addColorStop(0.25, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(0,0,0,.06)');
       ctx.fillStyle = vg; ctx.fillRect(FAB.x0, topY, FAB.x1 - FAB.x0, yb - topY);
       const rg = ctx.createLinearGradient(FAB.x0, 0, FAB.x1, 0);
       for (let i = 0; i <= 12; i++) { rg.addColorStop(i / 12, `rgba(${i % 2 ? 0 : 255},${i % 2 ? 0 : 255},${i % 2 ? 0 : 255},${0.035 + 0.02 * Math.sin(i * 1.7)})`); }
       ctx.fillStyle = rg; ctx.fillRect(FAB.x0, topY, FAB.x1 - FAB.x0, yb - topY);
+      }
       ctx.restore();
       // light transmitted through the yarn takes the fabric's colour (glass areas only)
       ctx.save(); ctx.beginPath(); for (const r of PANES) { const y1 = Math.min(r[3], yb); if (y1 > r[1]) ctx.rect(r[0], Math.max(r[1], topY), r[2] - r[0], y1 - Math.max(r[1], topY)); } ctx.clip();
@@ -68,9 +72,11 @@ export const roller: ProductRenderer = {
       if (!f.blackout && yb - topY > 60) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(${Math.round(255 * (1 - 0.18 * skyN))},${Math.round(255 * (1 - 0.18 * skyN))},${Math.round(255 * (1 - 0.18 * skyN))},1)`; ctx.fillRect(FAB.x0, hemTop, FAB.x1 - FAB.x0, 30); }
       ctx.restore();
       if (yb - topY > 60) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(FAB.x0, hemTop, FAB.x1 - FAB.x0, 2); }
-      // fabric edges catch a little less light
-      const eg = ctx.createLinearGradient(FAB.x0, 0, FAB.x1, 0); eg.addColorStop(0, 'rgba(0,0,0,.12)'); eg.addColorStop(0.008, 'rgba(0,0,0,0)'); eg.addColorStop(0.992, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(0,0,0,.12)');
-      ctx.fillStyle = eg; ctx.fillRect(FAB.x0, topY, FAB.x1 - FAB.x0, yb - topY);
+      // fabric edges catch a little less light (on the WebGL stage the edge curl of the cloth shape does this)
+      if (layer !== 'gl') {
+        const eg = ctx.createLinearGradient(FAB.x0, 0, FAB.x1, 0); eg.addColorStop(0, 'rgba(0,0,0,.12)'); eg.addColorStop(0.008, 'rgba(0,0,0,0)'); eg.addColorStop(0.992, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(0,0,0,.12)');
+        ctx.fillStyle = eg; ctx.fillRect(FAB.x0, topY, FAB.x1 - FAB.x0, yb - topY);
+      }
       if (f.blackout) lightLeak(clamp(P.sky / 0.68) * P.day, Math.max(topY, PANES[0][1]), Math.min(yb, PANES[0][3]));
     }
     // hardware as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
@@ -91,7 +97,7 @@ export const roller: ProductRenderer = {
     const seeIn = f.blackout ? 0 : clamp(f.o * 13 * Iin / (Iin + 0.8 * day * (0.3 + f.L) + 0.02));
     const y0 = XPANES[0][1], yb = y0 + frac * (XPANES[0][3] - y0);
     const out = mix([60, 56, 62], [205, 205, 212], day), outL = out.map(v => Math.round(clamp(v * 1.2, 0, 255)));
-    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL) : false;
+    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, undefined, clothGeo(f.s.weight, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(outL); ctx.fillRect(0, 0, W, H); }
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${0.22 * day})`; ctx.fillRect(0, 0, W, H); // glass makes it a touch darker
