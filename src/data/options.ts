@@ -12,3 +12,10 @@ export const CORD_COLORS: CordColor[] = [
   { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#3a3d41' }, { id: 'bej', name: 'Bej', en: 'Beige', hex: '#d2c6b0' },
   { id: 'krom', name: 'Krom', en: 'Chrome', hex: '#c4c7cc', metalOnly: true }];
 export const cordColOk = (type: string, i: number) => CORD_COLORS[i] && (!CORD_COLORS[i].metalOnly || type === 'mz');
+
+/* venetian ladder: thin cord, or fabric tape (wood and Truwood blinds). Tape colours are EXAMPLES until Oba's list arrives */
+export const TAPE_COLORS: CordColor[] = [
+  { id: 'beyaz', name: 'Beyaz', en: 'White', hex: '#efece6' }, { id: 'krem', name: 'Krem', en: 'Cream', hex: '#e6dcc6' },
+  { id: 'bej', name: 'Bej', en: 'Beige', hex: '#cdb999' }, { id: 'akahve', name: 'Açık kahve', en: 'Light brown', hex: '#9c7650' },
+  { id: 'kkahve', name: 'Koyu kahve', en: 'Dark brown', hex: '#5a3d2b' }, { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#3b3c3e' },
+  { id: 'siyah', name: 'Siyah', en: 'Black', hex: '#1d1d1f' }];

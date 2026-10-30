@@ -8,12 +8,14 @@ import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
-import { clamp, css, mix, scale, type RGB } from '../util';
+import { clamp, css, mix, scale, hex, type RGB } from '../util';
+import { TAPE_COLORS } from '../data/options';
 import { sunPatch, sunBands } from '../render/room';
 import { loadTex } from '../render/fabric';
 import { render } from '../render/scene';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawMechanism } from '../render/mechanism';
+import { SERIES } from '../data/catalog';
 
 /* drawMechanism follows state.mech (a roller setting); for the venetian blind it is always the cassette */
 function withCassette(fn: () => void) { const keep = state.mech; state.mech = 'kaset'; try { fn(); } finally { state.mech = keep; } }
@@ -21,6 +23,10 @@ import type { Fabric } from '../light/fabric';
 import type { Series, Color } from '../data/catalog';
 
 const PXM = SCENE.floor.pxPerM, MM = PXM / 1000; // scene px per metre / per mm at the window wall
+const TAPE_MM = 38; // ASSUMPTION: fabric ladder tape width
+
+/* wooden and Truwood blinds can hang on thin cords or on fabric tapes; aluminium always on cords */
+export const hasLadderChoice = (s: Series) => s.cat === 'ahsap' || s.cat === 'truwood';
 const SS = 4;                                     // vertical supersampling
 
 /* window opening height in metres at scene y (same scale as the roller blind's sun patch) */
@@ -170,10 +176,22 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
   const pat = slatPattern(f.s, f.c, kx, ky), x0 = FAB.x0, x1 = FAB.x1, wd = x1 - x0, tt = (outside ? -1 : 1) * rad(state.tilt);
   const lit = (k: number): RGB => [clamp(L.mul[0] * k, 0, 1), clamp(L.mul[1] * k, 0, 1), clamp(L.mul[2] * k, 0, 1)];
   const sk = yMap(1) - yMap(0); // outside the photo scale differs a little
-  // ladder strings and lift cords, behind the slats' front edges
+  // ladders: thin cords, or fabric tapes running down the back and the front of the slats
   const ladders = [0.1, 0.37, 0.63, 0.9].map(a => x0 + a * wd);
-  o.fillStyle = css(scale(f.c.rgb, 0.8 * L.mul[1]), 0.55);
-  for (const lx of ladders) { o.fillRect(lx - 0.6, yMap(G.top), 1.2, yMap(G.stackTop) - yMap(G.top)); o.fillRect(lx + 2.4, yMap(G.top), 0.7, yMap(G.stackTop) - yMap(G.top)); }
+  const taped = hasLadderChoice(f.s) && state.ladder === 'bant';
+  const tape = (k: number, yEnd: number) => {
+    const col = hex(TAPE_COLORS[state.lcol].hex), tw = TAPE_MM * MM, y0 = yMap(G.top);
+    for (const lx of ladders) {
+      o.fillStyle = css([col[0] * L.mul[0] * k, col[1] * L.mul[1] * k, col[2] * L.mul[2] * k]); o.fillRect(lx - tw / 2, y0, tw, yEnd - y0);
+      const g = o.createLinearGradient(lx - tw / 2, 0, lx + tw / 2, 0); g.addColorStop(0, 'rgba(0,0,0,.22)'); g.addColorStop(0.18, 'rgba(0,0,0,0)'); g.addColorStop(0.82, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)');
+      o.fillStyle = g; o.fillRect(lx - tw / 2, y0, tw, yEnd - y0);
+    }
+  };
+  if (taped) tape(0.72, yMap(G.stackTop));
+  else {
+    o.fillStyle = css(scale(mix(f.c.rgb, [235, 232, 226], 0.35), 0.8 * L.mul[1]), 0.75);
+    for (const lx of ladders) { o.fillRect(lx - 0.8, yMap(G.top), 1.6, yMap(G.stackTop) - yMap(G.top)); o.fillRect(lx + 2.6, yMap(G.top), 0.9, yMap(G.stackTop) - yMap(G.top)); }
+  }
   // hanging slats, back to front where they overlap
   const order = G.ys.map((_, i) => i); if (tt > 0) order.reverse();
   const closed = G.ys.length > 1 && G.w * Math.abs(Math.sin(phiOf(G.ys[0]) - tt)) >= G.pe * 0.98;
@@ -198,9 +216,9 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     for (let i = 0; i < G.ys.length - 1; i++) o.fillRect(x0, yMap((G.ys[i] + G.ys[i + 1]) / 2) - 0.3, wd, 0.6);
     o.globalCompositeOperation = 'source-over';
   }
-  // ladder strings in front
-  o.fillStyle = css(scale(f.c.rgb, 0.92 * L.mul[1]), 0.7);
-  for (const lx of ladders) o.fillRect(lx - 0.5, yMap(G.top), 1, yMap(G.stackTop) - yMap(G.top));
+  // ladder strings in front (a front tape is drawn last: it also wraps the stack and the bottom rail)
+  if (!taped) { o.fillStyle = css(scale(mix(f.c.rgb, [235, 232, 226], 0.35), 0.95 * L.mul[1]), 0.9);
+    for (const lx of ladders) o.fillRect(lx - 0.8, yMap(G.top), 1.6, yMap(G.stackTop) - yMap(G.top)); }
   // stack of raised slats resting on the bottom rail
   const sh = yMap(G.railY) - yMap(G.stackTop);
   if (sh > 0.2) {
@@ -216,31 +234,41 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     o.fillStyle = g; o.fillRect(x0 - 2, y, wd + 4, hgt);
   };
   rail(yMap(G.railY), G.rail * sk, L.top);
+  if (taped) tape(1, yMap(G.railY) + G.rail * sk);
   if (!outside) {
     const sg = o.createLinearGradient(0, yMap(G.railY) + G.rail * sk, 0, yMap(G.railY) + G.rail * sk + 12); sg.addColorStop(0, 'rgba(0,0,0,.18)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
     o.fillStyle = sg; o.fillRect(x0 + 4, yMap(G.railY) + G.rail * sk, wd - 8, 12);
   }
 }
 
-/* tilt wand (left) and lift cord with its weight (right), room side only */
+/* tilt wand (left) and lift cord with its weight (right), room side only. Like the roller's chain they are drawn a
+   little heavier than life (a 2 mm cord would vanish at this scale) so they read clearly in the scene. */
 function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, c: number) {
-  const span = FAB.bot - G.top, wx = FAB.x0 + 34, wy1 = G.top + span * 0.55;
-  o.fillStyle = css(scale([236, 240, 244], L.mul[1]), 0.38); o.fillRect(wx - 2.5, G.top - 2, 5, wy1 - G.top);
-  o.fillStyle = 'rgba(255,255,255,.35)'; o.fillRect(wx - 1.2, G.top, 0.9, wy1 - G.top);
-  o.fillStyle = 'rgba(0,0,0,.14)'; o.fillRect(wx + 2.5, G.top, 0.8, wy1 - G.top);
-  o.fillStyle = css(scale([236, 240, 244], L.mul[1] * 0.9), 0.6); o.beginPath(); o.arc(wx, wy1, 3.2, 0, Math.PI * 2); o.fill();
-  const cx = FAB.x1 - 34, cy1 = G.top + span * (0.42 + 0.4 * (1 - c)), col = scale(mix(f.c.rgb, [235, 232, 226], 0.5), L.mul[1]);
-  o.fillStyle = css(col, 0.9); o.fillRect(cx - 2.2, G.top - 2, 1.4, cy1 - G.top); o.fillRect(cx + 0.8, G.top - 2, 1.4, cy1 - G.top);
-  const g = o.createLinearGradient(cx - 5, 0, cx + 5, 0); g.addColorStop(0, css(scale(col, 0.7))); g.addColorStop(0.45, css(scale(col, 1.08))); g.addColorStop(1, css(scale(col, 0.62)));
-  o.fillStyle = 'rgba(0,0,0,.14)'; o.fillRect(cx - 3, cy1 + 3, 10, 22);
-  o.fillStyle = g; o.beginPath(); o.roundRect ? o.roundRect(cx - 5, cy1, 10, 22, 4) : o.rect(cx - 5, cy1, 10, 22); o.fill();
+  const span = FAB.bot - G.top, lit = (rgb: RGB, k = 1) => [rgb[0] * L.mul[0] * k, rgb[1] * L.mul[1] * k, rgb[2] * L.mul[2] * k] as RGB;
+  // wand: clear acrylic rod with a knob
+  const wx = FAB.x0 + 16, wy1 = G.top + span * 0.6;
+  o.fillStyle = 'rgba(0,0,0,.12)'; o.fillRect(wx + 2, G.top + 4, 6, wy1 - G.top);
+  const wg = o.createLinearGradient(wx - 3.5, 0, wx + 3.5, 0); wg.addColorStop(0, css(lit([200, 208, 214]), 0.75)); wg.addColorStop(0.35, css(lit([250, 252, 255]), 0.9)); wg.addColorStop(1, css(lit([170, 178, 186]), 0.8));
+  o.fillStyle = wg; o.fillRect(wx - 3.5, G.top, 7, wy1 - G.top);
+  o.fillStyle = css(lit([214, 220, 226]), 0.95); o.beginPath(); o.roundRect ? o.roundRect(wx - 5, wy1 - 2, 10, 16, 4) : o.rect(wx - 5, wy1 - 2, 10, 16); o.fill();
+  // lift cord: two strands down the right side, longer the higher the blind is pulled, ending in a weight
+  const cx = FAB.x1 - 16, cy1 = Math.max(G.railY + G.rail + 40, G.top + span * (0.55 + 0.4 * (1 - c)));
+  const col = mix(f.c.rgb, [238, 234, 226], 0.45), lc = lit(col);
+  o.lineCap = 'round';
+  o.strokeStyle = 'rgba(0,0,0,.14)'; o.lineWidth = 3; o.beginPath(); o.moveTo(cx - 1, G.top + 4); o.lineTo(cx - 1, cy1 + 4); o.moveTo(cx + 5, G.top + 4); o.lineTo(cx + 5, cy1 + 4); o.stroke();
+  o.strokeStyle = css(scale(lc, 0.7)); o.lineWidth = 2.6; o.beginPath(); o.moveTo(cx - 2.5, G.top); o.lineTo(cx - 2.5, cy1); o.moveTo(cx + 2.5, G.top); o.lineTo(cx + 2.5, cy1); o.stroke();
+  o.strokeStyle = css(lc); o.lineWidth = 1.6; o.beginPath(); o.moveTo(cx - 2.8, G.top); o.lineTo(cx - 2.8, cy1); o.moveTo(cx + 2.2, G.top); o.lineTo(cx + 2.2, cy1); o.stroke();
+  const g = o.createLinearGradient(cx - 6, 0, cx + 6, 0); g.addColorStop(0, css(scale(lc, 0.7))); g.addColorStop(0.4, css(scale(lc, 1.1))); g.addColorStop(1, css(scale(lc, 0.6)));
+  o.fillStyle = 'rgba(0,0,0,.16)'; o.fillRect(cx - 4, cy1 + 4, 13, 30);
+  o.fillStyle = g; o.beginPath(); o.roundRect ? o.roundRect(cx - 6, cy1, 12, 28, 5) : o.rect(cx - 6, cy1, 12, 28); o.fill();
 }
 
 const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.Z0); // elevation of a slat seen from the camera
 
 export const venetian: ProductRenderer = {
   id: 'jaluzi',
-  controls: ['mcol', 'blind', 'tilt'], // always with a cassette: only its colour is chosen
+  // always with a cassette (only its colour is chosen); wood and Truwood also choose the ladder
+  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'blind', 'tilt'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;

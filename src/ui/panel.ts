@@ -3,7 +3,8 @@ import { state, box, save } from '../state';
 import { $, pressGroup, clamp } from '../util';
 import { i18n, t, pct, tv, mname, sname } from '../i18n';
 import { SERIES, CATEGORIES, CAT, typeOf, sampleById } from '../data/catalog';
-import { MECH_COLORS, CORD_COLORS, cordColOk } from '../data/options';
+import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, cordColOk } from '../data/options';
+import { hasLadderChoice } from '../products/venetian';
 import { fabric } from '../light/fabric';
 import { drawLoupe } from '../render/backlit';
 import { render } from '../render/scene';
@@ -40,16 +41,24 @@ export function buildCord() {
     + `<span class="mname">${i18n.lang === 'en' ? CORD_COLORS[state.ccol].en : CORD_COLORS[state.ccol].name}</span>`;
 }
 function cordText() { const c = CORD_COLORS[state.ccol]; return `${t('cord_' + state.cord)} · ${i18n.lang === 'en' ? c.en : c.name}`; }
+function buildLadder() {
+  pressGroup($('ladder'), state.ladder);
+  const nm = (c: { name: string; en: string }) => i18n.lang === 'en' ? c.en : c.name;
+  $('lcol').innerHTML = TAPE_COLORS.map((c, i) => `<button data-i="${i}" aria-pressed="${i === state.lcol}" aria-label="${nm(c)}" title="${nm(c)}" style="background:${c.hex}"></button>`).join('')
+    + `<span class="mname">${nm(TAPE_COLORS[state.lcol])}</span>`;
+}
 export function buildMech() {
   $('mcol').innerHTML = MECH_COLORS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
   pressGroup($('mech'), state.mech);
-  buildCord();
+  buildCord(); buildLadder();
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), c.name ? `${c.name} · ${c.code}` : c.code], [t('sp_slat'), `${s.slat} mm`]];
   const width = c.width !== undefined ? c.width : s.width; if (width) rows.push([t('sp_width'), tv(width)]);
   if (s.stack) rows.push([t('sp_stack'), s.stack.map(([d, h]) => t('stackRow', { d: String(d), s: String(h) })).join('<br>')]);
   rows.push([t('sp_mech'), `${t('kaset')} · ${mname(MECH_COLORS[state.mcol])}`]); // venetian blinds always have a cassette
+  if (hasLadderChoice(s)) { const tc = TAPE_COLORS[state.lcol];
+    rows.push([t('ladderLab'), state.ladder === 'bant' ? `${t('ladder_bant')} · ${i18n.lang === 'en' ? tc.en : tc.name}` : t('ladder_ip')]); }
   rows.push([t('sp_tilt'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]);
   return rows;
 }

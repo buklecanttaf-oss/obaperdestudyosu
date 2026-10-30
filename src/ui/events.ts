@@ -64,6 +64,8 @@ export function bindEvents() {
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;
     buildCord(); buildSpec(); render(); save(); });
   $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; buildCord(); buildSpec(); render(); save(); });
+  $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; buildMech(); showControls(); buildSpec(); render(); save(); });
+  $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('addSample').addEventListener('click', () => { const id = fabric().c.id; if (!box.samples.includes(id) && box.samples.length < 3) box.samples.push(id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });
   $('box3').addEventListener('click', ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; box.samples = box.samples.filter(x => x !== b.dataset.id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });

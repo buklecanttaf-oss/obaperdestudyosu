@@ -72,6 +72,7 @@ src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.t
 public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
 public/tex/<kod>.jpg       Katalog numunesi kırpımı (300 dpi'ın %80'i). Panel küçük resmi, loupe, büyüteç, desenli tüller.
 public/tilehi/<kod>.jpg    Sahnede kullanılan dikişsiz karo (tam numune genişliği, 4 sıra istif).
+public/logo-oba.png        Oba logosu, katalog sayfasındaki vektörden çıkarılmış saydam maske; CSS'te vurgu rengiyle boyanır (açık/koyu tema)
 reference/index.html       taşıma öncesi tek dosyalık prototip (karşılaştırma için; değiştirmeyin)
 scripts/snapshots.mjs      önce/sonra ekran görüntüsü karşılaştırması (§4.8)
 tools/                     Doku üretim ve kontrol betikleri (Python). legacy/ = kullanılmış kırpma koordinatları.
@@ -151,7 +152,7 @@ Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx
 ### 4.8 Önce/sonra kontrolü — `npm run snapshots`
 `scripts/snapshots.mjs` 47 durumu (saatler, iç/dış, her gruptan kumaşlar, karşılaştırma, büyüteç, "Işığa tut",
 TR/EN, mobil 390 px, koyu tema, tıklama ve sürükleme) `reference/index.html` ve yeni build üzerinde çeker ve
-piksel piksel karşılaştırır; farkları `work/snap/new/diff/`'e kırmızıyla yazar, konsol hatası ve yatay kaydırmayı
+karşılaştırır: canvas çizimi ve altyazı birebir aynı olmalı (asıl kanıt); sahnenin sayfadaki yeri ve tam sayfa bilerek yapılan arayüz değişikliklerinde farklı olabilir (`--strict` ile onlar da zorunlu); farkları `work/snap/new/diff/`'e kırmızıyla yazar, konsol hatası ve yatay kaydırmayı
 raporlar. Tarayıcı GPU'suz ve fontlar önbellekten çalışır; aynı sayfa her seferinde aynı pikselleri verir.
 Görünümü **bilerek** değiştiren işlerde (yeni ürün, yeni kategori) fark beklenir: farkın yalnızca beklenen yerde
 olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
@@ -191,7 +192,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
-Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
+Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Ahşap ve Truwood'da merdiven seçimi var: ince ip / kumaş bant (bant renkleri `TAPE_COLORS`, ÖRNEK — Oba listesi gelince değişecek). Çekme ipi ve açı çubuğu sahnede okunsun diye gerçeğinden biraz kalın çizilir (stor zinciri gibi). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
 renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü

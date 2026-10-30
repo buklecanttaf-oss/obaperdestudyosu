@@ -20,8 +20,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
 .wrap{max-width:1400px;margin:0 auto;display:grid;gap:18px}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
-.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.brand .mark{font-family:var(--f-display);font-weight:800;font-stretch:125%;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+/* Oba logo (from the catalogues) as a mask, so it takes the accent colour in light and dark themes */
+.brand .mark{display:block;flex:none;height:clamp(40px,5.2vw,62px);aspect-ratio:433/312;background:var(--accent);
+  -webkit-mask:url(/logo-oba.png) center/contain no-repeat;mask:url(/logo-oba.png) center/contain no-repeat}
 .brand h1{margin:0;font-family:var(--f-display);font-stretch:72%;font-weight:700;font-size:clamp(30px,4.2vw,50px);line-height:.95;letter-spacing:-.01em;text-wrap:balance}
 .lede{margin:0;max-width:60ch;color:var(--muted);font-size:14px}
 .proto{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}

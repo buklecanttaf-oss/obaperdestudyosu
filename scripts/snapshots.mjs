@@ -42,7 +42,7 @@ function serve(target) {
 // v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}[-t{tilt+90}]
 const tok = (o = {}) => {
   const d = { A: 'leon-7120', B: 'x', hm: '1530', fa: 270, se: 'yaz', we: 'acik', bl: 55, me: 'kaset1', vi: 'in', la: 'tr', sp: 50, co: 'pz0', ...o };
-  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : [])].join('-');
+  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : []), ...(d.ld ? [d.ld] : [])].join('-');
 };
 
 const DESK = { width: 1440, height: 1000, dpr: 1 };
@@ -127,6 +127,10 @@ const STATES = [
   ['j-truwood-x540-1954', tok({ A: 'tw50-trux540', hm: '1954', bl: 80, ti: 40, me: 'kaset0' }), { isNew: true }],
   ['j-truwood25-en-closed', tok({ A: 'tw25-tru670', hm: '1100', bl: 100, ti: -75, la: 'en' }), { isNew: true }],
   ['j-cmp-wood-vs-truwood', tok({ A: 'aj50-aj560', B: 'tw50-tru85', hm: '1700', bl: 100, ti: 20 }), { isNew: true }],
+  ['j-wood-tape-beige', tok({ A: 'aj50-aj550', hm: '1400', bl: 100, ti: 20, ld: 'b2' }), { isNew: true }],
+  ['j-truwood-tape-dark', tok({ A: 'tw50-tru100', hm: '1954', bl: 75, ti: 35, ld: 'b4', me: 'kaset0' }), { isNew: true }],
+  ['j-wood-tape-out-night', tok({ A: 'aj50-aj560', hm: '2230', vi: 'out', bl: 100, ti: 0, ld: 'b6' }), { isNew: true }],
+  ['j-click-ladder', tok({ A: 'aj50-aj640', hm: '1400', bl: 100, ti: 20 }), { clicks: ['#ladder button[data-v="bant"]', '#lcol button[data-i="4"]'], isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 
@@ -195,6 +199,9 @@ async function capture(target, out) {
     const hscroll = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     await page.screenshot({ path: path.join(out, name + '.png'), fullPage: true, animations: 'disabled', caret: 'hide' });
     await page.locator('#box').screenshot({ path: path.join(out, name + '.scene.png'), animations: 'disabled', caret: 'hide' });
+    // the canvas itself, independent of where the page layout puts it
+    const cvs = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
+    fs.writeFileSync(path.join(out, name + '.canvas.png'), Buffer.from(cvs.split(',')[1], 'base64'));
     const caption = await page.locator('#caption').innerHTML();
     report[name] = { errors, hscroll, caption };
     await ctx.close();
@@ -214,9 +221,11 @@ function diffPng(a, b, file, out) {
   if (n) fs.writeFileSync(path.join(out, file), PNG.sync.write(D));
   return n;
 }
-/* the scene (canvas + its labels) and the caption must match; the whole page may differ where the UI was extended
-   on purpose (e.g. the product selector), so whole-page differences are reported but not counted as failures
-   unless --strict. States marked isNew are not in the reference prototype and are skipped against it. */
+/* the drawing (canvas pixels) and the caption must match. The scene as shown (canvas + labels, screenshotted in
+   place) is reported too: it can differ by sub-pixel resampling when the layout above it moves (e.g. the header
+   logo) without the drawing changing. The whole page may differ where the UI was extended on purpose; whole-page
+   and in-place differences count as failures only with --strict. States marked isNew are skipped against the
+   reference prototype. */
 function compare(a, b, strict = false) {
   const diffDir = path.join(b, 'diff'); fs.mkdirSync(diffDir, { recursive: true });
   const ra = JSON.parse(fs.readFileSync(path.join(a, 'report.json'), 'utf8')), rb = JSON.parse(fs.readFileSync(path.join(b, 'report.json'), 'utf8'));
@@ -224,12 +233,14 @@ function compare(a, b, strict = false) {
   for (const [name, , opt = {}] of STATES) {
     if (!ra[name] || !fs.existsSync(path.join(a, name + '.scene.png'))) { if (!opt.isNew) console.log(`– ${name}: karşılaştırma görüntüsü yok`); continue; }
     n++;
+    const hasCv = fs.existsSync(path.join(a, name + '.canvas.png')) && fs.existsSync(path.join(b, name + '.canvas.png'));
+    const cv = hasCv ? diffPng(a, b, name + '.canvas.png', diffDir) : null;
     const sc = diffPng(a, b, name + '.scene.png', diffDir), pg = diffPng(a, b, name + '.png', diffDir), cap = ra[name].caption === rb[name].caption;
-    const bad = sc !== 0 || !cap || (strict && pg !== 0); if (bad) fail++; if (pg !== 0) pageDiff++;
-    console.log(`${bad ? '✗' : '✓'} ${name}: sahne ${sc < 0 ? 'boyut farklı' : sc + ' px'} · altyazı ${cap ? 'aynı' : 'FARKLI'} · sayfa ${pg < 0 ? 'boyut farklı' : pg + ' px'}`);
+    const bad = (cv !== null ? cv !== 0 : sc !== 0) || !cap || (strict && (pg !== 0 || sc !== 0)); if (bad) fail++; if (pg !== 0 || sc !== 0) pageDiff++;
+    console.log(`${bad ? '✗' : '✓'} ${name}: çizim ${cv === null ? '—' : cv < 0 ? 'boyut farklı' : cv + ' px'} · sahne yerinde ${sc < 0 ? 'boyut farklı' : sc + ' px'} · altyazı ${cap ? 'aynı' : 'FARKLI'} · sayfa ${pg < 0 ? 'boyut farklı' : pg + ' px'}`);
   }
-  console.log(fail ? `\n${fail} durumda sahne ya da altyazı farklı → ${diffDir}`
-    : `\n${n} durumun hepsinde sahne ve altyazı piksel piksel aynı.` + (pageDiff ? ` (${pageDiff} durumda sayfanın geri kalanı farklı: arayüze bilerek eklenenler.)` : ''));
+  console.log(fail ? `\n${fail} durumda çizim ya da altyazı farklı → ${diffDir}`
+    : `\n${n} durumun hepsinde sahne çizimi ve altyazı piksel piksel aynı.` + (pageDiff ? ` (${pageDiff} durumda sayfa ya da sahnenin sayfadaki yeri farklı: arayüze bilerek eklenenler.)` : ''));
   return fail;
 }
 
