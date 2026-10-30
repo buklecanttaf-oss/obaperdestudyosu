@@ -63,7 +63,6 @@ uniform float geoGain;       // how strongly a tilt shows (grazing light on clot
 uniform float relief;        // yarn relief strength (0 = none)
 uniform vec2 spec;           // specular strength and sharpness (0 = matte)
 out vec4 o;
-float lumAt(vec2 scene) { return dot(fabricAt(scene), vec3(0.2126, 0.7152, 0.0722)); }
 /* height of the cloth (scene px) at a scene point; material-fixed: v is measured up from the bottom rail */
 float height(vec2 s) {
   float u = (s.x - geoBox.x) / (geoBox.y - geoBox.x), v = geoBox.w - s.y;
@@ -78,6 +77,7 @@ float height(vec2 s) {
   return h;
 }
 vec3 fabricAt(vec2 scene) { return hasTile ? texture(tile, scene / tileScale / tileSize).rgb : flatCol; }
+float lumAt(vec2 scene) { return dot(fabricAt(scene), vec3(0.2126, 0.7152, 0.0722)); }
 vec3 glowAt(int i, float t) {
   float f = clamp(t, 0.0, 1.0) * 4.0; int a = int(min(floor(f), 3.0));
   return mix(glow[i * 5 + a], glow[i * 5 + a + 1], f - float(a));

@@ -257,6 +257,8 @@ async function capture(target, out, states = STATES) {
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
   const bad = Object.entries(report).filter(([, r]) => r.errors.length || r.hscroll);
   const glUsed = Object.values(report).filter(r => r.gl && r.gl.used).length;
+  const glOff = Object.entries(report).filter(([, r]) => r.gl && r.gl.ok === false).map(([k]) => k);
+  if (glOff.length) console.log(`\n!! UYARI: WebGL aşaması ${glOff.length} durumda devre dışı kaldı (derleme hatası?), eski 2D çizim kullanıldı: ${glOff.slice(0, 3).join(', ')}…`);
   console.log(`\n${target}: ${Object.keys(report).length} görüntü → ${out} · WebGL kumaş: ${glUsed} durumda` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
 }
 

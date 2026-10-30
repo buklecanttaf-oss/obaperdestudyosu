@@ -92,5 +92,6 @@ export function clothGeo(s: Series, x0: number, x1: number, top: number, bot: nu
   // or the fabric is a blackout (coated); everything else stays matte
   const pvc = /PVC/i.test(s.comp || ''), coated = CAT[s.cat]?.light === 'opaque';
   const spec = pvc ? [0.06, 24] : coated ? [0.035, 16] : [0, 1];
-  return { amp: mm * SCENE_MM, x0, x1, top, bot, light: l.map(v => v / n), gain: 9, relief: s.pat ? 0 : 3, spec }; // a patterned sheer's stripes are print, not relief
+  return { amp: mm * SCENE_MM, x0, x1, top, bot, light: l.map(v => v / n), gain: 9, relief: s.pat ? 0 : pvc || coated ? 0.6 : 3, spec };
+  // a patterned sheer's stripes are print, not relief; a coated (PVC, blackout) face is smooth, its tile's ripples are scan artefacts
 }
