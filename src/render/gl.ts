@@ -3,7 +3,9 @@
    for an unknown pattern) the caller keeps its 2D path.
    A1: the roller fabric: fabric · a + scene · (1 − a), lit by the front light.
    A2: in linear light (sRGB decoded, mixed, lit, then encoded with a soft highlight shoulder), with the light
-       transmitted through the fabric in front of the glass, and the sun patch on the floor. */
+       transmitted through the fabric in front of the glass, and the sun patch on the floor.
+   A3: camera matching: the fabric (and any 2D-drawn layer: slats, louvers, cassette, rail, chain) is softened to
+       the photo's measured sharpness and given grain of the photo's strength (render/camera.ts). */
 
 export interface TileInfo { T: HTMLCanvasElement; m: DOMMatrix } // pre-filtered tile and its pattern matrix (tile px → scene px)
 export const tileInfo = new WeakMap<CanvasPattern, TileInfo>();
@@ -25,6 +27,11 @@ uniform vec2 org;  // device pixel of this framebuffer's top-left
 uniform float fbH;
 uniform sampler2D bg; // the scene drawn so far (the 2D canvas)
 vec2 devPx() { return vec2(org.x + gl_FragCoord.x, org.y + fbH - gl_FragCoord.y); } // device pixel centre, y down
+float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// static, roughly gaussian grain with unit standard deviation, fixed to the device pixel like a sensor's
+float grainAt(vec2 p) { return (h1(p) + h1(p + 17.31) + h1(p + 41.07) - 1.5) * 2.0; }
+// 3×3 gaussian weights at a spacing of 1.35σ (gives variance ≈ σ²)
+const float GW[3] = float[3](0.3679, 0.6065, 1.0);
 `;
 const VS = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -41,14 +48,25 @@ uniform float glowA;         // light through the fabric in front of the glass (
 uniform vec4 pane[2];        // glass panes (scene x0, y0, x1, y1)
 uniform vec3 glow[10];       // per pane, 5 colours top → bottom (0..1 sRGB)
 uniform vec2 span;           // fabric top and bottom (scene y)
+uniform float blurS;         // extra softness for the fabric, gaussian sigma in device px (0 = none)
+uniform float grain;         // grain strength, standard deviation in 0..255
 out vec4 o;
+vec3 fabricAt(vec2 scene) { return hasTile ? texture(tile, scene / tileScale / tileSize).rgb : flatCol; }
 vec3 glowAt(int i, float t) {
   float f = clamp(t, 0.0, 1.0) * 4.0; int a = int(min(floor(f), 3.0));
   return mix(glow[i * 5 + a], glow[i * 5 + a + 1], f - float(a));
 }
 void main() {
   vec2 dev = devPx(), scene = (dev - xf.zw) / xf.xy;
-  vec3 fab = toLin(hasTile ? texture(tile, scene / tileScale / tileSize).rgb : flatCol);
+  vec3 fab;
+  if (blurS > 0.05 && hasTile) {
+    vec3 acc = vec3(0.0); float ws = 0.0; float s = 1.35 * blurS;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      float w = GW[2 - abs(i) - abs(j)]; // centre 1, sides .61, corners .37
+      acc += toLin(fabricAt(scene + vec2(float(i), float(j)) * s / xf.xy)) * w; ws += w;
+    }
+    fab = acc / ws;
+  } else fab = toLin(fabricAt(scene));
   vec3 behind = toLin(texelFetch(bg, ivec2(floor(dev)), 0).rgb);
   vec3 c = (fab * alpha + behind * (1.0 - alpha)) * toLin(mul);
   if (glowA > 0.0) for (int i = 0; i < 2; i++) {
@@ -56,7 +74,31 @@ void main() {
     if (scene.x >= p.x && scene.x <= p.z && scene.y >= max(p.y, span.x) && scene.y <= min(p.w, span.y))
       c += toLin(glowAt(i, (scene.y - p.y) / (p.w - p.y))) * glowA; // transmitted light adds to the reflected
   }
-  o = vec4(toSrgb(shoulder(c)), 1.0);
+  o = vec4(toSrgb(shoulder(c)) + grainAt(dev) * grain / 255.0 * alpha, 1.0);
+}`;
+
+/* a 2D-drawn layer (slats, louvers, cassette, rail, chain) at device resolution, with transparency: softened in
+   premultiplied form (no dark fringes) and given grain where it is opaque */
+const LAYER = COMMON + `
+uniform sampler2D layer;
+uniform vec2 size;
+uniform float blurS;
+uniform float grain;
+out vec4 o;
+vec4 at(vec2 px) { vec4 c = texture(layer, vec2(px.x, size.y - px.y) / size); return vec4(c.rgb * c.a, c.a); }
+void main() {
+  vec2 px = gl_FragCoord.xy; vec4 acc;
+  if (blurS > 0.05) {
+    acc = vec4(0.0); float ws = 0.0; float s = 1.35 * blurS;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      float w = GW[2 - abs(i) - abs(j)];
+      acc += at(px + vec2(float(i), float(j)) * s) * w; ws += w;
+    }
+    acc /= ws;
+  } else acc = at(px);
+  if (acc.a < 0.002) { o = vec4(0.0); return; }
+  vec3 c = acc.rgb / acc.a + grainAt(devPx()) * grain / 255.0;
+  o = vec4(clamp(c, 0.0, 1.0), acc.a);
 }`;
 
 const SUN = COMMON + `
@@ -76,7 +118,7 @@ void main() {
 
 let canvas: HTMLCanvasElement, gl: WebGL2RenderingContext;
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }
-let fab: Prog, sun: Prog, bgTex: WebGLTexture, maskTex: WebGLTexture;
+let fab: Prog, sun: Prog, lay: Prog, bgTex: WebGLTexture, maskTex: WebGLTexture, layTex: WebGLTexture;
 const tileTex = new WeakMap<HTMLCanvasElement, WebGLTexture>();
 
 function program(fs: string, names: string[]): Prog {
@@ -98,9 +140,10 @@ function init() {
   glState.ok = false;
   try {
     canvas = document.createElement('canvas');
-    gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: false }) as WebGL2RenderingContext;
+    gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain']);
+    lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -108,6 +151,7 @@ function init() {
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.activeTexture(gl.TEXTURE1); bgTex = texture(gl.NEAREST, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE2); maskTex = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE3); layTex = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
     glState.ok = true;
   } catch (err) { console.warn('WebGL light stage disabled:', err); glState.ok = false; }
 }
@@ -145,7 +189,7 @@ export interface Glow { a: number; panes: number[][]; stops: number[][][] } // s
 /* Draw the fabric into ctx over the scene rectangle [x0,x1]×[y0,y1] (the caller has set the clip).
    pattern: the scene pattern (or null while it loads; flat colour is used). mul: front light 0..255 per channel.
    glow: light transmitted in front of the glass (drawn in the same pass). Returns false → use the 2D path. */
-export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern | null, flat: number[], alpha: number, mul: number[], x0: number, y0: number, x1: number, y1: number, glow?: Glow) {
+export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern | null, flat: number[], alpha: number, mul: number[], x0: number, y0: number, x1: number, y1: number, glow?: Glow, camera?: { blur: number; grain: number }) {
   if (glState.ok === null) init();
   if (!glState.ok) return false;
   const info = pattern ? tileInfo.get(pattern) : null;
@@ -158,6 +202,7 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform3f(u.flatCol, flat[0] / 255, flat[1] / 255, flat[2] / 255);
   gl.uniform1f(u.alpha, alpha); gl.uniform3f(u.mul, mul[0] / 255, mul[1] / 255, mul[2] / 255);
   gl.uniform2f(u.span, y0, y1);
+  gl.uniform1f(u.blurS, camera ? camera.blur : 0); gl.uniform1f(u.grain, camera ? camera.grain : 0);
   gl.uniform1f(u.glowA, glow ? glow.a : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());
@@ -178,5 +223,25 @@ export function glSun(ctx: CanvasRenderingContext2D, mask: HTMLCanvasElement, W:
   gl.uniform1i(u.mask, 2); gl.uniform2f(u.sceneSize, W, H);
   gl.uniform3f(u.sunCol, color[0] / 255, color[1] / 255, color[2] / 255); gl.uniform1f(u.amount, amount);
   end(ctx, B.dx0, B.dy0);
+  return true;
+}
+
+/* Put a 2D-drawn layer (device-sized canvas with transparency) onto ctx at device (dx0, dy0), softened by `blur`
+   (gaussian sigma, device px) and with grain `grain` (0..255). Returns false → draw the layer as it is. */
+export function glLayer(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, dx0: number, dy0: number, blur: number, grain: number) {
+  if (glState.ok === null) init();
+  if (!glState.ok) return false;
+  const w = layer.width, h = layer.height; if (!w || !h) return true;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h); gl.useProgram(lay.p);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, layTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer);
+  const u = lay.u;
+  gl.uniform1i(u.layer, 3); gl.uniform2f(u.size, w, h); gl.uniform1f(u.blurS, blur); gl.uniform1f(u.grain, grain);
+  gl.uniform2f(u.org, dx0, dy0); gl.uniform1f(u.fbH, h);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(canvas, dx0, dy0); ctx.restore();
+  glState.uses++;
   return true;
 }

@@ -50,7 +50,7 @@ export function renderLens() {
     try {
       ctx.setTransform(s, 0, 0, s, px / 2 - cx * s, px / 2 - cy * s);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
-      drawScene(e, f);
+      R.inLens = true; try { drawScene(e, f); } finally { R.inLens = false; }
       if (LP.p && state.view === 'in') { // bring the yarn relief forward
         const a = product().fabricArea();
         if (a && a.bot - a.top > 2) { ctx.save(); ctx.beginPath(); ctx.rect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top - 16); ctx.clip();

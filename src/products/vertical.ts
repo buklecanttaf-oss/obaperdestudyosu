@@ -9,6 +9,7 @@ import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
 import { sunRects } from '../render/room';
+import { layered } from '../render/layer';
 import { slatPattern } from '../render/slatTexture';
 import { mechColor } from '../render/mechanism';
 import { LOUVER_PITCH_RATIO, openAt, rad } from '../light/slats';
@@ -159,9 +160,8 @@ export const vertical: ProductRenderer = {
     const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
     const skyN = clamp(P.sky / 0.68);
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, near: 1, far: 0.8 + 0.1 * P.lamp, sky: 0.12 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
-    drawLouvers(f, G, L, roomPsi, y => y, false);
-    drawRail(L);
-    drawControls(f, G, L);
+    // louvers, rail and chain as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
+    layered(FAB.x0 - 40, CAS.y0 - 10, FAB.x1 + 40, FAB.bot + 10, () => { drawLouvers(f, G, L, roomPsi, y => y, false); drawRail(L); drawControls(f, G, L); });
     return { P, pb };
   },
 
@@ -174,7 +174,7 @@ export const vertical: ProductRenderer = {
     ctx.save(); ctx.beginPath(); for (const r of XPANES) ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]); ctx.clip();
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     const L: Look = { mul: out, near: 1, far: 0.82, sky: (1 - day) * 0.18 * (1 - (f.open0 ?? 0)), edge: out[1], night: day < 0.5 };
-    drawLouvers(f, G, L, () => 0, yMap, true);
+    layered(XPANES[0][0] - 4, XPANES[0][1] - 4, XPANES[1][2] + 4, XPANES[0][3] + 4, () => drawLouvers(f, G, L, () => 0, yMap, true));
     if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
     ctx.restore();
     // closed at night: less warm light spills onto the facade

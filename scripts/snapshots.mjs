@@ -175,6 +175,9 @@ RS.push(['r-lens-tul-pattern', tok({ A: 'tr27-27400', hm: '1400', bl: 90 }), { a
 RS.push(['r-mob-1400', tok({ hm: '1400', bl: 80 }), { vp: MOB }]);
 RS.push(['r-mob-en-2048', tok({ A: 'ma-801', hm: '2048', bl: 80, la: 'en' }), { vp: MOB }]);
 RS.push(['r-dark-1954', tok({ A: 'tr5-5970', hm: '1954', bl: 80 }), { scheme: 'dark' }]);
+RS.push(['r-retina-leon-1400', tok({ hm: '1400', bl: 70 }), { vp: DESK2 }]);
+RS.push(['r-retina-tul-pattern-1954', tok({ A: 'tr27-27400', hm: '1954', bl: 85 }), { vp: DESK2 }]);
+RS.push(['r-retina-jaluzi-1400', tok({ A: 'aj50-aj620', hm: '1400', bl: 100, ti: 25 }), { vp: DESK2 }]);
 RS.push(['r-jaluzi-wood-1400', tok({ A: 'aj50-aj560', hm: '1400', bl: 100, ti: 25 })]);
 RS.push(['r-jaluzi-alu-1954', tok({ A: 'al25-p1', hm: '1954', bl: 100, ti: 30 })]);
 RS.push(['r-dikey-1700', tok({ A: 'dkb-10704', hm: '1700', bl: 60, ti: 50, ld: 'i0', vs: 'vr' })]);

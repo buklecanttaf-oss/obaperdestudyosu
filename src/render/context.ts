@@ -8,6 +8,7 @@ export const R = {
   ctx: cv.getContext('2d') as CanvasRenderingContext2D,
   pattern: null as CanvasPattern | null,
   ready: false,
+  inLens: false, // drawing the magnifier's view: no camera matching there (macro detail is wanted)
   photos: {} as Record<string, HTMLImageElement>,
 };
 

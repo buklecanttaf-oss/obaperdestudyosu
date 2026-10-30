@@ -3,7 +3,8 @@ import { isSlatLike } from '../data/catalog';
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
 import { R } from './context';
 import { glState } from './gl';
-import { W, H } from '../data/scene';
+import { W, H, SCENE } from '../data/scene';
+import { measure, setCam, camOff } from './camera';
 import { state, withSide } from '../state';
 import { sunInfo, photoBlend, blendStats, type Sun } from '../light/sun';
 import { fabric, type Fabric } from '../light/fabric';
@@ -15,14 +16,22 @@ import { updateText } from '../ui/text';
 import { placeSplit } from '../ui/compare';
 import { queueHash } from '../share';
 
+/* what is drawn over the photo matches its sharpness and grain (render/camera.ts); not in the magnifier */
+function camera(a: string, b: string, t: number) {
+  if (R.inLens) { camOff(); return; }
+  const k = Math.abs(R.ctx.getTransform().a);
+  setCam(measure(R.photos[a], a, k), measure(R.photos[b], b, k), t);
+}
 function drawInside(e: Sun, f: Fabric) {
   const pb = photoBlend(e), P = blendStats(pb);
   drawRoom(pb);
+  camera(pb.a, pb.b, pb.t);
   return product().drawInside(e, f, pb, P);
 }
 function drawOutside(e: Sun, f: Fabric) {
   const day = e.dayOut;
   drawFacade(day);
+  camera(SCENE.outside.night, SCENE.outside.day, day > 0.001 ? day : 0);
   return product().drawOutside(e, f, day);
 }
 export function drawScene(e: Sun, f: Fabric): any { return state.view === 'in' ? drawInside(e, f) : drawOutside(e, f); }

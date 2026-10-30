@@ -9,6 +9,7 @@ import { R, sizeCanvas, loadImage } from './render/context';
 import { render } from './render/scene';
 import { patCache } from './render/fabric';
 import { glState } from './render/gl';
+import { cameraReport } from './render/camera';
 import { loupeCanvas, drawLoupe } from './render/backlit';
 import { applyStatic } from './ui/text';
 import { buildCats, buildPanel } from './ui/panel';
@@ -28,4 +29,4 @@ Promise.all(PHOTO_KEYS.map(k => loadImage('photo/' + k + '.jpg').then(im => { R.
   .catch(() => { $('loading').textContent = t('loadFail'); });
 
 /* for tools/contact_sheet.py and the console */
-(window as any).__oba = { state, render, SERIES, patCache, R, get ready() { return R.ready; }, gl: () => ({ ok: glState.ok, used: glState.uses > 0 }) };
+(window as any).__oba = { state, render, SERIES, patCache, R, get ready() { return R.ready; }, gl: () => ({ ok: glState.ok, used: glState.uses > 0 }), camera: cameraReport };

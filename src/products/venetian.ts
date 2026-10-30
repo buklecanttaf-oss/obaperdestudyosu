@@ -14,6 +14,7 @@ import { sunPatch, sunBands } from '../render/room';
 import { slatPattern } from '../render/slatTexture';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawMechanism } from '../render/mechanism';
+import { layered, putLayer } from '../render/layer';
 import { SERIES } from '../data/catalog';
 
 /* drawMechanism follows state.mech (a roller setting); for the venetian blind it is always the cassette */
@@ -80,8 +81,7 @@ function supersampled(x0: number, y0: number, x1: number, y1: number, draw: (o: 
   for (const x of [h1X, h2X]) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; }
   h1X.drawImage(ssC, 0, 0, w, h * SS, 0, 0, w, h * 2);
   h2X.drawImage(h1C, 0, 0, w, h * 2, 0, 0, w, h);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(h2C, dx0, dy0); ctx.restore();
+  putLayer(ctx, h2C, dx0, dy0); // with the photo's softness and grain (camera, REALISM.md A3)
 }
 
 /* fill a rectangle with the slat material: texture (foreshortened to height fsh of the full slat) or flat colour,
@@ -228,7 +228,7 @@ export const venetian: ProductRenderer = {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
       drawControls(o, f, G, L, c);
     });
-    withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c)); // the roller's cassette, lit by the room the same way
+    layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c))); // the roller's cassette
     return { P, pb };
   },
 

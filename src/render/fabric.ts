@@ -9,6 +9,7 @@ import { fabric, type Fabric } from '../light/fabric';
 import type { Color } from '../data/catalog';
 import { render } from './scene';
 import { glFabric, tileInfo, type Glow } from './gl';
+import { cam, extraSigma } from './camera';
 
 const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
 const TILEK = 0.28; // tilehi: full-width swatch at 80 % of 300 dpi; 0.28 scene px per tile px
@@ -67,7 +68,7 @@ export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, a
   ctx.clip();
   if (mul) {
     const xs = clipRects.map(r => r[0]), xe = clipRects.map(r => r[2]);
-    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot, glow)) return 'gl';
+    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot, glow, { blur: extraSigma(cam.sigma), grain: cam.grain })) return 'gl';
   }
   ctx.globalAlpha = alpha;
   if (R.pattern) { ctx.fillStyle = R.pattern; } else { ctx.fillStyle = css(fabric().c.rgb); }

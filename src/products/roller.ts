@@ -8,6 +8,7 @@ import { fabricLayer } from '../render/fabric';
 import { sunPatch, paneGlow, paneGlowStops, lightLeak } from '../render/room';
 import { drawMechanism, drawRail, mechColor, fabricTop } from '../render/mechanism';
 import { drawChain } from '../render/cord';
+import { layered } from '../render/layer';
 
 export const roller: ProductRenderer = {
   id: 'stor',
@@ -71,10 +72,13 @@ export const roller: ProductRenderer = {
       const eg = ctx.createLinearGradient(FAB.x0, 0, FAB.x1, 0); eg.addColorStop(0, 'rgba(0,0,0,.12)'); eg.addColorStop(0.008, 'rgba(0,0,0,0)'); eg.addColorStop(0.992, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(0,0,0,.12)');
       ctx.fillStyle = eg; ctx.fillRect(FAB.x0, topY, FAB.x1 - FAB.x0, yb - topY);
       if (f.blackout) lightLeak(clamp(P.sky / 0.68) * P.day, Math.max(topY, PANES[0][1]), Math.min(yb, PANES[0][3]));
-      drawRail(yb, tint, k * (1 - dim * 0.8));
     }
-    drawMechanism(tint, k * (1 - dim * 0.8), c);
-    drawChain(topY, tint, k * (1 - dim * 0.8));
+    // hardware as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
+    layered(CAS.x0 - 30, CAS.y0 - 20, FAB.x1 + 40, Math.max(yb + 30, SCENE.chainBottom + 30), () => {
+      if (layer) drawRail(yb, tint, k * (1 - dim * 0.8));
+      drawMechanism(tint, k * (1 - dim * 0.8), c);
+      drawChain(topY, tint, k * (1 - dim * 0.8));
+    });
     return { P, pb };
   },
 
