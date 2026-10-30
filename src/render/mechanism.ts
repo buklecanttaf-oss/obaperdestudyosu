@@ -9,8 +9,13 @@ import { fabric } from '../light/fabric';
 
 export function mechColor() { return hex(MECH_COLORS[state.mcol].hex); }
 function mechMat() { const m = MECH_COLORS[state.mcol]; return { col: hex(m.hex), metal: !!m.metal, light: m.id === 'beyaz' || m.id === 'bej' }; }
-export function mixTint(col: RGB, tint: RGB, k: number): RGB { // a material reads at the brightness the wall shows in the photo (white wall ≈ white profile)
-  return [col[0] * tint[0] / 212 * k, col[1] * tint[1] / 212 * k, col[2] * tint[2] / 212 * k];
+/* a material reads at the brightness the white wall shows in the photo (white wall ≈ white profile). The eye adapts
+   to dim and warm light just as for the fabric (CLAUDE.md §4.6 rule 1): the level is compressed (power 0.6) and only
+   45 % of the colour cast is kept, so a white cassette stays a white cassette at night instead of taking the lamp's
+   orange or the dusk's violet. */
+export function mixTint(col: RGB, tint: RGB, k: number): RGB {
+  const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], lvl = Math.pow(tl / 212, 0.6);
+  return [0, 1, 2].map(i => col[i] * (1 + (tint[i] / tl - 1) * 0.45) * lvl * k);
 }
 /* one extruded profile seen from the front: lit top edge, soft roll-off, darker underside lip, end caps */
 function profile(x0: number, y0: number, w: number, h: number, tint: RGB, k: number, round: boolean) {
