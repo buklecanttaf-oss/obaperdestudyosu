@@ -1,7 +1,7 @@
 import { isSlatLike } from '../data/catalog';
 /* Draw order: room photo → product (room dimming, sun patch, fabric, rail, headrail, chain).
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
-import { R } from './context';
+import { R, viewXf } from './context';
 import { glState } from './gl';
 import { W, H, SCENE } from '../data/scene';
 import { measure, setCam, camOff } from './camera';
@@ -43,14 +43,15 @@ export function render() {
   const cv = R.cv;
   let ctx = R.ctx;
   const e = sunInfo();
-  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  const [va, vd, ve, vf] = viewXf();
+  ctx.setTransform(va, 0, 0, vd, ve, vf);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   const A = withSide('A', () => { const f = fabric(); R.pattern = isSlatLike(f.model) ? null : patFor(f); return { f, r: drawScene(e, f) }; });
   let B = null;
   if (state.cmp) {
     if (cmpC.width !== cv.width || cmpC.height !== cv.height) { cmpC.width = cv.width; cmpC.height = cv.height; }
     const keep = R.ctx; R.ctx = cmpX;
-    try { R.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); R.ctx.globalCompositeOperation = 'source-over'; R.ctx.globalAlpha = 1;
+    try { R.ctx.setTransform(va, 0, 0, vd, ve, vf); R.ctx.globalCompositeOperation = 'source-over'; R.ctx.globalAlpha = 1;
       B = withSide('B', () => { const f = fabric(); R.pattern = isSlatLike(f.model) ? null : patFor(f); return { f, r: drawScene(e, f) }; }); } finally { R.ctx = keep; }
     ctx = R.ctx;
     const sx = Math.round(state.split * cv.width);

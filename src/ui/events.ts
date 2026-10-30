@@ -76,7 +76,7 @@ export function bindEvents() {
     const m = $('sentMsg'); m.textContent = roller ? t('sent', { names, mech: t(state.mech === 'kaset' ? 'kaset' : 'kasasiz').toLowerCase(), mcol: mname(MECH_COLORS[state.mcol]).toLowerCase() }) : t('sentSlats', { names }); m.hidden = false; });
 
   let dragging = false;
-  function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const y = (ev.clientY - r.top) / r.height * H, x = (ev.clientX - r.left) / r.width * W;
+  function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const V = R.view, y = V.y + (ev.clientY - r.top) / r.height * V.h, x = V.x + (ev.clientX - r.left) / r.width * V.w;
     product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); render(); }
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;

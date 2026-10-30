@@ -37,7 +37,7 @@ export function renderLens() {
   wrap.style.transform = `translate(${lens.pos.x - size / 2}px,${lens.pos.y - size / 2 - lift}px)`;
   const d = Math.min(2, window.devicePixelRatio || 1), px = Math.round(size * d);
   if (lensC.width !== px) { lensC.width = px; lensC.height = px; }
-  const k = W / box.width, cx = lens.pos.x * k, cy = lens.pos.y * k, span = size * k / lens.zoom, s = px / span;
+  const V = R.view, k = V.w / box.width, cx = V.x + lens.pos.x * k, cy = V.y + lens.pos.y * k, span = size * k / lens.zoom, s = px / span;
   const side = state.cmp && lens.pos.x / box.width > state.split ? 'B' : 'A';
   withSide(side, () => {
     const f = fabric(), e = sunInfo(), id = f.c.id;

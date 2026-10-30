@@ -8,6 +8,7 @@
     "floor": {"Z0": 5.5, "pxPerM": 426, "cx": 1264, "cy": 805, "camH": 1.3},
     "sunArea": {"x0": 760, "x1": 2060, "y0": 1362},
     "chainBottom": 1060,
+    "mobileView": [190, 20, 2149, 1442],
     "facadeGlow": {"x": 1264, "y0": 1250, "r0": 150, "y1": 1300, "r1": 1300},
     "inside": ["gun-acik", "sabah", "bulutlu", "gunbatimi", "alacakaranlik", "gece"],
     "outside": {"day": "dis-gunduz", "night": "dis-gece"},

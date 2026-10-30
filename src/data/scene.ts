@@ -12,6 +12,7 @@ export interface Scene {
   floor: { Z0: number; pxPerM: number; cx: number; cy: number; camH: number }; // floor projection
   sunArea: { x0: number; x1: number; y0: number }; // where the sun patch may fall (floor in front of the window)
   chainBottom: number;
+  mobileView: number[]; // [x, y, w, h]: the part shown on narrow screens (same aspect ratio, closer to the window)
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo

@@ -96,6 +96,8 @@ Tüm çizim, sahne fotoğrafının orijinal piksel uzayında yapılır: `W=2528,
 - `PANES` — iç mekanda iki cam bölmesi; `XPANES` — dış cephede iki cam bölmesi
 - `floor` + `projF(X,Y,D)` — zemin projeksiyonu (metre → piksel), güneş lekesi için; `sunArea` lekenin düşebileceği zemin
 - `chainBottom`, `facadeGlow` — zincirin alt ucu, gece cepheye vuran sıcak ışığın merkezi
+- `mobileView` — dar ekranlarda (<600 px) gösterilen yakın kadraj `[x, y, w, h]` (aynı en-boy oranı). Çizim `viewXf()` ile bu alana
+  ölçeklenir; sürükleme ve büyüteç `R.view` üzerinden sahne koordinatına çevrilir. Masaüstü tüm odayı gösterir.
 Yeni bir oda/mekan eklenirse bu sabitler o fotoğraf için yeniden ölçülüp `scenes.json`'a yeni bir kayıt olarak girilmeli.
 
 ### 4.2 Fotoğraf karışımı
@@ -155,6 +157,13 @@ Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx
 5. Kumaştan geçen ışık görüntü detayı taşımaz (dağınık geçiş) → `paneGlow` yumuşak gradyan kullanır.
 6. Değişiklikten sonra **görsel kontrol** yapın: farklı saatler (14:00, 19:54, 20:48, 22:30), iç/dış bakış,
    her ürün grubundan birkaç kumaş. Toplu kontrol: `tools/contact_sheet.py`.
+
+### 4.9 Gerçekçilik (REALISM.md Faz A) — durum
+Stor kumaşı ve oda ışığı `src/render/gl.ts` (WebGL2) aşamasında çizilir; WebGL yoksa 2D yola dönülür.
+A1 WebGL ✓ · A2 lineer ışık + ton omzu ✓ · A3 netlik/gren eşleme (`render/camera.ts`, `render/layer.ts`) ✓ ·
+A4 kumaş geometrisi (`clothGeo`, ağırlığa göre 2–4 mm, VARSAYIM) ✓. Mekanizma/zincir de "göz uyumu" kuralıyla
+aydınlanır (`mixTint`); zincir ve boncuklar gerçek ölçüde (plastik 4,5/6 mm, metal 3,2/4 mm). Adımlar arası kontrol:
+`node scripts/snapshots.mjs capture dist work/real/<adım> --set realism` + `node scripts/compare-page.mjs <önce> <sonra>`.
 
 ### 4.8 Önce/sonra kontrolü — `npm run snapshots`
 `scripts/snapshots.mjs` 47 durumu (saatler, iç/dış, her gruptan kumaşlar, karşılaştırma, büyüteç, "Işığa tut",

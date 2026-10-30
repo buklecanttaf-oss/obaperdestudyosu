@@ -42,7 +42,7 @@ const patLoading: Record<string, boolean> = {};
 let patScale = 0;
 /* the scene pattern for a fabric, or null while it loads (render() runs again when it is ready) */
 export function patFor(f: Fabric): CanvasPattern | null {
-  const k = R.cv.width / W;
+  const k = R.cv.width / R.view.w; // device px per scene px
   if (Math.abs(k - patScale) > 1e-4) { patScale = k; for (const id in patCache) delete patCache[id]; for (const id in patLoading) delete patLoading[id]; }
   const id = f.c.id; if (patCache[id]) return patCache[id];
   if (!patLoading[id]) { patLoading[id] = true;
