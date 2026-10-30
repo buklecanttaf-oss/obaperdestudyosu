@@ -6,7 +6,7 @@ import { R, loadImage } from './context';
 import { W } from '../data/scene';
 import { css } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
-import type { Color } from '../data/catalog';
+import { CAT, type Color, type Series } from '../data/catalog';
 import { render } from './scene';
 import { glFabric, tileInfo, type Glow, type Geo } from './gl';
 import { cam, extraSigma } from './camera';
@@ -82,11 +82,15 @@ export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, a
    when the catalogue gives no weight. Light: by day the room light falls on the cloth from above, at night from the
    floor lamp on the right of the room. */
 const SCENE_MM = 0.426; // scene px per mm at the window wall (scenes.json floor.pxPerM / 1000)
-export function clothGeo(weight: string | null | undefined, x0: number, x1: number, top: number, bot: number, lamp: number): Geo {
-  const g = weight ? parseFloat(String(weight).replace(',', '.')) : NaN, w = isFinite(g) ? g : 200;
+export function clothGeo(s: Series, x0: number, x1: number, top: number, bot: number, lamp: number): Geo {
+  const g = s.weight ? parseFloat(String(s.weight).replace(',', '.')) : NaN, w = isFinite(g) ? g : 200;
   const mm = 4 - 2 * Math.min(1, Math.max(0, (w - 120) / 280));
   const day = [0.12, -0.55, 0.83], night = [0.62, -0.12, 0.78];
   const l = day.map((v, i) => v + (night[i] - v) * lamp), n = Math.hypot(l[0], l[1], l[2]);
   // the light on the cloth grazes it (it comes from above and from the window's side), so small tilts show: gain 9
-  return { amp: mm * SCENE_MM, x0, x1, top, bot, light: l.map(v => v / n), gain: 9 };
+  // yarn relief (A5): ASSUMPTION, a visual strength. Sheen only where the catalogue says PVC (screen JS, YS, NS)
+  // or the fabric is a blackout (coated); everything else stays matte
+  const pvc = /PVC/i.test(s.comp || ''), coated = CAT[s.cat]?.light === 'opaque';
+  const spec = pvc ? [0.06, 24] : coated ? [0.035, 16] : [0, 1];
+  return { amp: mm * SCENE_MM, x0, x1, top, bot, light: l.map(v => v / n), gain: 9, relief: s.pat ? 0.8 : 3, spec }; // a patterned sheer's stripes are print, not relief
 }

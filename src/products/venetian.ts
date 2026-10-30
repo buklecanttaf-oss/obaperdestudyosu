@@ -168,16 +168,10 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
   }
 }
 
-/* tilt wand (left) and lift cord with its weight (right), room side only. Like the roller's chain they are drawn a
+/* lift cord with its weight (right), room side only (no tilt wand: the user removed it). Like the roller's chain they are drawn a
    little heavier than life (a 2 mm cord would vanish at this scale) so they read clearly in the scene. */
 function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, c: number) {
   const span = FAB.bot - G.top, lit = (rgb: RGB, k = 1) => [rgb[0] * L.mul[0] * k, rgb[1] * L.mul[1] * k, rgb[2] * L.mul[2] * k] as RGB;
-  // wand: clear acrylic rod with a knob
-  const wx = FAB.x0 + 16, wy1 = G.top + span * 0.6;
-  o.fillStyle = 'rgba(0,0,0,.12)'; o.fillRect(wx + 2, G.top + 4, 6, wy1 - G.top);
-  const wg = o.createLinearGradient(wx - 3.5, 0, wx + 3.5, 0); wg.addColorStop(0, css(lit([200, 208, 214]), 0.75)); wg.addColorStop(0.35, css(lit([250, 252, 255]), 0.9)); wg.addColorStop(1, css(lit([170, 178, 186]), 0.8));
-  o.fillStyle = wg; o.fillRect(wx - 3.5, G.top, 7, wy1 - G.top);
-  o.fillStyle = css(lit([214, 220, 226]), 0.95); o.beginPath(); o.roundRect ? o.roundRect(wx - 5, wy1 - 2, 10, 16, 4) : o.rect(wx - 5, wy1 - 2, 10, 16); o.fill();
   // lift cord: two strands down the right side, longer the higher the blind is pulled, ending in a weight
   const cx = FAB.x1 - 16, cy1 = Math.max(G.railY + G.rail + 40, G.top + span * (0.55 + 0.4 * (1 - c)));
   const col = mix(f.c.rgb, [238, 234, 226], 0.45), lc = lit(col);

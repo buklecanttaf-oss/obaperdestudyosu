@@ -8,7 +8,10 @@
        the photo's measured sharpness and given grain of the photo's strength (render/camera.ts).
    A4: fabric geometry: a height field (soft waves, tension lines from the bottom rail, the bend out of the roll,
        a slight curl at the edges) tilts the surface; each tilt is lit by the room (light from above by day, from
-       the floor lamp at night). The shape is fixed to the cloth, so it moves up and down with the blind. */
+       the floor lamp at night). The shape is fixed to the cloth, so it moves up and down with the blind.
+   A5: yarn relief: a height map from the tile's luminance (dark = the gaps between yarns), taken from the softened
+       tile so it is never sharper than the photo, adds to the cloth's normal; PVC-coated screens and blackouts get
+       a faint specular sheen along the same normal. */
 
 export interface TileInfo { T: HTMLCanvasElement; m: DOMMatrix } // pre-filtered tile and its pattern matrix (tile px → scene px)
 export const tileInfo = new WeakMap<CanvasPattern, TileInfo>();
@@ -57,7 +60,10 @@ uniform float geoA;          // wave height, scene px (0 = flat)
 uniform vec4 geoBox;         // fabric x0, x1, top (roll exit), bottom (rail) in scene px
 uniform vec3 geoL;           // direction the front light comes from (x right, y down, z towards the camera)
 uniform float geoGain;       // how strongly a tilt shows (grazing light on cloth)
+uniform float relief;        // yarn relief strength (0 = none)
+uniform vec2 spec;           // specular strength and sharpness (0 = matte)
 out vec4 o;
+float lumAt(vec2 scene) { return dot(fabricAt(scene), vec3(0.2126, 0.7152, 0.0722)); }
 /* height of the cloth (scene px) at a scene point; material-fixed: v is measured up from the bottom rail */
 float height(vec2 s) {
   float u = (s.x - geoBox.x) / (geoBox.y - geoBox.x), v = geoBox.w - s.y;
@@ -88,15 +94,27 @@ void main() {
     fab = acc / ws;
   } else fab = toLin(fabricAt(scene));
   vec3 behind = toLin(texelFetch(bg, ivec2(floor(dev)), 0).rgb);
-  float shade = 1.0, cover = alpha;
+  float shade = 1.0, cover = alpha, sp = 0.0;
   if (geoA > 0.0) {
     float hx = height(scene + vec2(1.0, 0.0)) - height(scene - vec2(1.0, 0.0));
     float hy = height(scene + vec2(0.0, 1.0)) - height(scene - vec2(0.0, 1.0));
     vec3 n = normalize(vec3(-hx * 0.5, -hy * 0.5, 1.0));
     shade = clamp(1.0 + geoGain * (dot(n, geoL) - geoL.z), 0.78, 1.14); // tilts towards the light are lighter
     cover = 1.0 - (1.0 - alpha) * n.z;                            // seen at a slant, the weave closes a little
+    if (hasTile && relief > 0.0) {
+      // yarn relief from the tile, differenced over a wide baseline (≥2 px, ≥2.2× the camera softness): a slope
+      // measured that wide carries no finer detail than the photo has (A3), only the weave's broader relief
+      vec2 d = vec2(max(2.0, 2.2 * blurS)) / xf.xy;
+      float rx = lumAt(scene + vec2(d.x, 0.0)) - lumAt(scene - vec2(d.x, 0.0));
+      float ry = lumAt(scene + vec2(0.0, d.y)) - lumAt(scene - vec2(0.0, d.y));
+      vec3 nr = normalize(vec3(-rx * relief, -ry * relief, 1.0));
+      // zero-mean: only the slope term, so the relief lights and shades locally without changing the overall tone
+      shade *= clamp(1.0 + (nr.x * geoL.x + nr.y * geoL.y) * 1.5, 0.85, 1.12);
+      n = normalize(n + nr - vec3(0.0, 0.0, 1.0));
+    }
+    if (spec.x > 0.0) { vec3 hv = normalize(geoL + vec3(0.0, 0.0, 1.0)); sp = spec.x * pow(max(dot(n, hv), 0.0), spec.y); }
   }
-  vec3 c = (fab * cover * shade + behind * (1.0 - cover)) * toLin(mul);
+  vec3 c = (fab * cover * shade + behind * (1.0 - cover)) * toLin(mul) + vec3(sp) * cover * toLin(mul);
   if (glowA > 0.0) for (int i = 0; i < 2; i++) {
     vec4 p = pane[i];
     if (scene.x >= p.x && scene.x <= p.z && scene.y >= max(p.y, span.x) && scene.y <= min(p.w, span.y))
@@ -170,7 +188,7 @@ function init() {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -213,7 +231,7 @@ function end(ctx: CanvasRenderingContext2D, dx0: number, dy0: number) {
 }
 
 /* cloth shape: wave height (scene px), fabric box, light direction (unit), shading gain */
-export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number }
+export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number; relief: number; spec: number[] }
 export interface Glow { a: number; panes: number[][]; stops: number[][][] } // stops: per pane 5 colours 0..255
 
 /* Draw the fabric into ctx over the scene rectangle [x0,x1]×[y0,y1] (the caller has set the clip).
@@ -234,7 +252,8 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform2f(u.span, y0, y1);
   gl.uniform1f(u.blurS, camera ? camera.blur : 0); gl.uniform1f(u.grain, camera ? camera.grain : 0);
   gl.uniform1f(u.geoA, geo ? geo.amp : 0);
-  if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain); }
+  if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain);
+    gl.uniform1f(u.relief, geo.relief); gl.uniform2f(u.spec, geo.spec[0], geo.spec[1]); }
   gl.uniform1f(u.glowA, glow ? glow.a : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());

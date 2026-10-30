@@ -45,7 +45,7 @@ export const roller: ProductRenderer = {
     // added in the same pass (linear light), otherwise screened on below
     const skyN = clamp(P.sky / 0.68), glowA = f.blackout ? 0 : clamp(clamp(0.62 * skyN + e.direct * 0.3 * P.day) * f.gk);
     const glow = glowA > 0 ? { a: glowA, panes: PANES, stops: paneGlowStops(PANES, f.c.rgb) } : undefined;
-    const geo = clothGeo(f.s.weight, FAB.x0, FAB.x1, topY, yb, P.lamp);
+    const geo = clothGeo(f.s, FAB.x0, FAB.x1, topY, yb, P.lamp);
     const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front, glow, geo);
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(front); ctx.fillRect(0, 0, W, H); }
@@ -97,7 +97,7 @@ export const roller: ProductRenderer = {
     const seeIn = f.blackout ? 0 : clamp(f.o * 13 * Iin / (Iin + 0.8 * day * (0.3 + f.L) + 0.02));
     const y0 = XPANES[0][1], yb = y0 + frac * (XPANES[0][3] - y0);
     const out = mix([60, 56, 62], [205, 205, 212], day), outL = out.map(v => Math.round(clamp(v * 1.2, 0, 255)));
-    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, undefined, clothGeo(f.s.weight, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
+    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, undefined, clothGeo(f.s, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(outL); ctx.fillRect(0, 0, W, H); }
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${0.22 * day})`; ctx.fillRect(0, 0, W, H); // glass makes it a touch darker
