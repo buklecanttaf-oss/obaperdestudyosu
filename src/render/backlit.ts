@@ -5,6 +5,7 @@ import { fabric, type Fabric } from '../light/fabric';
 import { loadTex } from './fabric';
 import { i18n, t, pct } from '../i18n';
 import { PERF_OPEN } from '../light/slats';
+import { isSlatLike } from '../data/catalog';
 import { lightPct } from '../ui/text';
 
 const lc = document.getElementById('loupe') as HTMLCanvasElement, lx = lc.getContext('2d') as CanvasRenderingContext2D;
@@ -48,7 +49,7 @@ export function drawLoupe() {
   lc.width = Math.max(1, Math.round(r.width * d)); lc.height = Math.max(1, Math.round(r.height * d));
   const f = fabric();
   // slats: the swatch is turned so the slat runs across; the slat itself lets light through only if perforated
-  const slat = f.model === 'slat', label = slat ? (f.s.perforated ? '≈ ' + pct(PERF_OPEN * 100) + ' (' + t('est') + ')' : pct(0)) : lightPct(f);
+  const slat = isSlatLike(f.model), label = slat ? (f.s.perforated ? '≈ ' + pct(PERF_OPEN * 100) + ' (' + t('est') + ')' : pct(0)) : lightPct(f);
   loadTex(f.c).then(im0 => { if (fabric().c.id !== f.c.id) return;
     let im: any = im0;
     if (slat) { const r = document.createElement('canvas'); r.width = im0.height; r.height = im0.width; const x = r.getContext('2d'); x.translate(r.width, 0); x.rotate(Math.PI / 2); x.drawImage(im0, 0, 0); im = r; }

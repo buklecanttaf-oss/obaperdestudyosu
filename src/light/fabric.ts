@@ -5,7 +5,7 @@
 import { state } from '../state';
 import { SERIES, lightModel, type Series, type Color, type LightModel } from '../data/catalog';
 import { clamp } from '../util';
-import { slatLight } from './slats';
+import { slatLight, louverLight } from './slats';
 
 export interface Fabric {
   s: Series; c: Color; model: LightModel; L: number; o: number; Tv: number; gk?: number; blackout?: boolean;
@@ -14,8 +14,8 @@ export interface Fabric {
 }
 export function fabric(): Fabric {
   const s = SERIES[state.series], c = s.colors[state.color], model = lightModel(s);
-  if (model === 'slat') { const L = (0.2126 * c.rgb[0] + 0.7152 * c.rgb[1] + 0.0722 * c.rgb[2]) / 255;
-    return { s, c, model, L, o: 0, ...slatLight(s, L, state.tilt) }; }
+  if (model === 'slat' || model === 'louver') { const L = (0.2126 * c.rgb[0] + 0.7152 * c.rgb[1] + 0.0722 * c.rgb[2]) / 255;
+    return { s, c, model, L, o: 0, ...(model === 'slat' ? slatLight(s, L, state.tilt) : louverLight(s, L, state.tilt)) }; }
   if (model === 'opaque') { const L = (0.2126 * c.rgb[0] + 0.7152 * c.rgb[1] + 0.0722 * c.rgb[2]) / 255;
     return { s, c, model, L, o: 0, Tv: 0, blackout: true, view: 0, glare: 1, privDay: 1, privNight: 1 }; }
   const [r, g, b] = c.rgb; const L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;

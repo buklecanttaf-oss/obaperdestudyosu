@@ -1,5 +1,6 @@
 // Venetian blind (jaluzi) catalogues → slat images + data.
-//   node tools/crop_slats.mjs specs/jaluzi.json            crops public/tex/<id>.jpg, writes src/data/blinds.json
+//   node tools/crop_slats.mjs specs/jaluzi.json            crops public/tex/<id>.jpg, writes the spec's "out" file
+//   (specs/jaluzi.json → src/data/blinds.json, specs/dikey.json → src/data/verticals.json)
 //   node tools/crop_slats.mjs specs/jaluzi.json --probe    prints the colour-code labels found on each page (pt)
 // Pages are rendered with pdf.js inside Chrome (no poppler needed). Coordinates in the spec are PDF points from
 // the top-left of the page. A swatch is cropped from its interior (no rounded ends, no edge shadow).
@@ -67,7 +68,8 @@ if (flag === '--probe') {
       if (xs === 'labels') { // swatch centres from the colour-code labels under them
         const { labels } = await runPage(pg.pdf, pg.page);
         const norm = (c) => c.replace(/\s+/g, ' ').trim();
-        xs = pg.colors.map(([code]) => { const l = labels.find(l => norm(l.code) === norm(code)); if (!l) throw new Error(`${s.k} p${pg.page}: label ${code} not found`); return l.x; });
+        // a code can appear twice on a page (e.g. in hidden text of a photo): take the label just under the swatches
+        xs = pg.colors.map(([code]) => { const l = labels.filter(l => norm(l.code) === norm(code)).sort((a, b) => Math.abs(a.y - pg.y[1] - 16) - Math.abs(b.y - pg.y[1] - 16))[0]; if (!l) throw new Error(`${s.k} p${pg.page}: label ${code} not found`); return l.x; });
       }
       if (xs.length !== pg.colors.length) throw new Error(`${s.k} p${pg.page}: ${xs.length} positions for ${pg.colors.length} colours`);
       const [y0, y1] = pg.y, ih = (y1 - y0) * 0.08;
@@ -89,7 +91,8 @@ if (flag === '--probe') {
     const { pages, colorWidth, ...rest } = s;
     series.push({ ...rest, colors });
   }
-  fs.writeFileSync(path.join(ROOT, 'src/data/blinds.json'), '[\n' + series.map(s => '  ' + JSON.stringify(s)).join(',\n') + '\n]\n');
-  console.log('series', series.length, 'colours', series.reduce((a, s) => a + s.colors.length, 0), '→ src/data/blinds.json');
+  const outFile = spec.out || 'src/data/blinds.json';
+  fs.writeFileSync(path.join(ROOT, outFile), '[\n' + series.map(s => '  ' + JSON.stringify(s)).join(',\n') + '\n]\n');
+  console.log('series', series.length, 'colours', series.reduce((a, s) => a + s.colors.length, 0), '→', outFile);
 }
 await browser.close(); server.close();

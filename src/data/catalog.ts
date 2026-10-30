@@ -5,12 +5,16 @@
      open    – openness-factor fabric (sheer, screen): the view stays visible, light glows through the weave
      diffuse – light-filtering, no view (plain): glows like a light panel, hides the room at night
      opaque  – blackout: no light through, room darkens, light leaks at the edges
-     slat    – venetian slats: light and view depend on slat width, spacing and tilt angle */
+     slat    – venetian slats: light and view depend on slat width, spacing and tilt angle
+     louver  – vertical louvers: the same, turned on their vertical axis */
 import fabrics from './fabrics.json';
 import blinds from './blinds.json';
+import verticals from './verticals.json';
 import categories from './categories.json';
 
-export type LightModel = 'open' | 'diffuse' | 'opaque' | 'slat';
+export type LightModel = 'open' | 'diffuse' | 'opaque' | 'slat' | 'louver';
+/* hard slats or louvers (no fabric weave, no roller tile) */
+export const isSlatLike = (m: LightModel) => m === 'slat' || m === 'louver';
 export interface Category {
   id: string;
   label: { tr: string; en: string };   // short name on the group buttons
@@ -36,6 +40,8 @@ export interface Series {
   stack?: [number, number][];     // catalogue stack heights: [drop cm, stack cm]
   perforated?: boolean; blackout?: boolean;
   woodgrain?: boolean;            // aluminium printed with a wood pattern (the wood group always has grain)
+  profile?: 'flat' | 'curved' | 'grooved'; // vertical louvers: cross-section
+  patterned?: boolean;            // printed / brushed pattern that runs along the louver (keep its detail)
   colors: Color[];
 }
 
@@ -43,7 +49,7 @@ export const CATEGORIES: Category[] = categories as Category[];
 export const CAT: Record<string, Category> = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 export const TYPES = [...new Set(CATEGORIES.map(c => c.type))];
 
-export const SERIES: Series[] = ([...fabrics, ...blinds] as any[]).map(s => ({
+export const SERIES: Series[] = ([...fabrics, ...blinds, ...verticals] as any[]).map(s => ({
   // id: series key + code in lower-case letters and digits only (codes like "TRU X-300"; '-' separates token fields)
   ...s, colors: s.colors.map((c: any) => { const id = s.k + '-' + String(c.code).toLowerCase().replace(/[^a-z0-9]/g, ''); return { ...c, id, file: 'tex/' + id + '.jpg' }; }),
 }));

@@ -1,0 +1,224 @@
+{
+ "$comment": "Dikey PVC kataloğunun aktarımı. Katalogda teknik tablo yok; kanat genişliği 89 mm Oba'dan (kullanıcı) alındı. Bombeli seride 10702 iki kez basılmış (s.3 açık gri, s.4 beyaz): s.3'teki kullanıldı, s.4'teki netleşene kadar dışarıda.",
+ "catalogs": {
+  "dikey": "catalogs/dikey-pvc.pdf"
+ },
+ "out": "src/data/verticals.json",
+ "series": [
+  {
+   "k": "dkd",
+   "name": "Düz seri",
+   "cat": "dkpvc",
+   "slat": 89,
+   "profile": "flat",
+   "pages": [
+    {
+     "pdf": "dikey",
+     "page": 2,
+     "x": "labels",
+     "y": [
+      176,
+      431
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "701"
+      ],
+      [
+       "702"
+      ],
+      [
+       "703"
+      ],
+      [
+       "705"
+      ],
+      [
+       "706"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "dkb",
+   "name": "Bombeli seri",
+   "cat": "dkpvc",
+   "slat": 89,
+   "profile": "curved",
+   "pages": [
+    {
+     "pdf": "dikey",
+     "page": 3,
+     "x": "labels",
+     "y": [
+      176,
+      431
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "10701"
+      ],
+      [
+       "10702"
+      ],
+      [
+       "10703"
+      ],
+      [
+       "10704"
+      ],
+      [
+       "10705"
+      ]
+     ]
+    },
+    {
+     "pdf": "dikey",
+     "page": 4,
+     "x": "labels",
+     "y": [
+      236,
+      491
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "10706"
+      ],
+      [
+       "10708"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "dko",
+   "name": "Oluklu seri",
+   "cat": "dkpvc",
+   "slat": 89,
+   "profile": "grooved",
+   "pages": [
+    {
+     "pdf": "dikey",
+     "page": 5,
+     "x": "labels",
+     "y": [
+      176,
+      431
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "10814"
+      ],
+      [
+       "10815"
+      ],
+      [
+       "10816"
+      ],
+      [
+       "10818"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "dkp",
+   "name": "Desenli seri",
+   "cat": "dkpvc",
+   "slat": 89,
+   "profile": "flat",
+   "pages": [
+    {
+     "pdf": "dikey",
+     "page": 6,
+     "x": "labels",
+     "y": [
+      176,
+      431
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "20960"
+      ],
+      [
+       "20965"
+      ],
+      [
+       "20975"
+      ],
+      [
+       "20985"
+      ]
+     ]
+    },
+    {
+     "pdf": "dikey",
+     "page": 7,
+     "x": "labels",
+     "y": [
+      236,
+      491
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "20995"
+      ],
+      [
+       "21005"
+      ],
+      [
+       "21015"
+      ]
+     ]
+    }
+   ],
+   "patterned": true
+  },
+  {
+   "k": "dkf",
+   "name": "Fırça desenli seri",
+   "cat": "dkpvc",
+   "slat": 89,
+   "profile": "flat",
+   "pages": [
+    {
+     "pdf": "dikey",
+     "page": 8,
+     "x": "labels",
+     "y": [
+      176,
+      431
+     ],
+     "w": 108,
+     "colors": [
+      [
+       "30200"
+      ],
+      [
+       "30310"
+      ],
+      [
+       "30320"
+      ],
+      [
+       "30400"
+      ],
+      [
+       "30550"
+      ]
+     ]
+    }
+   ],
+   "patterned": true
+  }
+ ]
+}

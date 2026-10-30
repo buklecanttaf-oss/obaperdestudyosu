@@ -63,7 +63,12 @@ const bandX = bandC.getContext('2d') as CanvasRenderingContext2D;
 const bandT = document.createElement('canvas'); bandT.width = bandC.width; bandT.height = bandC.height;
 const bandTX = bandT.getContext('2d') as CanvasRenderingContext2D;
 export function sunBands(e: Sun, bands: number[][], color: RGB, alpha: number) {
-  if (e.direct <= 0 || alpha <= 0.004 || !bands.length) return;
+  sunRects(e, bands.map(([h1, h2]) => [-1.13, 1.13, h1, h2]), color, alpha);
+}
+/* the same for any rectangles of the window opening: [X0, X1] metres across (window centre = 0, ±1.13 = edges),
+   [h1, h2] metres up. Vertical louvers give tall narrow rectangles. */
+export function sunRects(e: Sun, rects: number[][], color: RGB, alpha: number) {
+  if (e.direct <= 0 || alpha <= 0.004 || !rects.length) return;
   const ctx = R.ctx, A = SCENE.sunArea;
   const ta = Math.tan(Math.max(3, e.alt) * Math.PI / 180), tr = Math.tan(clamp(e.rel, -78, 78) * Math.PI / 180);
   const pt = (X: number, h: number) => { const D = Math.min(4.6, h / ta); return projF(X - D * tr, 0, D); };
@@ -73,10 +78,10 @@ export function sunBands(e: Sun, bands: number[][], color: RGB, alpha: number) {
   bandX.setTransform(1, 0, 0, 1, 0, 0); bandX.clearRect(0, 0, bandC.width, bandC.height);
   bandX.setTransform(bandC.width / W, 0, 0, bandC.height / H, 0, 0);
   bandX.fillStyle = css(color, 1); bandX.beginPath();
-  for (const [h1, h2] of bands) if (h2 > h1) poly(bandX, -1.13, 1.13, h1, h2);
+  for (const [X0, X1, h1, h2] of rects) if (h2 > h1 && X1 > X0) poly(bandX, X0, X1, h1, h2);
   bandX.fill();
   bandX.globalCompositeOperation = 'destination-out'; bandX.fillStyle = 'rgba(0,0,0,.9)'; // mullion shadow
-  const hMin = Math.min(...bands.map(b => b[0])), hMax = Math.max(...bands.map(b => b[1]));
+  const hMin = Math.min(...rects.map(b => b[2])), hMax = Math.max(...rects.map(b => b[3]));
   bandX.beginPath(); poly(bandX, -0.025, 0.025, hMin, hMax); bandX.fill();
   bandX.globalCompositeOperation = 'destination-in';
   const fm = bandX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');

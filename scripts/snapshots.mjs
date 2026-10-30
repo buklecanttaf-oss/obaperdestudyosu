@@ -42,7 +42,7 @@ function serve(target) {
 // v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}[-t{tilt+90}]
 const tok = (o = {}) => {
   const d = { A: 'leon-7120', B: 'x', hm: '1530', fa: 270, se: 'yaz', we: 'acik', bl: 55, me: 'kaset1', vi: 'in', la: 'tr', sp: 50, co: 'pz0', ...o };
-  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : []), ...(d.ld ? [d.ld] : [])].join('-');
+  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : []), ...(d.ld ? [d.ld] : []), ...(d.vs ? [d.vs] : [])].join('-');
 };
 
 const DESK = { width: 1440, height: 1000, dpr: 1 };
@@ -131,6 +131,19 @@ const STATES = [
   ['j-truwood-tape-dark', tok({ A: 'tw50-tru100', hm: '1954', bl: 75, ti: 35, ld: 'b4', me: 'kaset0' }), { isNew: true }],
   ['j-wood-tape-out-night', tok({ A: 'aj50-aj560', hm: '2230', vi: 'out', bl: 100, ti: 0, ld: 'b6' }), { isNew: true }],
   ['j-click-ladder', tok({ A: 'aj50-aj640', hm: '1400', bl: 100, ti: 20 }), { clicks: ['#ladder button[data-v="bant"]', '#lcol button[data-i="4"]'], isNew: true }],
+  ['v-flat-white-1400', tok({ A: 'dkd-701', hm: '1400', bl: 100, ti: 25, ld: 'i0', vs: 'vl' }), { isNew: true }],
+  ['v-curved-right-60-1700', tok({ A: 'dkb-10704', hm: '1700', bl: 60, ti: 50, ld: 'i0', vs: 'vr' }), { isNew: true }],
+  ['v-brushed-closed', tok({ A: 'dkf-30200', hm: '1400', bl: 100, ti: 75, me: 'kaset2', ld: 'i0', vs: 'vl' }), { isNew: true }],
+  ['v-fluted-1954', tok({ A: 'dko-10814', hm: '1954', bl: 85, ti: -30, ld: 'i0', vs: 'vr' }), { isNew: true }],
+  ['v-pattern-2230', tok({ A: 'dkp-20995', hm: '2230', bl: 100, ti: 10, ld: 'i0', vs: 'vl' }), { isNew: true }],
+  ['v-out-night-open', tok({ A: 'dko-10818', hm: '2230', vi: 'out', bl: 100, ti: 0, ld: 'i0', vs: 'vl' }), { isNew: true }],
+  ['v-out-night-closed', tok({ A: 'dkd-705', hm: '2230', vi: 'out', bl: 100, ti: -80, ld: 'i0', vs: 'vl' }), { isNew: true }],
+  ['v-out-day', tok({ A: 'dkb-10701', hm: '1400', vi: 'out', bl: 70, ti: 30, ld: 'i0', vs: 'vr' }), { isNew: true }],
+  ['v-cmp-roller-vs-vertical', tok({ A: 'leon-7120', B: 'dkd-702', hm: '1400', bl: 90, ti: 30, ld: 'i0', vs: 'vr' }), { isNew: true }],
+  ['v-en-mob', tok({ A: 'dkb-10708', hm: '1700', bl: 70, la: 'en', ti: 40, ld: 'i0', vs: 'vl' }), { vp: MOB, isNew: true }],
+  ['v-dark-lens', tok({ A: 'dkf-30550', hm: '1400', bl: 100, ti: 20, ld: 'i0', vs: 'vl' }), { scheme: 'dark', act: 'lens', isNew: true }],
+  ['v-click-type-side', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="dikey"]', '#series button[data-i="49"]', '#vside button[data-v="sag"]'], act: 'tilt', isNew: true }],
+  ['v-drag-sideways', tok({ A: 'dkd-702', hm: '1400', bl: 100, ti: 40, ld: 'i0', vs: 'vl' }), { act: 'dragx', isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 
@@ -176,6 +189,12 @@ async function capture(target, out) {
     await page.goto(base + '#' + token);
     await settle(page);
     for (const sel of opt.clicks || []) { await page.click(sel); await settle(page); }
+    if (opt.act === 'dragx') {
+      const b = await page.locator('#scene').boundingBox();
+      await page.mouse.move(b.x + b.width * 0.65, b.y + b.height * 0.5); await page.mouse.down();
+      await page.mouse.move(b.x + b.width * 0.45, b.y + b.height * 0.5, { steps: 5 }); await page.mouse.up();
+      await settle(page);
+    }
     if (opt.act === 'drag') {
       const b = await page.locator('#scene').boundingBox();
       await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.3); await page.mouse.down();

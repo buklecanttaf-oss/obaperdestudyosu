@@ -1019,5 +1019,6 @@
     }
    ]
   }
- ]
+ ],
+ "out": "src/data/blinds.json"
 }

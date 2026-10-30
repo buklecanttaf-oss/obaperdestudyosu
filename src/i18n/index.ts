@@ -23,6 +23,8 @@ export function tv(v: string | null) { // catalogue values into the viewer's lan
   if (v == null) return v; if (i18n.lang === 'tr') return v;
   return String(v).replace(/Opsiyonel/g, 'Optional').replace(/\bVar\b/g, 'Yes').replace(/\bYok\b/g, 'No').replace(/\(talebe göre\)/g, '(on demand)')
     .replace(/%(\d+(?:,\d+)?)/g, '$1%').replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/Fırça desenli seri/g, 'Brushed series').replace(/Bombeli seri/g, 'Curved series').replace(/Oluklu seri/g, 'Fluted series')
+    .replace(/Desenli seri/g, 'Patterned series').replace(/Düz seri/g, 'Flat series')
     .replace(/Ahşap desenli/g, 'wood pattern').replace(/Perfore/g, 'perforated').replace(/\bSerisi\b/g, 'series');
 }
 /* series name as shown: catalogue name, its Turkish words translated for EN */

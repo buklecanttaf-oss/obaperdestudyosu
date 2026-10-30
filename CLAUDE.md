@@ -61,12 +61,15 @@ src/render/lens.ts         büyüteç
 src/render/backlit.ts      panel yakın çekimi, "Işığa tut"
 src/products/types.ts      ProductRenderer arayüzü
 src/products/roller.ts     stor perde
-src/products/venetian.ts   jaluzi (ahşap + alüminyum): lameller, açı, toplama paketi, çizgili güneş
+src/products/venetian.ts   jaluzi (ahşap + alüminyum + Truwood): lameller, açı, toplama paketi, çizgili güneş
+src/products/vertical.ts   dikey perde (PVC): açık ray, dönen kanatlar, tek tarafa toplanma, dik güneş şeritleri
+src/render/slatTexture.ts  lamel/kanat dokusu (ortak): dikişsiz, ışık eşitlenmiş, cihaz ölçeğine kademeli küçültülmüş
+src/data/verticals.json    dikey perde serileri ve renkleri (ÜRETİLİR: specs/dikey.json → tools/crop_slats.mjs)
 src/data/blinds.json       jaluzi serileri ve renkleri (ÜRETİLİR: specs/jaluzi.json → tools/crop_slats.mjs)
 src/light/slats.ts         lamel geometrisi ve ışık; PITCH_RATIO / PERF_OPEN = katalogda olmayan VARSAYIMLAR
 specs/jaluzi.json          jaluzi kataloglarının birebir aktarımı (renk kodları, en, toplama mesafesi, sayfa koordinatları)
 tools/crop_slats.mjs       jaluzi katalog PDF'inden lamel kırpımı + blinds.json (pdf.js + Chrome; poppler gerekmez)
-catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, aluminyum-jaluzi.pdf, truwood-jaluzi.pdf
+catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, aluminyum-jaluzi.pdf, truwood-jaluzi.pdf, dikey-pvc.pdf
 src/products/index.ts      ürün tipi kaydı
 src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.ts, events.ts
 public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
@@ -119,6 +122,10 @@ düz), `opaque` (blackout). Gerçekten yeni bir ışık davranışı gerekiyorsa
 | `duz` | diffuse | Düz stor (ışık geçirgen) | görüş kapalı, ışık panosu gibi parlar (`paneGlow`) | sıcak parlar, kişi görünmez |
 | `stor` | opaque | Blackout | opak, oda kararır, kenar sızıntısı (`lightLeak`) | opak, cephedeki ışık söner |
 
+Dikey perde grubu `dkpvc` (`light: louver`, `type: dikey`): 5 seri (Düz, Bombeli, Oluklu, Desenli, Fırça desenli),
+28 renk. Katalogda teknik tablo yok; **89 mm kanat, her zaman açık ray (kasasız), tek tarafa toplanma (sol/sağ)**
+Oba'dan (kullanıcı). Kanat aralığı (%90) ve paket kalınlığı VARSAYIM. Bombeli seride 10702 iki kez basılmış (s.3 açık
+gri, s.4 beyaz): s.3'teki kullanılıyor, s.4'teki Oba netleştirene kadar dışarıda.
 Jaluzi grupları `ahsap`, `alu`, `truwood` (`light: slat`, `type: jaluzi`). Renk kimliği = seri anahtarı + kod, yalnızca küçük harf ve rakam (`TRU X-300` → `tw50-trux300`): ışık ve görüş lamel genişliği, aralığı ve
 açısından hesaplanır (`light/slats.ts`); tüm jaluzi ışık değerleri arayüzde "tahmini" etiketlidir.
 Katalogdan gelen: lamel genişliği, renk kodu/adı, en (ahşap), toplama mesafesi (ahşap). Alüminyum katalogda
@@ -162,7 +169,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
 - `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
-- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}`.
+- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}` (merdiven; dikey perde toplanma yönü).
   Bir tarafın ürün tipi seçili kumaş/lamel renginden çıkar (karşılaştırmada stor ile jaluzi yan yana olabilir).
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE` canlı alan adıyla değiştirilmeli.
 
@@ -192,7 +199,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
-Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Ahşap ve Truwood'da merdiven seçimi var: ince ip / kumaş bant (bant renkleri `TAPE_COLORS`, ÖRNEK — Oba listesi gelince değişecek). Çekme ipi ve açı çubuğu sahnede okunsun diye gerçeğinden biraz kalın çizilir (stor zinciri gibi). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
+Yapıldı: **dikey perde** (PVC, 89 mm; açık ray, tek tarafa toplanma, kanat açısı). Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Ahşap ve Truwood'da merdiven seçimi var: ince ip / kumaş bant (bant renkleri `TAPE_COLORS`, ÖRNEK — Oba listesi gelince değişecek). Çekme ipi ve açı çubuğu sahnede okunsun diye gerçeğinden biraz kalın çizilir (stor zinciri gibi). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
 renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü

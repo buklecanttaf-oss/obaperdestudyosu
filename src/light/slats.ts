@@ -37,3 +37,16 @@ export function slatLight(s: Series, L: number, tiltDeg: number): SlatLight {
     privNight: clamp(1 - 1.25 * open0),
   };
 }
+
+/* vertical louvers: ASSUMPTION (not in the catalogue) 89 mm louvers hang 90 % of their width apart */
+export const LOUVER_PITCH_RATIO = 0.9;
+/* daylight through vertical louvers: sky seen from the room between 60° left and 60° right (cos-weighted);
+   an opaque PVC louver lets light through only by bouncing (share of its colour) */
+export function louverLight(s: Series, L: number, tiltDeg: number): SlatLight {
+  const t = rad(tiltDeg), ratio = 1 / LOUVER_PITCH_RATIO;
+  let sum = 0, wsum = 0;
+  for (let d = -60; d <= 60; d += 5) { const a = rad(d), w = Math.cos(a); sum += openAt(a, t, ratio) * w; wsum += w; }
+  const open = sum / wsum, open0 = openAt(0, t, ratio);
+  const Tv = open * 0.92 + (1 - open) * 0.16 * Math.pow(L, 1.2);
+  return { Tv, open0, view: clamp(open0 * 0.92), glare: clamp(1 - (Tv - 0.04) / 0.34), privDay: clamp(1 - 0.65 * open0), privNight: clamp(1 - 1.25 * open0) };
+}

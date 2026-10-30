@@ -1,14 +1,14 @@
 /* Right-hand panel: fabric group and series, swatches, spec table, meters, sample box. */
 import { state, box, save } from '../state';
 import { $, pressGroup, clamp } from '../util';
-import { i18n, t, pct, tv, mname, sname } from '../i18n';
-import { SERIES, CATEGORIES, CAT, typeOf, sampleById } from '../data/catalog';
+import { i18n, I18N, t, pct, tv, mname, sname } from '../i18n';
+import { SERIES, CATEGORIES, CAT, typeOf, sampleById, isSlatLike } from '../data/catalog';
 import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, cordColOk } from '../data/options';
 import { hasLadderChoice } from '../products/venetian';
 import { fabric } from '../light/fabric';
 import { drawLoupe } from '../render/backlit';
 import { render } from '../render/scene';
-import { word, lightPct } from './text';
+import { word, lightPct, setHint } from './text';
 import { activeControls } from '../products';
 
 /* one button per fabric group, in categories.json order (labels are filled in by applyStatic) */
@@ -17,10 +17,13 @@ export function buildCats() {
 }
 /* product type, its fabric/slat groups, and the texts that name them */
 function buildType() {
-  const type = typeOf(SERIES[state.series]), sfx = type === 'stor' ? '' : '_' + type;
+  const type = typeOf(SERIES[state.series]);
   pressGroup($('ptype'), type);
   for (const b of $('cat').children) b.hidden = CAT[b.dataset.v].type !== type;
-  for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note']]) { $(id).dataset.i = key + sfx; $(id).textContent = t(key + sfx); }
+  // texts that name the product: use the "<key>_<type>" variant when there is one
+  for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab']]) {
+    const k = I18N.tr[key + '_' + type] !== undefined ? key + '_' + type : key; $(id).dataset.i = k; $(id).textContent = t(k); }
+  setHint();
 }
 /* controls of the product(s) on screen; the others are hidden */
 export function showControls() {
@@ -50,7 +53,7 @@ function buildLadder() {
 export function buildMech() {
   $('mcol').innerHTML = MECH_COLORS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
   pressGroup($('mech'), state.mech);
-  buildCord(); buildLadder();
+  buildCord(); buildLadder(); pressGroup($('vside'), state.vside);
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), c.name ? `${c.name} · ${c.code}` : c.code], [t('sp_slat'), `${s.slat} mm`]];
@@ -62,12 +65,19 @@ function slatRows(f: ReturnType<typeof fabric>, est: string) {
   rows.push([t('sp_tilt'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]);
   return rows;
 }
+function louverRows(f: ReturnType<typeof fabric>, est: string) {
+  const s = f.s, c = f.c;
+  return [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_series'), sname(s)], [t('sp_color'), c.code], [t('sp_louver'), `${s.slat} mm`],
+    [t('sp_rail'), `${t('rail_open')} · ${mname(MECH_COLORS[state.mcol])}`], [t('vsideLab'), t('vside_' + state.vside)],
+    [t('tiltLab_dikey'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]];
+}
 export function buildSpec() {
   const f = fabric(), s = f.s, est = `<span class="est">${t('est')}</span>`;
   // light row: blackout blocks light; light-filtering fabrics show estimated transmission; open weaves show OF
   const of = f.model === 'opaque' ? t('v_blackout') : f.model === 'diffuse' ? t('v_duz', { p: pct(Math.round(f.Tv * 100)) }) + est : s.ofKnown ? pct(s.of) : '≈ ' + pct(s.of) + est;
   let rows: string[][];
   if (f.model === 'slat') rows = slatRows(f, est);
+  else if (f.model === 'louver') rows = louverRows(f, est);
   else {
     rows = [[t('sp_product'), t('CAT_' + s.cat)], [f.model !== 'open' ? t('sp_lt') : t('sp_of'), of], [t('sp_comp'), tv(s.comp)], [t('sp_width'), tv(s.width)]];
     if (s.weight) rows.push([t('sp_weight'), tv(s.weight)]);
@@ -85,7 +95,7 @@ export function buildSpec() {
   $('meters').innerHTML = M.map(m => `<div class="meter"><span>${t(m[0])}</span><b>${m[2] || word(m[1])}</b><div class="bar"><i style="width:${Math.round(m[1] * 100)}%"></i></div></div>`).join('');
   const samples = box.samples;
   $('addSample').disabled = samples.includes(f.c.id) || samples.length >= 3;
-  $('addSample').textContent = samples.includes(f.c.id) ? t('inBox') : samples.length >= 3 ? t('full') : t(f.model === 'slat' ? 'addColor' : 'add');
+  $('addSample').textContent = samples.includes(f.c.id) ? t('inBox') : samples.length >= 3 ? t('full') : t(isSlatLike(f.model) ? 'addColor' : 'add');
 }
 export function buildBox() {
   const samples = box.samples;

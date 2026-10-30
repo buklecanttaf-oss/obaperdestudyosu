@@ -3,10 +3,11 @@
 import type { ProductRenderer } from './types';
 import { roller } from './roller';
 import { venetian } from './venetian';
+import { vertical } from './vertical';
 import { state, withSide } from '../state';
 import { SERIES, typeOf } from '../data/catalog';
 
-export const PRODUCTS: Record<string, ProductRenderer> = { [roller.id]: roller, [venetian.id]: venetian };
+export const PRODUCTS: Record<string, ProductRenderer> = { [roller.id]: roller, [venetian.id]: venetian, [vertical.id]: vertical };
 export const product = () => PRODUCTS[typeOf(SERIES[state.series])];
 /* controls shown: those of the product on side A, plus side B in compare mode */
 export function activeControls() {

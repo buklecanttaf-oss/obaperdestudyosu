@@ -2,7 +2,7 @@
 import { state } from '../state';
 import { $, fmtH, pressGroup } from '../util';
 import { i18n, t, pct, sname } from '../i18n';
-import { CAT } from '../data/catalog';
+import { CAT, SERIES, typeOf } from '../data/catalog';
 import { product } from '../products';
 import type { Fabric } from '../light/fabric';
 import type { Sun } from '../light/sun';
@@ -37,10 +37,37 @@ function slatCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boole
            : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için ${nm} lamellerinin arasından içerisi zor seçiliyor.`;
 }
 
+/* vertical blind: louver angle, how far it is drawn, sun on the window */
+function louverCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boolean, time: string, dir: string) {
+  const a = Math.round(state.tilt), A = Math.abs(a), open0 = f.open0 ?? 0, drawn = pct(Math.round(state.blind * 100));
+  const pos = EN ? (A < 15 ? 'almost straight on, so light and view stay open' : open0 > 0.05 ? 'half closed; light comes in between the louvers, softened' : 'closed; the room turns dim')
+                 : (A < 15 ? 'neredeyse dik; ışık ve görüş açık' : open0 > 0.05 ? 'yarı kapalı; ışık kanatların arasından yumuşayarak giriyor' : 'kapalı; oda loşlaşıyor');
+  if (state.view === 'in') {
+    if (r.P.day < 0.12) return EN ? `<b>Night.</b> The lamp is on and lights the louvers of ${nm} from the front. ${open0 > 0.05 ? 'Between open louvers the window shows dark.' : 'Closed, the louvers form an even surface.'} Switch to the “Outside” view to check privacy at night.`
+                                  : `<b>Gece.</b> Lamba yanıyor; ${nm} kanatları odanın ışığıyla önden aydınlanıyor. ${open0 > 0.05 ? 'Açık kanatların arasından pencere karanlık görünüyor.' : 'Kapalı kanatlar düzgün bir yüzey oluşturuyor.'} Gece mahremiyetini görmek için “Dışarıdan” bakışa geçin.`;
+    const v = EN ? (f.view > 0.7 ? 'clearly' : f.view > 0.3 ? 'in strips between the louvers' : f.view > 0.05 ? 'only in thin strips' : 'not at all')
+                 : (f.view > 0.7 ? 'net' : f.view > 0.3 ? 'kanatların arasından şeritler halinde' : f.view > 0.05 ? 'yalnızca ince şeritler halinde' : 'hiç');
+    let s = EN ? `<b>${time}.</b> About <b>${p}</b> of the daylight enters the room. The blind is drawn ${drawn} across and the louvers are at ${a}°: ${pos}. Where they hang you see outside ${v}.`
+               : `<b>${time}.</b> Gün ışığının yaklaşık <b>${p}</b>'i odaya giriyor. Perde ${drawn} kapalı, kanatlar ${a}° açıda: ${pos}. Kanatların önünde dışarıyı ${v} görüyorsunuz.`;
+    if (e.direct > 0.15) s += EN ? ' The sun is on the window; the upright stripes of light on the floor pass between the louvers. Turn the louvers towards the sun to keep it out.'
+                                 : ' Güneş pencereye vuruyor; zemindeki dik ışık şeritleri kanatların arasından geçen güneş. Kanatları güneşe doğru çevirerek kesebilirsiniz.';
+    else if (state.weather === 'acik' && e.alt > 0 && Math.abs(e.rel) >= 88) s += EN ? ` At this hour the sun does not reach a ${dir.toLowerCase()}-facing window.` : ` Bu saatte güneş ${dir.toLowerCase()} cepheye gelmiyor.`;
+    return s;
+  }
+  if (r.Iin > 0.45) return open0 > 0.05 || state.blind < 0.95
+    ? (EN ? `<b>Evening, lights on.</b> Between the open louvers of ${nm}${state.blind < 0.95 ? ', and where the blind is drawn back,' : ''} the room can be seen from outside. Close the louvers and draw the blind fully for privacy at night.`
+          : `<b>Akşam, ışıklar açık.</b> ${nm} kanatlarının arasından${state.blind < 0.95 ? ' ve perdenin açık kalan kısmından' : ''} içerisi dışarıdan seçilebiliyor. Gece mahremiyet için perdeyi tamamen kapatıp kanatları çevirin.`)
+    : (EN ? `<b>Evening, lights on.</b> The louvers of ${nm} are closed: the room cannot be seen; only thin lines of light show where they meet.`
+          : `<b>Akşam, ışıklar açık.</b> ${nm} kanatları kapalı: içerisi görünmüyor, yalnızca kanatların birleştiği yerlerde ince ışık çizgileri seçiliyor.`);
+  return EN ? `<b>Daytime.</b> Outside is brighter than inside, so the room is hard to make out between the louvers of ${nm}.`
+           : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için ${nm} kanatlarının arasından içerisi zor seçiliyor.`;
+}
+
 function caption(e: Sun, f: Fabric, r: any) {
   const nm = `${sname(f.s)} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
   const p = pct(Math.round(product().lightThrough(f) * 100));
   if (f.model === 'slat') return slatCaption(e, f, r, nm, p, EN, time, dir);
+  if (f.model === 'louver') return louverCaption(e, f, r, nm, p, EN, time, dir);
   if (f.blackout) {
     if (state.view === 'in') return r.P.day < 0.12
       ? (EN ? `<b>Night.</b> The lamp is on; ${nm} is lit from the front by the room and reads as a dense, opaque surface. Street lights and headlights stay outside.`
@@ -91,7 +118,7 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('caption').innerHTML = s;
 }
 
-export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t('dragHint'); }
+export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t(typeOf(SERIES[state.series]) === 'dikey' ? 'hint_dikey' : 'dragHint'); }
 export function applyStatic() {
   document.documentElement.lang = i18n.lang;
   document.querySelectorAll<HTMLElement>('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });

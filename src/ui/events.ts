@@ -18,7 +18,7 @@ import { token, applyToken, hash, SHARE_BASE } from '../share';
 
 export function syncControls() {
   $('hour').value = state.hour; $('blind').value = Math.round(state.blind * 100);
-  $('tilt').value = state.tilt;
+  $('tilt').value = state.tilt; pressGroup($('vside'), state.vside);
   pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
   $('cmpBtn').setAttribute('aria-pressed', String(state.cmp));
 }
@@ -64,6 +64,7 @@ export function bindEvents() {
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;
     buildCord(); buildSpec(); render(); save(); });
   $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; buildCord(); buildSpec(); render(); save(); });
+  $('vside').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.vside = b.dataset.v; pressGroup($('vside'), state.vside); buildSpec(); render(); save(); });
   $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; buildMech(); showControls(); buildSpec(); render(); save(); });
   $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
@@ -75,8 +76,8 @@ export function bindEvents() {
     const m = $('sentMsg'); m.textContent = roller ? t('sent', { names, mech: t(state.mech === 'kaset' ? 'kaset' : 'kasasiz').toLowerCase(), mcol: mname(MECH_COLORS[state.mcol]).toLowerCase() }) : t('sentSlats', { names }); m.hidden = false; });
 
   let dragging = false;
-  function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const y = (ev.clientY - r.top) / r.height * H;
-    product().dragTo(y); $('blind').value = Math.round(state.blind * 100); render(); }
+  function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const y = (ev.clientY - r.top) / r.height * H, x = (ev.clientX - r.left) / r.width * W;
+    product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); render(); }
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;
     if (lens.on) { lensFromEvent(ev); return; }

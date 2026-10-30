@@ -17,8 +17,8 @@ export interface ProductRenderer {
   lightThrough(f: Fabric): number;
   /** inside view: the visible fabric area in scene pixels (for the magnifier's macro relief), or null */
   fabricArea(): { x0: number; x1: number; top: number; bot: number } | null;
-  /** pointer drag at scene y → product setting (blind height for a roller blind) */
-  dragTo(y: number): void;
+  /** pointer drag at scene y (and x) → product setting (blind height; for a vertical blind, how far it is drawn) */
+  dragTo(y: number, x?: number): void;
   /** ids of the control groups this product uses (may depend on the current settings) */
   controls: string[] | (() => string[]);
 }
