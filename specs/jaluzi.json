@@ -2,7 +2,8 @@
  "$comment": "Jaluzi kataloglarının aktarımı. Değerler katalogdan birebir; olmayan değer yok (null). Koordinatlar PDF noktası (sol üstten). tools/crop_slats.mjs bu dosyadan src/data/blinds.json ve public/tex/ üretir.",
  "catalogs": {
   "ahsap": "catalogs/ahsap-jaluzi.pdf",
-  "alu": "catalogs/aluminyum-jaluzi.pdf"
+  "alu": "catalogs/aluminyum-jaluzi.pdf",
+  "truwood": "catalogs/truwood-jaluzi.pdf"
  },
  "series": [
   {
@@ -681,6 +682,338 @@
       ],
       [
        "P35900"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "tw50",
+   "name": "Truwood 50 mm",
+   "cat": "truwood",
+   "slat": 50,
+   "width": "300 cm",
+   "woodgrain": true,
+   "stack": [
+    [
+     150,
+     25
+    ],
+    [
+     200,
+     28
+    ],
+    [
+     250,
+     32
+    ],
+    [
+     300,
+     36
+    ]
+   ],
+   "pages": [
+    {
+     "pdf": "truwood",
+     "page": 2,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU100"
+      ],
+      [
+       "TRU105"
+      ],
+      [
+       "TRU70"
+      ],
+      [
+       "TRU110"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 3,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU165"
+      ],
+      [
+       "TRU80"
+      ],
+      [
+       "TRU155"
+      ],
+      [
+       "TRU75"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 4,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU175"
+      ],
+      [
+       "TRU115"
+      ],
+      [
+       "TRU125"
+      ],
+      [
+       "TRU95"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 5,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU160"
+      ],
+      [
+       "TRU130"
+      ],
+      [
+       "TRU90"
+      ],
+      [
+       "TRU65"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 6,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU55"
+      ],
+      [
+       "TRU50"
+      ],
+      [
+       "TRU40"
+      ],
+      [
+       "TRU45"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 7,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU25"
+      ],
+      [
+       "TRU30"
+      ],
+      [
+       "TRU35"
+      ],
+      [
+       "TRU60"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 8,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU200"
+      ],
+      [
+       "TRU205"
+      ],
+      [
+       "TRU225"
+      ],
+      [
+       "TRU210"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 9,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU245"
+      ],
+      [
+       "TRU220"
+      ],
+      [
+       "TRU230"
+      ],
+      [
+       "TRU280"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 10,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU X-300"
+      ],
+      [
+       "TRU X-645"
+      ],
+      [
+       "TRU X-615"
+      ],
+      [
+       "TRU X-480"
+      ]
+     ]
+    },
+    {
+     "pdf": "truwood",
+     "page": 11,
+     "x": "labels",
+     "y": [
+      146,
+      375
+     ],
+     "w": 69,
+     "colors": [
+      [
+       "TRU X-540"
+      ],
+      [
+       "TRU X-560"
+      ],
+      [
+       "TRU 270"
+      ],
+      [
+       "TRU 85"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "tw25",
+   "name": "Truwood 25 mm",
+   "cat": "truwood",
+   "slat": 25,
+   "width": "300 cm",
+   "woodgrain": true,
+   "stack": [
+    [
+     150,
+     32
+    ],
+    [
+     200,
+     39
+    ],
+    [
+     250,
+     47
+    ],
+    [
+     300,
+     56
+    ]
+   ],
+   "pages": [
+    {
+     "pdf": "truwood",
+     "page": 12,
+     "x": "labels",
+     "y": [
+      146,
+      455
+     ],
+     "w": 41,
+     "colors": [
+      [
+       "TRU 600"
+      ],
+      [
+       "TRU 610"
+      ],
+      [
+       "TRU 660"
+      ],
+      [
+       "TRU 670"
+      ],
+      [
+       "TRU 615"
+      ],
+      [
+       "TRU 625"
+      ],
+      [
+       "TRU 650"
+      ],
+      [
+       "TRU 630"
       ]
      ]
     }

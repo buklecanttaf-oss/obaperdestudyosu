@@ -41,7 +41,7 @@ interface Geo {
   n: number; nh: number; t: number; railY: number; stackTop: number; pe: number; ys: number[];
 }
 function geom(s: Series, c: number): Geo {
-  const wood = s.cat === 'ahsap';
+  const wood = s.cat === 'ahsap' || s.cat === 'truwood'; // thick slats (wood, PVC wood look)
   // a venetian blind always comes with a cassette (Oba): the slats hang from the same box as the roller blind
   const head = CAS.y1 - CAS.y0;
   const rail = (wood ? 28 : 12) * MM;   // ASSUMPTION: bottom rail height
@@ -94,7 +94,7 @@ function flattenX(c: HTMLCanvasElement) {
 }
 const texImg: Record<string, HTMLCanvasElement | 'loading'> = {};
 /* grain runs along a wooden (or wood-printed) slat; aluminium is uniform along its length */
-const grained = (s: Series) => s.cat === 'ahsap' || !!s.woodgrain;
+const grained = (s: Series) => s.cat === 'ahsap' || !!s.woodgrain; // Truwood is marked woodgrain in the spec
 function slatImage(s: Series, c: Color) {
   const v = texImg[c.id];
   if (v && v !== 'loading') return v;

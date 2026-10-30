@@ -66,7 +66,7 @@ src/data/blinds.json       jaluzi serileri ve renkleri (ÜRETİLİR: specs/jaluz
 src/light/slats.ts         lamel geometrisi ve ışık; PITCH_RATIO / PERF_OPEN = katalogda olmayan VARSAYIMLAR
 specs/jaluzi.json          jaluzi kataloglarının birebir aktarımı (renk kodları, en, toplama mesafesi, sayfa koordinatları)
 tools/crop_slats.mjs       jaluzi katalog PDF'inden lamel kırpımı + blinds.json (pdf.js + Chrome; poppler gerekmez)
-catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, aluminyum-jaluzi.pdf
+catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, aluminyum-jaluzi.pdf, truwood-jaluzi.pdf
 src/products/index.ts      ürün tipi kaydı
 src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.ts, events.ts
 public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
@@ -118,7 +118,7 @@ düz), `opaque` (blackout). Gerçekten yeni bir ışık davranışı gerekiyorsa
 | `duz` | diffuse | Düz stor (ışık geçirgen) | görüş kapalı, ışık panosu gibi parlar (`paneGlow`) | sıcak parlar, kişi görünmez |
 | `stor` | opaque | Blackout | opak, oda kararır, kenar sızıntısı (`lightLeak`) | opak, cephedeki ışık söner |
 
-Jaluzi grupları `ahsap`, `alu` (`light: slat`, `type: jaluzi`): ışık ve görüş lamel genişliği, aralığı ve
+Jaluzi grupları `ahsap`, `alu`, `truwood` (`light: slat`, `type: jaluzi`). Renk kimliği = seri anahtarı + kod, yalnızca küçük harf ve rakam (`TRU X-300` → `tw50-trux300`): ışık ve görüş lamel genişliği, aralığı ve
 açısından hesaplanır (`light/slats.ts`); tüm jaluzi ışık değerleri arayüzde "tahmini" etiketlidir.
 Katalogdan gelen: lamel genişliği, renk kodu/adı, en (ahşap), toplama mesafesi (ahşap). Alüminyum katalogda
 en/toplama tablosu yok; toplama paketi görsel tahminle çizilir, tabloda gösterilmez.
@@ -191,7 +191,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
-Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm; 97 renk). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
+Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
 renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü

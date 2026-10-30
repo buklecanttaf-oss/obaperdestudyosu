@@ -123,6 +123,10 @@ const STATES = [
   ['j-lens', tok({ A: 'aj50-aj630', hm: '1400', bl: 100, ti: 20 }), { act: 'lens', isNew: true }],
   ['j-roller-open-setting', tok({ A: 'al25-p1', hm: '1400', bl: 100, ti: 25, me: 'acik2' }), { isNew: true }], // still a cassette
   ['j-cassette-white-wood', tok({ A: 'aj50-aj635', hm: '1400', bl: 100, ti: 30, me: 'kaset0' }), { isNew: true }],
+  ['j-truwood50-1400', tok({ A: 'tw50-tru50', hm: '1400', bl: 100, ti: 25 }), { isNew: true }],
+  ['j-truwood-x540-1954', tok({ A: 'tw50-trux540', hm: '1954', bl: 80, ti: 40, me: 'kaset0' }), { isNew: true }],
+  ['j-truwood25-en-closed', tok({ A: 'tw25-tru670', hm: '1100', bl: 100, ti: -75, la: 'en' }), { isNew: true }],
+  ['j-cmp-wood-vs-truwood', tok({ A: 'aj50-aj560', B: 'tw50-tru85', hm: '1700', bl: 100, ti: 20 }), { isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 

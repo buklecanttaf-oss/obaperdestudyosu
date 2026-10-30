@@ -35,7 +35,7 @@ async function runPage(pdf, num, boxes) {
   return page.evaluate(async ({ pdf, num, S, boxes }) => {
     const doc = window.docs[pdf] ||= await window.pdfjs.getDocument({ url: '/pdf/' + pdf, isEvalSupported: false }).promise;
     const p = await doc.getPage(num), v = p.getViewport({ scale: S }), H = p.getViewport({ scale: 1 }).height;
-    const labels = (await p.getTextContent()).items.filter(i => /^P?\d+$/.test(i.str.trim()))
+    const labels = (await p.getTextContent()).items.filter(i => i.str.trim())
       .map(i => ({ code: i.str.trim(), x: +(i.transform[4] + i.width / 2).toFixed(1), y: +(H - i.transform[5]).toFixed(1) }));
     if (!boxes) return { labels };
     const c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
@@ -56,7 +56,7 @@ async function runPage(pdf, num, boxes) {
 if (flag === '--probe') {
   for (const s of spec.series) for (const pg of s.pages) {
     const { labels } = await runPage(pg.pdf, pg.page);
-    console.log(s.k, 'page', pg.page, labels.map(l => `${l.code}@${l.x},${l.y}`).join('  ') || '(no text labels)');
+    console.log(s.k, 'page', pg.page, labels.filter(l => pg.colors.some(([c]) => c.replace(/\s+/g, ' ') === l.code.replace(/\s+/g, ' '))).map(l => `${l.code}@${l.x},${l.y}`).join('  ') || '(no matching labels)');
   }
 } else {
   const series = [];
@@ -66,14 +66,15 @@ if (flag === '--probe') {
       let xs = pg.x;
       if (xs === 'labels') { // swatch centres from the colour-code labels under them
         const { labels } = await runPage(pg.pdf, pg.page);
-        xs = pg.colors.map(([code]) => { const l = labels.find(l => l.code === code); if (!l) throw new Error(`${s.k} p${pg.page}: label ${code} not found`); return l.x; });
+        const norm = (c) => c.replace(/\s+/g, ' ').trim();
+        xs = pg.colors.map(([code]) => { const l = labels.find(l => norm(l.code) === norm(code)); if (!l) throw new Error(`${s.k} p${pg.page}: label ${code} not found`); return l.x; });
       }
       if (xs.length !== pg.colors.length) throw new Error(`${s.k} p${pg.page}: ${xs.length} positions for ${pg.colors.length} colours`);
       const [y0, y1] = pg.y, ih = (y1 - y0) * 0.08;
       const boxes = xs.map(x => ({ x0: x - pg.w * 0.3, x1: x + pg.w * 0.3, y0: y0 + ih, y1: y1 - ih }));
       const { out } = await runPage(pg.pdf, pg.page, boxes);
       pg.colors.forEach(([code, name], i) => {
-        const id = (s.k + '-' + code).toLowerCase(), o = out[i];
+        const id = s.k + '-' + code.toLowerCase().replace(/[^a-z0-9]/g, ''), o = out[i]; // same rule as src/data/catalog.ts
         fs.writeFileSync(path.join(ROOT, 'public/tex', id + '.jpg'), Buffer.from(o.jpg.split(',')[1], 'base64'));
         const c = { code, rgb: o.rgb };
         if (name) c.name = name;

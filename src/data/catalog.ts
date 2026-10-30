@@ -44,7 +44,8 @@ export const CAT: Record<string, Category> = Object.fromEntries(CATEGORIES.map(c
 export const TYPES = [...new Set(CATEGORIES.map(c => c.type))];
 
 export const SERIES: Series[] = ([...fabrics, ...blinds] as any[]).map(s => ({
-  ...s, colors: s.colors.map((c: any) => { const id = (s.k + '-' + c.code).toLowerCase(); return { ...c, id, file: 'tex/' + id + '.jpg' }; }),
+  // id: series key + code in lower-case letters and digits only (codes like "TRU X-300"; '-' separates token fields)
+  ...s, colors: s.colors.map((c: any) => { const id = s.k + '-' + String(c.code).toLowerCase().replace(/[^a-z0-9]/g, ''); return { ...c, id, file: 'tex/' + id + '.jpg' }; }),
 }));
 for (const s of SERIES) if (!CAT[s.cat]) throw new Error(`catalogue: ${s.name} has unknown category "${s.cat}"`);
 
