@@ -8,7 +8,7 @@ import { css } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
 import type { Color } from '../data/catalog';
 import { render } from './scene';
-import { glFabric, tileInfo } from './gl';
+import { glFabric, tileInfo, type Glow } from './gl';
 
 const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
 const TILEK = 0.28; // tilehi: full-width swatch at 80 % of 300 dpi; 0.28 scene px per tile px
@@ -59,7 +59,7 @@ export function patFor(f: Fabric): CanvasPattern | null {
 /* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores).
    With `mul` (front light, 0..255 per channel) the WebGL stage draws fabric and light in one pass and the result
    is 'gl': the caller then skips its own multiply. Otherwise the 2D path draws the fabric only (result true). */
-export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number, mul?: number[]): boolean | 'gl' {
+export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number, mul?: number[], glow?: Glow): boolean | 'gl' {
   const ctx = R.ctx;
   if (yBot - yTop < 1) return false;
   ctx.save(); ctx.beginPath();
@@ -67,7 +67,7 @@ export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, a
   ctx.clip();
   if (mul) {
     const xs = clipRects.map(r => r[0]), xe = clipRects.map(r => r[2]);
-    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot)) return 'gl';
+    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot, glow)) return 'gl';
   }
   ctx.globalAlpha = alpha;
   if (R.pattern) { ctx.fillStyle = R.pattern; } else { ctx.fillStyle = css(fabric().c.rgb); }

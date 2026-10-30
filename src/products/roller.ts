@@ -5,7 +5,7 @@ import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale } from '../util';
 import { fabricLayer } from '../render/fabric';
-import { sunPatch, paneGlow, lightLeak } from '../render/room';
+import { sunPatch, paneGlow, paneGlowStops, lightLeak } from '../render/room';
 import { drawMechanism, drawRail, mechColor, fabricTop } from '../render/mechanism';
 import { drawChain } from '../render/cord';
 
@@ -40,7 +40,11 @@ export const roller: ProductRenderer = {
     const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
     const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
     const front = [255 * ch[0] * lvl, 255 * ch[1] * lvl, 255 * ch[2] * lvl].map(v => Math.round(clamp(v, 0, 255))); // the integers css() gives
-    const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front);
+    // light transmitted through the yarn in front of the glass takes the fabric's colour; on the WebGL stage it is
+    // added in the same pass (linear light), otherwise screened on below
+    const skyN = clamp(P.sky / 0.68), glowA = f.blackout ? 0 : clamp(clamp(0.62 * skyN + e.direct * 0.3 * P.day) * f.gk);
+    const glow = glowA > 0 ? { a: glowA, panes: PANES, stops: paneGlowStops(PANES, f.c.rgb) } : undefined;
+    const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front, glow);
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(front); ctx.fillRect(0, 0, W, H); }
       // gentle tension shading: a touch lighter under the roll, faint vertical ripples
@@ -53,8 +57,7 @@ export const roller: ProductRenderer = {
       ctx.restore();
       // light transmitted through the yarn takes the fabric's colour (glass areas only)
       ctx.save(); ctx.beginPath(); for (const r of PANES) { const y1 = Math.min(r[3], yb); if (y1 > r[1]) ctx.rect(r[0], Math.max(r[1], topY), r[2] - r[0], y1 - Math.max(r[1], topY)); } ctx.clip();
-      const skyN = clamp(P.sky / 0.68);
-      if (!f.blackout) {
+      if (!f.blackout && layer !== 'gl') {
         ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(0.62 * skyN + e.direct * 0.3 * P.day);
         ctx.globalAlpha = clamp(ctx.globalAlpha * f.gk);
         paneGlow(PANES, f.c.rgb);

@@ -1,6 +1,7 @@
 /* Room effects shared by every product type: photo blend, sun patch on the floor, glow behind the glass,
    light leaking round an opaque fabric. */
 import { R, blurC, blurX, patchC, patchX } from './context';
+import { glSun } from './gl';
 import { W, H, FAB, SCENE, projF, type Rect } from '../data/scene';
 import { clamp, css, type RGB } from '../util';
 import type { Sun, Blend } from '../light/sun';
@@ -47,11 +48,18 @@ export function sunPatch(e: Sun, h1: number, h2: number, color: RGB, alpha: numb
   const fm = patchX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
   patchX.fillStyle = fm; patchX.fillRect(0, 0, W, H);
   patchX.globalCompositeOperation = 'source-over';
+  composeSun(patchC, color, alpha);
+}
+/* put a sun mask (whole scene, coverage in alpha) on the floor: in linear light on the WebGL stage, else 2D */
+function composeSun(mask: HTMLCanvasElement, color: RGB, alpha: number) {
+  const ctx = R.ctx, A = SCENE.sunArea;
   ctx.save();
   ctx.beginPath(); ctx.moveTo(A.x0, A.y0); ctx.lineTo(A.x1, A.y0); ctx.lineTo(A.x1, H); ctx.lineTo(A.x0, H); ctx.closePath(); ctx.clip();
-  ctx.imageSmoothingEnabled = true;
-  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha; ctx.drawImage(patchC, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * 0.32; ctx.drawImage(patchC, 0, 0, W, H);
+  if (!glSun(ctx, mask, W, H, color, alpha, A.x0, A.y0, A.x1, H)) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha; ctx.drawImage(mask, 0, 0, W, H);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * 0.32; ctx.drawImage(mask, 0, 0, W, H);
+  }
   ctx.restore();
 }
 
@@ -91,30 +99,29 @@ export function sunRects(e: Sun, rects: number[][], color: RGB, alpha: number) {
   bandTX.clearRect(0, 0, bandT.width, bandT.height);
   try { bandTX.filter = `blur(${(3 * (bandC.width / W)).toFixed(2)}px)`; } catch (err) { }
   bandTX.drawImage(bandC, 0, 0); try { bandTX.filter = 'none'; } catch (err) { }
-  ctx.save();
-  ctx.beginPath(); ctx.moveTo(A.x0, A.y0); ctx.lineTo(A.x1, A.y0); ctx.lineTo(A.x1, H); ctx.lineTo(A.x0, H); ctx.closePath(); ctx.clip();
-  ctx.imageSmoothingEnabled = true;
-  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha; ctx.drawImage(bandT, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * 0.32; ctx.drawImage(bandT, 0, 0, W, H);
-  ctx.restore();
+  composeSun(bandT, color, alpha);
 }
 
 /* smooth glow per pane: average brightness behind the glass, as a soft vertical gradient,
    tinted by the yarn colour (diffuse transmission carries no image detail) */
 export function paneGlow(panes: Rect[], rgb: RGB, warm?: boolean) {
-  const ctx = R.ctx;
-  const d = blurX.getImageData(0, 0, blurC.width, blurC.height).data, bw = blurC.width, sx = bw / W, sy = blurC.height / H;
-  for (const p of panes) {
+  const ctx = R.ctx, stops = paneGlowStops(panes, rgb, warm);
+  panes.forEach((p, j) => {
     const g = ctx.createLinearGradient(0, p[1], 0, p[3]);
-    for (let i = 0; i <= 4; i++) {
-      const y = Math.min(blurC.height - 1, Math.round((p[1] + (p[3] - p[1]) * i / 4) * sy));
-      let r = 0, gg = 0, b = 0, n = 0;
-      for (let x = Math.round(p[0] * sx); x <= Math.round(p[2] * sx); x++) { const k = (y * bw + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
-      const lum = (0.2126 * r + 0.7152 * gg + 0.0722 * b) / n / 255;
-      g.addColorStop(i / 4, warm ? css([rgb[0] * r / n / 255 * 1.6, rgb[1] * gg / n / 255 * 1.6, rgb[2] * b / n / 255 * 1.6]) : css([rgb[0] * lum * 1.1, rgb[1] * lum * 1.1, rgb[2] * lum * 1.1]));
-    }
+    stops[j].forEach((c, i) => g.addColorStop(i / 4, css(c)));
     ctx.fillStyle = g; ctx.fillRect(p[0], p[1], p[2] - p[0], p[3] - p[1]);
-  }
+  });
+}
+/* the glow colours: 5 per pane, top to bottom, from the blurred scene behind the glass */
+export function paneGlowStops(panes: Rect[], rgb: RGB, warm?: boolean): RGB[][] {
+  const d = blurX.getImageData(0, 0, blurC.width, blurC.height).data, bw = blurC.width, sx = bw / W, sy = blurC.height / H;
+  return panes.map(p => [0, 1, 2, 3, 4].map(i => {
+    const y = Math.min(blurC.height - 1, Math.round((p[1] + (p[3] - p[1]) * i / 4) * sy));
+    let r = 0, gg = 0, b = 0, n = 0;
+    for (let x = Math.round(p[0] * sx); x <= Math.round(p[2] * sx); x++) { const k = (y * bw + x) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
+    const lum = (0.2126 * r + 0.7152 * gg + 0.0722 * b) / n / 255;
+    return warm ? [rgb[0] * r / n / 255 * 1.6, rgb[1] * gg / n / 255 * 1.6, rgb[2] * b / n / 255 * 1.6] : [rgb[0] * lum * 1.1, rgb[1] * lum * 1.1, rgb[2] * lum * 1.1];
+  }));
 }
 
 /* opaque fabric: light escapes only around the sides and glows on the wall */
