@@ -159,6 +159,28 @@ async function cachedFont(route) {
   return route.fulfill({ status: 200, headers, body });
 }
 
+/* states for the realism work (REALISM.md, Faz A): every step is compared before/after on these */
+const RS = [];
+for (const hm of ['1400', '1954', '2048', '2230']) {
+  RS.push([`r-in-${hm}-leon`, tok({ hm, bl: 70 })]);
+  RS.push([`r-out-${hm}-leon`, tok({ hm, vi: 'out', bl: 85 })]);
+}
+const PAIRS = { tul: ['tr5-5970', 'tr27-27400'], screen: ['luna-690', 'js-8000'], duz: ['ma-801', 'nx-945'], stor: ['bu-1000', 'bt-7130'] };
+for (const [g, ids] of Object.entries(PAIRS)) {
+  for (const A of ids) for (const hm of ['1400', '2048']) RS.push([`r-${g}-${A}-${hm}`, tok({ A, hm, bl: 90 })]);
+  RS.push([`r-${g}-out-2230`, tok({ A: ids[0], hm: '2230', vi: 'out', bl: 90 })]);
+}
+RS.push(['r-lens-screen', tok({ hm: '1400', bl: 90 }), { act: 'lens' }]);
+RS.push(['r-lens-tul-pattern', tok({ A: 'tr27-27400', hm: '1400', bl: 90 }), { act: 'lens' }]);
+RS.push(['r-mob-1400', tok({ hm: '1400', bl: 80 }), { vp: MOB }]);
+RS.push(['r-mob-en-2048', tok({ A: 'ma-801', hm: '2048', bl: 80, la: 'en' }), { vp: MOB }]);
+RS.push(['r-dark-1954', tok({ A: 'tr5-5970', hm: '1954', bl: 80 }), { scheme: 'dark' }]);
+RS.push(['r-jaluzi-wood-1400', tok({ A: 'aj50-aj560', hm: '1400', bl: 100, ti: 25 })]);
+RS.push(['r-jaluzi-alu-1954', tok({ A: 'al25-p1', hm: '1954', bl: 100, ti: 30 })]);
+RS.push(['r-dikey-1700', tok({ A: 'dkb-10704', hm: '1700', bl: 60, ti: 50, ld: 'i0', vs: 'vr' })]);
+RS.push(['r-dikey-out-2230', tok({ A: 'dkd-701', hm: '2230', vi: 'out', bl: 100, ti: 20, ld: 'i0', vs: 'vl' })]);
+export const REALISM_STATES = RS;
+
 async function settle(page) {
   await page.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
@@ -167,15 +189,16 @@ async function settle(page) {
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
-async function capture(target, out) {
+async function capture(target, out, states = STATES) {
   fs.mkdirSync(out, { recursive: true });
   const server = target.startsWith('http') ? null : await serve(target);
   const base = server ? `http://127.0.0.1:${server.address().port}/` : target;
   // software rendering + cached web fonts: the same page gives the same pixels on every run
   const browser = await chromium.launch({ channel: 'chrome',
-    args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu', '--disable-lcd-text', '--disable-partial-raster'] });
+    args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu', '--disable-lcd-text', '--disable-partial-raster',
+      '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }); // WebGL on the software renderer, deterministic
   const report = {};
-  for (const [name, token, opt = {}] of STATES) {
+  for (const [name, token, opt = {}] of states) {
     if (opt.isNew && target === 'ref') continue; // the reference prototype has no venetian blinds
     const vp = opt.vp || DESK;
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr,
@@ -222,14 +245,16 @@ async function capture(target, out) {
     const cvs = await page.evaluate(() => document.getElementById('scene').toDataURL('image/png'));
     fs.writeFileSync(path.join(out, name + '.canvas.png'), Buffer.from(cvs.split(',')[1], 'base64'));
     const caption = await page.locator('#caption').innerHTML();
-    report[name] = { errors, hscroll, caption };
+    const gl = await page.evaluate(() => window.__oba?.gl?.() ?? null).catch(() => null);
+    report[name] = { errors, hscroll, caption, gl };
     await ctx.close();
     process.stdout.write('.');
   }
   await browser.close(); server?.close();
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
   const bad = Object.entries(report).filter(([, r]) => r.errors.length || r.hscroll);
-  console.log(`\n${target}: ${Object.keys(report).length} görüntü → ${out}` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
+  const glUsed = Object.values(report).filter(r => r.gl && r.gl.used).length;
+  console.log(`\n${target}: ${Object.keys(report).length} görüntü → ${out} · WebGL kumaş: ${glUsed} durumda` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
 }
 
 function diffPng(a, b, file, out) {
@@ -264,7 +289,8 @@ function compare(a, b, strict = false) {
 }
 
 const [cmd, x, y] = process.argv.slice(2);
-if (cmd === 'capture') await capture(x, y);
+const set = process.argv.includes('--set') ? process.argv[process.argv.indexOf('--set') + 1] : '';
+if (cmd === 'capture') await capture(x, y, set === 'realism' ? REALISM_STATES : STATES);
 else if (cmd === 'compare') process.exit(compare(x, y, process.argv.includes('--strict')) ? 1 : 0);
 else {
   await capture('ref', 'work/snap/ref');

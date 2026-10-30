@@ -1,0 +1,376 @@
+{
+ "duz:zx": [
+  {
+   "file": "life/duz-zx-p02.jpg",
+   "w": 1122,
+   "h": 1212,
+   "source": "Oba duz kataloğu s.2"
+  },
+  {
+   "file": "life/duz-zx-p03.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba duz kataloğu s.3"
+  }
+ ],
+ "duz:ma": [
+  {
+   "file": "life/duz-ma-p04.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba duz kataloğu s.4"
+  },
+  {
+   "file": "life/duz-ma-p05.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba duz kataloğu s.5"
+  },
+  {
+   "file": "life/duz-ma-p06.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba duz kataloğu s.6"
+  },
+  {
+   "file": "life/duz-ma-p07.jpg",
+   "w": 1146,
+   "h": 1221,
+   "source": "Oba duz kataloğu s.7"
+  }
+ ],
+ "duz:ms": [
+  {
+   "file": "life/duz-ms-p08.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba duz kataloğu s.8"
+  }
+ ],
+ "duz:nx": [
+  {
+   "file": "life/duz-nx-p09.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba duz kataloğu s.9"
+  },
+  {
+   "file": "life/duz-nx-p10.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba duz kataloğu s.10"
+  }
+ ],
+ "duz:np": [
+  {
+   "file": "life/duz-np-p11.jpg",
+   "w": 1149,
+   "h": 1221,
+   "source": "Oba duz kataloğu s.11"
+  }
+ ],
+ "duz:slb": [
+  {
+   "file": "life/duz-slb-p12.jpg",
+   "w": 1149,
+   "h": 1221,
+   "source": "Oba duz kataloğu s.12"
+  },
+  {
+   "file": "life/duz-slb-p13.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba duz kataloğu s.13"
+  }
+ ],
+ "screen:luna": [
+  {
+   "file": "life/screen-luna-p02.jpg",
+   "w": 1122,
+   "h": 1533,
+   "source": "Oba screen kataloğu s.2"
+  },
+  {
+   "file": "life/screen-luna-p03.jpg",
+   "w": 1116,
+   "h": 900,
+   "source": "Oba screen kataloğu s.3"
+  }
+ ],
+ "screen:niguel5000": [
+  {
+   "file": "life/screen-niguel5000-p04.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba screen kataloğu s.4"
+  }
+ ],
+ "screen:niguel8000": [
+  {
+   "file": "life/screen-niguel8000-p05.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba screen kataloğu s.5"
+  }
+ ],
+ "screen:leon": [
+  {
+   "file": "life/screen-leon-p06.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba screen kataloğu s.6"
+  },
+  {
+   "file": "life/screen-leon-p07.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba screen kataloğu s.7"
+  }
+ ],
+ "screen:moon": [
+  {
+   "file": "life/screen-moon-p08.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba screen kataloğu s.8"
+  }
+ ],
+ "screen:cosmo": [
+  {
+   "file": "life/screen-cosmo-p09.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba screen kataloğu s.9"
+  }
+ ],
+ "screen:js": [
+  {
+   "file": "life/screen-js-p10.jpg",
+   "w": 1149,
+   "h": 1527,
+   "source": "Oba screen kataloğu s.10"
+  }
+ ],
+ "screen:ys": [
+  {
+   "file": "life/screen-ys-p11.jpg",
+   "w": 1107,
+   "h": 1200,
+   "source": "Oba screen kataloğu s.11"
+  }
+ ],
+ "screen:ns": [
+  {
+   "file": "life/screen-ns-p12.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba screen kataloğu s.12"
+  },
+  {
+   "file": "life/screen-ns-p13.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba screen kataloğu s.13"
+  }
+ ],
+ "stor:ymp": [
+  {
+   "file": "life/stor-ymp-p02.jpg",
+   "w": 1149,
+   "h": 1221,
+   "source": "Oba stor kataloğu s.2"
+  }
+ ],
+ "stor:ymx": [
+  {
+   "file": "life/stor-ymx-p03.jpg",
+   "w": 1146,
+   "h": 1221,
+   "source": "Oba stor kataloğu s.3"
+  }
+ ],
+ "stor:bn": [
+  {
+   "file": "life/stor-bn-p04.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.4"
+  },
+  {
+   "file": "life/stor-bn-p05.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba stor kataloğu s.5"
+  }
+ ],
+ "stor:polka": [
+  {
+   "file": "life/stor-polka-p06.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.6"
+  }
+ ],
+ "stor:vera": [
+  {
+   "file": "life/stor-vera-p07.jpg",
+   "w": 1149,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.7"
+  }
+ ],
+ "stor:noc": [
+  {
+   "file": "life/stor-noc-p08.jpg",
+   "w": 1146,
+   "h": 1221,
+   "source": "Oba stor kataloğu s.8"
+  },
+  {
+   "file": "life/stor-noc-p09.jpg",
+   "w": 1600,
+   "h": 551,
+   "source": "Oba stor kataloğu s.9"
+  }
+ ],
+ "stor:bt": [
+  {
+   "file": "life/stor-bt-p10.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.10"
+  }
+ ],
+ "stor:bu": [
+  {
+   "file": "life/stor-bu-p11.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.11"
+  },
+  {
+   "file": "life/stor-bu-p12.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.12"
+  }
+ ],
+ "stor:bm": [
+  {
+   "file": "life/stor-bm-p13.jpg",
+   "w": 1146,
+   "h": 1536,
+   "source": "Oba stor kataloğu s.13"
+  },
+  {
+   "file": "life/stor-bm-p14.jpg",
+   "w": 1146,
+   "h": 1221,
+   "source": "Oba stor kataloğu s.14"
+  }
+ ],
+ "tul:tr27": [
+  {
+   "file": "life/tul-tr27-p02.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.2"
+  }
+ ],
+ "tul:pt": [
+  {
+   "file": "life/tul-pt-p03.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.3"
+  }
+ ],
+ "tul:tr8": [
+  {
+   "file": "life/tul-tr8-p04.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.4"
+  }
+ ],
+ "tul:gaia": [
+  {
+   "file": "life/tul-gaia-p05.jpg",
+   "w": 1134,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.5"
+  }
+ ],
+ "tul:tr5": [
+  {
+   "file": "life/tul-tr5-p06.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.6"
+  }
+ ],
+ "tul:vt": [
+  {
+   "file": "life/tul-vt-p07.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.7"
+  }
+ ],
+ "tul:nr": [
+  {
+   "file": "life/tul-nr-p08.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.8"
+  }
+ ],
+ "tul:tr6": [
+  {
+   "file": "life/tul-tr6-p09.jpg",
+   "w": 1146,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.9"
+  }
+ ],
+ "tul:tr3": [
+  {
+   "file": "life/tul-tr3-p10.jpg",
+   "w": 1077,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.10"
+  }
+ ],
+ "tul:tulle": [
+  {
+   "file": "life/tul-tulle-p11.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.11"
+  }
+ ],
+ "tul:tr34": [
+  {
+   "file": "life/tul-tr34-p12.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.12"
+  }
+ ],
+ "tul:vual": [
+  {
+   "file": "life/tul-vual-p13.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.13"
+  }
+ ],
+ "tul:pj": [
+  {
+   "file": "life/tul-pj-p14.jpg",
+   "w": 1149,
+   "h": 1218,
+   "source": "Oba tul kataloğu s.14"
+  }
+ ]
+}

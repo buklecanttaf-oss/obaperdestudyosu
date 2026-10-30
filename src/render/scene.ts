@@ -2,6 +2,7 @@ import { isSlatLike } from '../data/catalog';
 /* Draw order: room photo → product (room dimming, sun patch, fabric, rail, headrail, chain).
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
 import { R } from './context';
+import { glState } from './gl';
 import { W, H } from '../data/scene';
 import { state, withSide } from '../state';
 import { sunInfo, photoBlend, blendStats, type Sun } from '../light/sun';
@@ -29,6 +30,7 @@ export function drawScene(e: Sun, f: Fabric): any { return state.view === 'in' ?
 const cmpC = document.createElement('canvas'), cmpX = cmpC.getContext('2d') as CanvasRenderingContext2D;
 export function render() {
   if (!R.ready) return;
+  glState.uses = 0;
   const cv = R.cv;
   let ctx = R.ctx;
   const e = sunInfo();

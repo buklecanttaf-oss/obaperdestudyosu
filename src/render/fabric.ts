@@ -8,6 +8,7 @@ import { css } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
 import type { Color } from '../data/catalog';
 import { render } from './scene';
+import { glFabric, tileInfo } from './gl';
 
 const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
 const TILEK = 0.28; // tilehi: full-width swatch at 80 % of 300 dpi; 0.28 scene px per tile px
@@ -46,20 +47,28 @@ export function patFor(f: Fabric): CanvasPattern | null {
   if (!patLoading[id]) { patLoading[id] = true;
     const p = f.s.pat
       ? loadTex(f.c).then(im => { const src = mirrorTile(im, 1), T = stepDown(src, src.width * PATK * k, src.height * PATK * k);
-          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(new DOMMatrix([PATK * src.width / T.width, 0, 0, PATK * src.height / T.height, 0, 0])); } catch (err) { } return q; })
+          const m = new DOMMatrix([PATK * src.width / T.width, 0, 0, PATK * src.height / T.height, 0, 0]);
+          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(m); } catch (err) { } tileInfo.set(q, { T, m }); return q; })
       : loadTileHi(f.c).then(im => { const T = stepDown(im, im.width * TILEK * k, im.height * TILEK * k);
-          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(new DOMMatrix([TILEK * im.width / T.width, 0, 0, TILEK * im.height / T.height, 0, 0])); } catch (err) { } return q; });
+          const m = new DOMMatrix([TILEK * im.width / T.width, 0, 0, TILEK * im.height / T.height, 0, 0]);
+          const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(m); } catch (err) { } tileInfo.set(q, { T, m }); return q; });
     p.then(q => { if (Math.abs(k - patScale) > 1e-4) return; patCache[id] = q; render(); }).catch(() => { patLoading[id] = false; }); }
   return null;
 }
 
-/* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores) */
-export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number) {
+/* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores).
+   With `mul` (front light, 0..255 per channel) the WebGL stage draws fabric and light in one pass and the result
+   is 'gl': the caller then skips its own multiply. Otherwise the 2D path draws the fabric only (result true). */
+export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, alpha: number, mul?: number[]): boolean | 'gl' {
   const ctx = R.ctx;
   if (yBot - yTop < 1) return false;
   ctx.save(); ctx.beginPath();
   for (const r of clipRects) { const y0 = Math.max(r[1], yTop), y1 = Math.min(r[3], yBot); if (y1 > y0) ctx.rect(r[0], y0, r[2] - r[0], y1 - y0); }
   ctx.clip();
+  if (mul) {
+    const xs = clipRects.map(r => r[0]), xe = clipRects.map(r => r[2]);
+    if (glFabric(ctx, R.pattern, fabric().c.rgb, alpha, mul, Math.min(...xs), yTop, Math.max(...xe), yBot)) return 'gl';
+  }
   ctx.globalAlpha = alpha;
   if (R.pattern) { ctx.fillStyle = R.pattern; } else { ctx.fillStyle = css(fabric().c.rgb); }
   ctx.fillRect(0, yTop, W, yBot - yTop);

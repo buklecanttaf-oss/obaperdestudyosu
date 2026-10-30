@@ -34,14 +34,15 @@ export const roller: ProductRenderer = {
     // fabric: seen = see·(scene behind) + (1-see)·(front-lit yarn) + diffuse light transmitted through the yarn
     const see = f.blackout ? 0 : clamp(f.o * (5.6 - 4 * f.L)) * (0.35 + 0.65 * P.day);
     const hemTop = yb - 14 - 30;
-    if (fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see)) {
-      // front light from the room: colour and level of the photo (lower when the blind darkens the room)
-      // light colour and light level are applied once each. The eye adapts to dim and warm light, so the
-      // level is compressed (power 0.6) and only part of the colour cast is kept (45 %).
-      const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
-      const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = css([255 * ch[0] * lvl, 255 * ch[1] * lvl, 255 * ch[2] * lvl]); ctx.fillRect(0, 0, W, H);
+    // front light from the room: colour and level of the photo (lower when the blind darkens the room)
+    // light colour and light level are applied once each. The eye adapts to dim and warm light, so the
+    // level is compressed (power 0.6) and only part of the colour cast is kept (45 %).
+    const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
+    const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
+    const front = [255 * ch[0] * lvl, 255 * ch[1] * lvl, 255 * ch[2] * lvl].map(v => Math.round(clamp(v, 0, 255))); // the integers css() gives
+    const layer = fabricLayer([[FAB.x0, 0, FAB.x1, H]], topY, yb, 1 - see, front);
+    if (layer) {
+      if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(front); ctx.fillRect(0, 0, W, H); }
       // gentle tension shading: a touch lighter under the roll, faint vertical ripples
       ctx.globalCompositeOperation = 'soft-light';
       const vg = ctx.createLinearGradient(0, topY, 0, yb); vg.addColorStop(0, 'rgba(255,255,255,.10)'); vg.addColorStop(0.25, 'rgba(255,255,255,0)'); vg.addColorStop(1, 'rgba(0,0,0,.06)');
@@ -82,9 +83,10 @@ export const roller: ProductRenderer = {
     const Iin = (1 - day) * 0.88 + 0.15 * day;
     const seeIn = f.blackout ? 0 : clamp(f.o * 13 * Iin / (Iin + 0.8 * day * (0.3 + f.L) + 0.02));
     const y0 = XPANES[0][1], yb = y0 + frac * (XPANES[0][3] - y0);
-    if (frac > 0.002 && fabricLayer(XPANES, y0, yb, 1 - seeIn)) {
-      const out = mix([60, 56, 62], [205, 205, 212], day);
-      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css([clamp(out[0] * 1.2, 0, 255), clamp(out[1] * 1.2, 0, 255), clamp(out[2] * 1.2, 0, 255)]); ctx.fillRect(0, 0, W, H);
+    const out = mix([60, 56, 62], [205, 205, 212], day), outL = out.map(v => Math.round(clamp(v * 1.2, 0, 255)));
+    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL) : false;
+    if (layer) {
+      if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(outL); ctx.fillRect(0, 0, W, H); }
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${0.22 * day})`; ctx.fillRect(0, 0, W, H); // glass makes it a touch darker
       glowX.globalCompositeOperation = 'source-over'; glowX.globalAlpha = 1; glowX.drawImage(blurC, 0, 0, glowC.width, glowC.height);
       glowX.globalCompositeOperation = 'multiply'; glowX.fillStyle = css(f.c.rgb); glowX.fillRect(0, 0, glowC.width, glowC.height);
