@@ -55,6 +55,45 @@ export function sunPatch(e: Sun, h1: number, h2: number, color: RGB, alpha: numb
   ctx.restore();
 }
 
+/* sunlight through many horizontal gaps (venetian slats): one band per gap, [h1, h2] in metres of the window
+   opening. Drawn at half scene resolution (a 50 mm slat gives stripes ≈10 scene px apart on the floor), then
+   softened by the sun's penumbra: 0.53° over ≈2.7 m of light path ≈ 2.5 cm, ≈6 scene px on the floor. */
+const bandC = document.createElement('canvas'); bandC.width = Math.round(W / 2); bandC.height = Math.round(H / 2);
+const bandX = bandC.getContext('2d') as CanvasRenderingContext2D;
+const bandT = document.createElement('canvas'); bandT.width = bandC.width; bandT.height = bandC.height;
+const bandTX = bandT.getContext('2d') as CanvasRenderingContext2D;
+export function sunBands(e: Sun, bands: number[][], color: RGB, alpha: number) {
+  if (e.direct <= 0 || alpha <= 0.004 || !bands.length) return;
+  const ctx = R.ctx, A = SCENE.sunArea;
+  const ta = Math.tan(Math.max(3, e.alt) * Math.PI / 180), tr = Math.tan(clamp(e.rel, -78, 78) * Math.PI / 180);
+  const pt = (X: number, h: number) => { const D = Math.min(4.6, h / ta); return projF(X - D * tr, 0, D); };
+  const poly = (x: CanvasRenderingContext2D, X0: number, X1: number, h1: number, h2: number) => {
+    const p = [pt(X0, h2), pt(X1, h2), pt(X1, h1), pt(X0, h1)]; x.moveTo(p[0][0], p[0][1]); for (let i = 1; i < 4; i++) x.lineTo(p[i][0], p[i][1]); x.closePath();
+  };
+  bandX.setTransform(1, 0, 0, 1, 0, 0); bandX.clearRect(0, 0, bandC.width, bandC.height);
+  bandX.setTransform(bandC.width / W, 0, 0, bandC.height / H, 0, 0);
+  bandX.fillStyle = css(color, 1); bandX.beginPath();
+  for (const [h1, h2] of bands) if (h2 > h1) poly(bandX, -1.13, 1.13, h1, h2);
+  bandX.fill();
+  bandX.globalCompositeOperation = 'destination-out'; bandX.fillStyle = 'rgba(0,0,0,.9)'; // mullion shadow
+  const hMin = Math.min(...bands.map(b => b[0])), hMax = Math.max(...bands.map(b => b[1]));
+  bandX.beginPath(); poly(bandX, -0.025, 0.025, hMin, hMax); bandX.fill();
+  bandX.globalCompositeOperation = 'destination-in';
+  const fm = bandX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
+  bandX.fillStyle = fm; bandX.fillRect(0, 0, W, H);
+  bandX.globalCompositeOperation = 'source-over';
+  // penumbra: the further the floor from the window, the softer the stripes; one average blur is enough here
+  bandTX.clearRect(0, 0, bandT.width, bandT.height);
+  try { bandTX.filter = `blur(${(3 * (bandC.width / W)).toFixed(2)}px)`; } catch (err) { }
+  bandTX.drawImage(bandC, 0, 0); try { bandTX.filter = 'none'; } catch (err) { }
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(A.x0, A.y0); ctx.lineTo(A.x1, A.y0); ctx.lineTo(A.x1, H); ctx.lineTo(A.x0, H); ctx.closePath(); ctx.clip();
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = alpha; ctx.drawImage(bandT, 0, 0, W, H);
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * 0.32; ctx.drawImage(bandT, 0, 0, W, H);
+  ctx.restore();
+}
+
 /* smooth glow per pane: average brightness behind the glass, as a soft vertical gradient,
    tinted by the yarn colour (diffuse transmission carries no image detail) */
 export function paneGlow(panes: Rect[], rgb: RGB, warm?: boolean) {

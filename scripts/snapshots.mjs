@@ -39,10 +39,10 @@ function serve(target) {
   return new Promise(ok => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-// v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}
+// v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}[-t{tilt+90}]
 const tok = (o = {}) => {
   const d = { A: 'leon-7120', B: 'x', hm: '1530', fa: 270, se: 'yaz', we: 'acik', bl: 55, me: 'kaset1', vi: 'in', la: 'tr', sp: 50, co: 'pz0', ...o };
-  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co].join('-');
+  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : [])].join('-');
 };
 
 const DESK = { width: 1440, height: 1000, dpr: 1 };
@@ -105,6 +105,23 @@ const STATES = [
   ['click-compare-side', tok({ hm: '1400' }), { clicks: ['#cmpBtn', '#cat button[data-v="tul"]', '#side button[data-v="A"]', '#cat button[data-v="duz"]'] }],
   ['drag-blind', tok({ hm: '1400', bl: 20 }), { act: 'drag' }],
   ['mob-drag-blind', tok({ hm: '1400', bl: 20 }), { act: 'drag', vp: MOB }],
+  // venetian blinds (added after the reference prototype: captured, compared only between later runs)
+  ['j-wood50-1400', tok({ A: 'aj50-aj560', hm: '1400', bl: 100, ti: 25 }), { isNew: true }],
+  ['j-wood50-1700-open', tok({ A: 'aj50-aj620', hm: '1700', bl: 100, ti: 30 }), { isNew: true }],
+  ['j-wood25-1954-half', tok({ A: 'aj25-25550', hm: '1954', bl: 60, ti: -20 }), { isNew: true }],
+  ['j-alu16-1400-closed', tok({ A: 'al16-p100', hm: '1400', bl: 100, ti: 80 }), { isNew: true }],
+  ['j-alu25-0700-east', tok({ A: 'al25-p17', hm: '0700', fa: 90, bl: 100, ti: 10 }), { isNew: true }],
+  ['j-perf-1400', tok({ A: 'alp25-p101', hm: '1400', bl: 100, ti: 45 }), { isNew: true }],
+  ['j-alu-raised', tok({ A: 'alv41-p4111', hm: '1400', bl: 15, ti: 0 }), { isNew: true }],
+  ['j-wood-2230', tok({ A: 'aj50-aj706', hm: '2230', bl: 100, ti: 20 }), { isNew: true }],
+  ['j-out-2230-open', tok({ A: 'al25-p1', hm: '2230', vi: 'out', bl: 100, ti: 0 }), { isNew: true }],
+  ['j-out-2230-closed', tok({ A: 'alb35-p35900', hm: '2230', vi: 'out', bl: 100, ti: -80 }), { isNew: true }],
+  ['j-out-1400', tok({ A: 'aj50-aj560', hm: '1400', vi: 'out', bl: 100, ti: 25 }), { isNew: true }],
+  ['j-cmp-roller-vs-wood', tok({ A: 'leon-7120', B: 'aj50-aj560', hm: '1400', bl: 90, ti: 30 }), { isNew: true }],
+  ['j-en-mob', tok({ A: 'alw25-p1128', hm: '1700', bl: 100, la: 'en', ti: 35 }), { vp: MOB, isNew: true }],
+  ['j-dark-backlit-perf', tok({ A: 'alp25-p170', hm: '1400', bl: 100, ti: 20 }), { scheme: 'dark', act: 'backlit', isNew: true }],
+  ['j-lens', tok({ A: 'aj50-aj630', hm: '1400', bl: 100, ti: 20 }), { act: 'lens', isNew: true }],
+  ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 
 const FONTS = path.join(ROOT, 'work/fontcache');
@@ -136,6 +153,7 @@ async function capture(target, out) {
     args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu', '--disable-lcd-text', '--disable-partial-raster'] });
   const report = {};
   for (const [name, token, opt = {}] of STATES) {
+    if (opt.isNew && target === 'ref') continue; // the reference prototype has no venetian blinds
     const vp = opt.vp || DESK;
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr,
       isMobile: !!vp.mobile, hasTouch: !!vp.mobile, colorScheme: opt.scheme || 'light', locale: 'tr-TR' });
@@ -154,6 +172,7 @@ async function capture(target, out) {
       await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.5, { steps: 5 }); await page.mouse.up();
       await settle(page);
     }
+    if (opt.act === 'tilt') { await page.locator('#tilt').fill('-45'); await settle(page); }
     if (opt.act === 'backlit') { await page.click('#lit button[data-v="back"]'); await settle(page); }
     if (opt.act === 'samples') {
       await page.click('#addSample');
@@ -169,35 +188,48 @@ async function capture(target, out) {
     }
     const hscroll = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     await page.screenshot({ path: path.join(out, name + '.png'), fullPage: true, animations: 'disabled', caret: 'hide' });
-    report[name] = { errors, hscroll };
+    await page.locator('#box').screenshot({ path: path.join(out, name + '.scene.png'), animations: 'disabled', caret: 'hide' });
+    const caption = await page.locator('#caption').innerHTML();
+    report[name] = { errors, hscroll, caption };
     await ctx.close();
     process.stdout.write('.');
   }
   await browser.close(); server?.close();
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
   const bad = Object.entries(report).filter(([, r]) => r.errors.length || r.hscroll);
-  console.log(`\n${target}: ${STATES.length} görüntü → ${out}` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
+  console.log(`\n${target}: ${Object.keys(report).length} görüntü → ${out}` + (bad.length ? `\n  sorunlu: ${JSON.stringify(Object.fromEntries(bad))}` : '  (konsol hatası yok, yatay kaydırma yok)'));
 }
 
-function compare(a, b) {
+function diffPng(a, b, file, out) {
+  const A = PNG.sync.read(fs.readFileSync(path.join(a, file))), B = PNG.sync.read(fs.readFileSync(path.join(b, file)));
+  if (A.width !== B.width || A.height !== B.height) return -1;
+  const D = new PNG({ width: A.width, height: A.height });
+  const n = pixelmatch(A.data, B.data, D.data, A.width, A.height, { threshold: 0 });
+  if (n) fs.writeFileSync(path.join(out, file), PNG.sync.write(D));
+  return n;
+}
+/* the scene (canvas + its labels) and the caption must match; the whole page may differ where the UI was extended
+   on purpose (e.g. the product selector), so whole-page differences are reported but not counted as failures
+   unless --strict. States marked isNew are not in the reference prototype and are skipped against it. */
+function compare(a, b, strict = false) {
   const diffDir = path.join(b, 'diff'); fs.mkdirSync(diffDir, { recursive: true });
-  let fail = 0;
-  for (const [name] of STATES) {
-    const A = PNG.sync.read(fs.readFileSync(path.join(a, name + '.png')));
-    const B = PNG.sync.read(fs.readFileSync(path.join(b, name + '.png')));
-    if (A.width !== B.width || A.height !== B.height) { console.log(`✗ ${name}: boyut farklı ${A.width}×${A.height} / ${B.width}×${B.height}`); fail++; continue; }
-    const D = new PNG({ width: A.width, height: A.height });
-    const n = pixelmatch(A.data, B.data, D.data, A.width, A.height, { threshold: 0 });
-    if (n) { fs.writeFileSync(path.join(diffDir, name + '.png'), PNG.sync.write(D)); fail++; }
-    console.log(`${n ? '✗' : '✓'} ${name}: ${n} farklı piksel (${(100 * n / (A.width * A.height)).toFixed(4)} %)`);
+  const ra = JSON.parse(fs.readFileSync(path.join(a, 'report.json'), 'utf8')), rb = JSON.parse(fs.readFileSync(path.join(b, 'report.json'), 'utf8'));
+  let fail = 0, n = 0, pageDiff = 0;
+  for (const [name, , opt = {}] of STATES) {
+    if (!ra[name] || !fs.existsSync(path.join(a, name + '.scene.png'))) { if (!opt.isNew) console.log(`– ${name}: karşılaştırma görüntüsü yok`); continue; }
+    n++;
+    const sc = diffPng(a, b, name + '.scene.png', diffDir), pg = diffPng(a, b, name + '.png', diffDir), cap = ra[name].caption === rb[name].caption;
+    const bad = sc !== 0 || !cap || (strict && pg !== 0); if (bad) fail++; if (pg !== 0) pageDiff++;
+    console.log(`${bad ? '✗' : '✓'} ${name}: sahne ${sc < 0 ? 'boyut farklı' : sc + ' px'} · altyazı ${cap ? 'aynı' : 'FARKLI'} · sayfa ${pg < 0 ? 'boyut farklı' : pg + ' px'}`);
   }
-  console.log(fail ? `\n${fail} durumda fark var → ${diffDir}` : `\nTüm ${STATES.length} durum piksel piksel aynı.`);
+  console.log(fail ? `\n${fail} durumda sahne ya da altyazı farklı → ${diffDir}`
+    : `\n${n} durumun hepsinde sahne ve altyazı piksel piksel aynı.` + (pageDiff ? ` (${pageDiff} durumda sayfanın geri kalanı farklı: arayüze bilerek eklenenler.)` : ''));
   return fail;
 }
 
 const [cmd, x, y] = process.argv.slice(2);
 if (cmd === 'capture') await capture(x, y);
-else if (cmd === 'compare') process.exit(compare(x, y) ? 1 : 0);
+else if (cmd === 'compare') process.exit(compare(x, y, process.argv.includes('--strict')) ? 1 : 0);
 else {
   await capture('ref', 'work/snap/ref');
   await capture('dist', 'work/snap/new');

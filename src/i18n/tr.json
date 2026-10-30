@@ -59,7 +59,7 @@
  "request": "Numune iste",
  "remove": "kaldır",
  "sent": "Seçiminiz hazır: {names} ({mech}, {mcol} mekanizma). Canlı sitede bu adımda adres formu açılacak ve talep Oba ekibine iletilecek.",
- "footer": "Kumaş adları, renk kodları ve teknik özellikler Oba'nın Screen, Tül, Düz ve Blackout stor kumaş kataloglarından alınmıştır. Doku görüntüleri katalog sayfalarından kırpılmıştır; renkler ekrana göre farklı görünebilir, kesin renk için numune esas alınır. Katalogda belirtilmeyen açıklık oranı ve ışık geçirgenliği değerleri tahminidir ve işaretlenmiştir. Oda ve cephe görüntüleri yapay zekâ ile üretilmiş temsilî görsellerdir; mekanizma renkleri örnek amaçlıdır.",
+ "footer": "Kumaş adları, renk kodları ve teknik özellikler Oba'nın Screen, Tül, Düz ve Blackout stor kumaş kataloglarından; jaluzi renkleri, lamel genişlikleri, en ve toplama mesafeleri Oba'nın alüminyum ve ahşap jaluzi kataloglarından alınmıştır. Doku görüntüleri katalog sayfalarından kırpılmıştır; renkler ekrana göre farklı görünebilir, kesin renk için numune esas alınır. Katalogda belirtilmeyen açıklık oranı ve ışık geçirgenliği değerleri tahminidir ve işaretlenmiştir. Oda ve cephe görüntüleri yapay zekâ ile üretilmiş temsilî görsellerdir; mekanizma renkleri örnek amaçlıdır.",
  "sp_product": "Ürün",
  "sp_of": "Açıklık oranı (OF)",
  "sp_lt": "Işık geçirgenliği",
@@ -86,5 +86,20 @@
   "iyi",
   "çok iyi"
  ],
- "hud": "{dir} cephe · {season} · {weather}"
+ "hud": "{dir} cephe · {season} · {weather}",
+ "pt_stor": "Stor perde",
+ "pt_jaluzi": "Jaluzi",
+ "ptypeAria": "Ürün tipi",
+ "panelH_jaluzi": "Ürün ve lamel serisi",
+ "doesH_jaluzi": "Bu jaluzi ne yapar",
+ "addColor": "Bu rengi ekle",
+ "tiltLab": "Lamel açısı",
+ "sp_slat": "Lamel genişliği",
+ "sp_color": "Renk",
+ "sp_stack": "Toplama mesafesi",
+ "stackRow": "boy {d} cm → {s} cm",
+ "sp_tilt": "Lamel açısı",
+ "sp_ltNow": "Işık geçişi (bu açıda)",
+ "note_jaluzi": "Değerler lamel genişliği, açısı ve lamel aralığından hesaplanan yaklaşık göstergelerdir; lamel aralığı katalogda yoktur, tahminidir.",
+ "sentSlats": "Seçiminiz hazır: {names}. Canlı sitede bu adımda adres formu açılacak ve talep Oba ekibine iletilecek."
 }

@@ -1,0 +1,39 @@
+/* Venetian slat geometry and light.
+   Angles: tilt (state.tilt, degrees) > 0 turns the room-side edge of each slat DOWN, < 0 turns it UP.
+   A ray coming down into the room at elevation a (radians; the sun at altitude a, or the line of sight of someone
+   in the room looking up at a) is blocked over w·|sin(a − t)| of every pitch p·cos(a), t = tilt in radians.
+   Everything here is geometry; the only assumptions are marked (they are not catalogue values). */
+import { clamp } from '../util';
+import type { Series } from '../data/catalog';
+
+/* ASSUMPTION (not in the catalogue): slats hang at 86 % of their width apart, so they overlap a little when closed */
+export const PITCH_RATIO = 0.86;
+/* ASSUMPTION: share of a perforated slat that is open (holes); used only for the light estimate, marked "tahmini" */
+export const PERF_OPEN = 0.03;
+
+export const rad = (d: number) => d * Math.PI / 180;
+
+/* open share of the blind for a ray at elevation a (radians), slats tilted t (radians) */
+export function openAt(a: number, t: number, ratio = 1 / PITCH_RATIO) {
+  return clamp(1 - ratio * Math.abs(Math.sin(a - t)) / Math.cos(a));
+}
+
+export interface SlatLight { Tv: number; view: number; glare: number; privDay: number; privNight: number; open0: number }
+/* daylight through the blind: sky seen from the room between 0° and 60° above the horizon (cos-weighted),
+   plus light bounced off the slats (share of their colour), plus holes of perforated slats */
+export function slatLight(s: Series, L: number, tiltDeg: number): SlatLight {
+  const t = rad(tiltDeg);
+  let sum = 0, wsum = 0;
+  for (let d = 0; d <= 60; d += 5) { const a = rad(d), w = Math.cos(a); sum += openAt(a, t) * w; wsum += w; }
+  const open = sum / wsum, open0 = openAt(0, t);
+  const bounce = (1 - open) * 0.18 * Math.pow(L, 1.2) * (s.blackout ? 0.5 : 1);
+  const perf = s.perforated ? (1 - open) * PERF_OPEN : 0;
+  const Tv = open * 0.92 + bounce + perf;
+  return {
+    Tv, open0,
+    view: clamp(open0 * 0.92), // what you see is the gaps; the slat edges still cross the view
+    glare: clamp(1 - (Tv - 0.04) / 0.34),
+    privDay: clamp(1 - 0.65 * open0),
+    privNight: clamp(1 - 1.25 * open0),
+  };
+}

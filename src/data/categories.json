@@ -1,6 +1,8 @@
 [
-  {"id":"tul","label":{"tr":"Tül","en":"Sheer"},"product":{"tr":"Tül stor","en":"Sheer roller blind"},"noun":{"tr":"tül","en":"sheer"},"light":"open"},
-  {"id":"screen","label":{"tr":"Screen","en":"Screen"},"product":{"tr":"Stor perde · Screen","en":"Roller blind · Screen"},"noun":{"tr":"screen","en":"screen"},"light":"open"},
-  {"id":"duz","label":{"tr":"Düz","en":"Plain"},"product":{"tr":"Stor perde · Düz (ışık geçirgen)","en":"Roller blind · Plain (light-filtering)"},"noun":{"tr":"düz","en":"plain"},"light":"diffuse"},
-  {"id":"stor","label":{"tr":"Blackout","en":"Blackout"},"product":{"tr":"Stor perde · Blackout","en":"Roller blind · Blackout"},"noun":{"tr":"blackout","en":"blackout"},"light":"opaque"}
+  {"id": "tul", "label": {"tr": "Tül", "en": "Sheer"}, "product": {"tr": "Tül stor", "en": "Sheer roller blind"}, "noun": {"tr": "tül", "en": "sheer"}, "light": "open", "type": "stor"},
+  {"id": "screen", "label": {"tr": "Screen", "en": "Screen"}, "product": {"tr": "Stor perde · Screen", "en": "Roller blind · Screen"}, "noun": {"tr": "screen", "en": "screen"}, "light": "open", "type": "stor"},
+  {"id": "duz", "label": {"tr": "Düz", "en": "Plain"}, "product": {"tr": "Stor perde · Düz (ışık geçirgen)", "en": "Roller blind · Plain (light-filtering)"}, "noun": {"tr": "düz", "en": "plain"}, "light": "diffuse", "type": "stor"},
+  {"id": "stor", "label": {"tr": "Blackout", "en": "Blackout"}, "product": {"tr": "Stor perde · Blackout", "en": "Roller blind · Blackout"}, "noun": {"tr": "blackout", "en": "blackout"}, "light": "opaque", "type": "stor"},
+  {"id": "ahsap", "label": {"tr": "Ahşap", "en": "Wood"}, "product": {"tr": "Jaluzi · Ahşap", "en": "Venetian blind · Wood"}, "noun": {"tr": "ahşap jaluzi", "en": "wooden blind"}, "light": "slat", "type": "jaluzi"},
+  {"id": "alu", "label": {"tr": "Alüminyum", "en": "Aluminium"}, "product": {"tr": "Jaluzi · Alüminyum", "en": "Venetian blind · Aluminium"}, "noun": {"tr": "alüminyum jaluzi", "en": "aluminium blind"}, "light": "slat", "type": "jaluzi"}
 ]

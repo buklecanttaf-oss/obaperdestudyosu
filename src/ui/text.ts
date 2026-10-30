@@ -1,7 +1,7 @@
 /* Caption under the scene, HUD, static texts. */
 import { state } from '../state';
 import { $, fmtH, pressGroup } from '../util';
-import { i18n, t, pct } from '../i18n';
+import { i18n, t, pct, sname } from '../i18n';
 import { CAT } from '../data/catalog';
 import { product } from '../products';
 import type { Fabric } from '../light/fabric';
@@ -11,9 +11,36 @@ import { lens } from '../render/lens';
 export const word = (v: number) => { const w = t('words'); return v > 0.8 ? w[4] : v > 0.6 ? w[3] : v > 0.4 ? w[2] : v > 0.2 ? w[1] : w[0]; };
 export function lightPct(f: Fabric) { return f.blackout ? pct(0) : '≈ ' + pct(Math.round(f.Tv * 100)); }
 
+/* venetian blind: what the slat angle does at this hour */
+function slatCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boolean, time: string, dir: string) {
+  const a = Math.round(state.tilt), A = Math.abs(a), open0 = f.open0 ?? 0;
+  const pos = EN ? (A < 15 ? 'almost level, so light and view stay open' : open0 > 0.05 ? 'half closed; light hits the slats and comes in softened' : 'closed; the room turns dim')
+                 : (A < 15 ? 'neredeyse yatay; ışık ve görüş açık' : open0 > 0.05 ? 'yarı kapalı; ışık lamellere çarpıp yumuşayarak giriyor' : 'kapalı; oda loşlaşıyor');
+  if (state.view === 'in') {
+    if (r.P.day < 0.12) return EN ? `<b>Night.</b> The lamp is on and lights the slats of ${nm} from the front. ${open0 > 0.05 ? 'Between open slats the window shows dark.' : 'Closed, the slats form an even surface.'} Switch to the “Outside” view to check privacy at night.`
+                                  : `<b>Gece.</b> Lamba yanıyor; ${nm} lamelleri odanın ışığıyla önden aydınlanıyor. ${open0 > 0.05 ? 'Açık lamellerin arasından pencere karanlık görünüyor.' : 'Kapalı lameller düzgün bir yüzey oluşturuyor.'} Gece mahremiyetini görmek için “Dışarıdan” bakışa geçin.`;
+    const v = EN ? (f.view > 0.7 ? 'clearly' : f.view > 0.3 ? 'in strips between the slats' : f.view > 0.05 ? 'only in thin strips' : 'not at all')
+                 : (f.view > 0.7 ? 'net' : f.view > 0.3 ? 'lamellerin arasından şeritler halinde' : f.view > 0.05 ? 'yalnızca ince şeritler halinde' : 'hiç');
+    let s = EN ? `<b>${time}.</b> About <b>${p}</b> of the daylight enters the room. The slats are at ${a}°: ${pos}. You see outside ${v}.`
+               : `<b>${time}.</b> Gün ışığının yaklaşık <b>${p}</b>'i odaya giriyor. Lameller ${a}° açıda: ${pos}. Dışarıyı ${v} görüyorsunuz.`;
+    if (e.direct > 0.15) s += EN ? ' The sun is on the window; the striped light on the floor is sunlight passing between the slats. Turn the slats to let it in or keep it out.'
+                                 : ' Güneş pencereye vuruyor; zemindeki çizgili ışık lamellerin arasından geçen güneş. Lamelleri çevirerek içeri alabilir ya da kesebilirsiniz.';
+    else if (state.weather === 'acik' && e.alt > 0 && Math.abs(e.rel) >= 88) s += EN ? ` At this hour the sun does not reach a ${dir.toLowerCase()}-facing window.` : ` Bu saatte güneş ${dir.toLowerCase()} cepheye gelmiyor.`;
+    return s;
+  }
+  if (r.Iin > 0.45) return open0 > 0.05
+    ? (EN ? `<b>Evening, lights on.</b> Between the open slats of ${nm} the room can be seen from outside. Close the slats for privacy at night.`
+          : `<b>Akşam, ışıklar açık.</b> ${nm} lamelleri açıkken aralarından içerisi dışarıdan seçilebiliyor. Gece mahremiyet için lamelleri kapatın.`)
+    : (EN ? `<b>Evening, lights on.</b> The slats of ${nm} are closed: the room cannot be seen${f.s.blackout ? '.' : '; only thin lines of light show where the slats meet.'}`
+          : `<b>Akşam, ışıklar açık.</b> ${nm} lamelleri kapalı: içerisi görünmüyor${f.s.blackout ? '.' : ', yalnızca lamellerin birleştiği yerlerde ince ışık çizgileri seçiliyor.'}`);
+  return EN ? `<b>Daytime.</b> Outside is brighter than inside, so the room is hard to make out between the slats of ${nm}.`
+           : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için ${nm} lamellerinin arasından içerisi zor seçiliyor.`;
+}
+
 function caption(e: Sun, f: Fabric, r: any) {
-  const nm = `${f.s.name} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
+  const nm = `${sname(f.s)} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
   const p = pct(Math.round(product().lightThrough(f) * 100));
+  if (f.model === 'slat') return slatCaption(e, f, r, nm, p, EN, time, dir);
   if (f.blackout) {
     if (state.view === 'in') return r.P.day < 0.12
       ? (EN ? `<b>Night.</b> The lamp is on; ${nm} is lit from the front by the room and reads as a dense, opaque surface. Street lights and headlights stay outside.`
@@ -53,8 +80,9 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('hourVal').textContent = fmtH(state.hour);
   $('hudInfo').textContent = t('hud', { dir: t('d' + state.facade), season: t(state.season), weather: t(state.weather).toLowerCase() });
   $('blindVal').textContent = pct(Math.round(state.blind * 100));
+  $('tiltVal').textContent = Math.round(state.tilt) + '°';
   let s = caption(e, fA, rA);
-  if (fB) { const nA = `${fA.s.name} ${fA.c.code}`, nB = `${fB.s.name} ${fB.c.code}`;
+  if (fB) { const nA = `${sname(fA.s)} ${fA.c.code}`, nB = `${sname(fB.s)} ${fB.c.code}`;
     s += i18n.lang === 'en'
       ? `<span class="cmpline"><b>Comparison.</b> <i class="dot a"></i>Left, ${nA}: light ${lightPct(fA)}, view out ${word(fA.view)}. <i class="dot b"></i>Right, ${nB}: light ${lightPct(fB)}, view out ${word(fB.view)}.</span>`
       : `<span class="cmpline"><b>Karşılaştırma.</b> <i class="dot a"></i>Sol, ${nA}: ışık ${lightPct(fA)}, dışarıyı görme ${word(fA.view)}. <i class="dot b"></i>Sağ, ${nB}: ışık ${lightPct(fB)}, dışarıyı görme ${word(fB.view)}.</span>`;

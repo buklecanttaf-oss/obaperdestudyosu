@@ -1,12 +1,13 @@
-/* The single global state. sel.A / sel.B are the two fabrics; `series` / `color` point at the side being edited. */
+/* The single global state. sel.A / sel.B are the two selections (fabric or slat colour); `series` / `color` point
+   at the side being edited. The product type of a side follows from its selection (CAT[series.cat].type). */
 import { SERIES } from './data/catalog';
 import { MECH_COLORS } from './data/options';
 import { i18n } from './i18n';
 
 export interface Sel { series: number; color: number }
 export const state = {
-  product: 'stor', // product type (roller blind); fabric group is SERIES[..].cat
   hour: 15.5, facade: 270, season: 'yaz', weather: 'acik', blind: 0.55, view: 'in', lit: 'front', mech: 'kaset', mcol: 1, cord: 'pz', ccol: 0,
+  tilt: 25, // venetian slat angle, degrees (> 0: room-side edge down)
   sel: { A: { series: 3, color: 1 }, B: { series: 3, color: 4 } } as Record<'A' | 'B', Sel>, side: 'A' as 'A' | 'B', cmp: false, split: 0.5,
   get series() { return this.sel[this.side].series }, set series(v) { this.sel[this.side].series = v },
   get color() { return this.sel[this.side].color }, set color(v) { this.sel[this.side].color = v },
@@ -18,6 +19,7 @@ try {
   if (s && typeof s.mcol === 'number' && MECH_COLORS[s.mcol]) state.mcol = s.mcol;
   if (s && ['pz', 'mz', 'ip'].includes(s.cord) && typeof s.ccol === 'number' && s.ccol >= 0 && s.ccol < 5 && (s.ccol < 4 || s.cord === 'mz')) { state.cord = s.cord; state.ccol = s.ccol; }
   if (s && (s.mech === 'kaset' || s.mech === 'acik')) state.mech = s.mech;
+  if (s && typeof s.tilt === 'number' && s.tilt >= -80 && s.tilt <= 80) state.tilt = s.tilt;
 } catch (e) { }
 
 /* sample box (max 3 fabric ids) */
@@ -28,7 +30,7 @@ export function withSide<T>(side: 'A' | 'B', fn: () => T): T { const keep = stat
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

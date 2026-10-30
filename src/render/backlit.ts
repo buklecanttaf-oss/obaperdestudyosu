@@ -3,7 +3,8 @@ import { state } from '../state';
 import { clamp } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
 import { loadTex } from './fabric';
-import { i18n } from '../i18n';
+import { i18n, t, pct } from '../i18n';
+import { PERF_OPEN } from '../light/slats';
 import { lightPct } from '../ui/text';
 
 const lc = document.getElementById('loupe') as HTMLCanvasElement, lx = lc.getContext('2d') as CanvasRenderingContext2D;
@@ -13,7 +14,7 @@ export const loupeCanvas = lc;
    their surroundings in the front-lit photo) and diffusely through the yarn itself, tinted by its colour.
    Exposure is set like a camera pointed at a window, so open weaves show bright pinholes and dense
    fabrics glow evenly. */
-function backlit(im: HTMLImageElement, dx: number, dy: number, sc: number, W2: number, H2: number, f: Fabric) {
+function backlit(im: CanvasImageSource & { width: number; height: number }, dx: number, dy: number, sc: number, W2: number, H2: number, f: Fabric, label: string) {
   const oc = document.createElement('canvas'); oc.width = W2; oc.height = H2; const ox = oc.getContext('2d', { willReadFrequently: true });
   ox.drawImage(im, dx, dy, im.width * sc, im.height * sc);
   let A: ImageData; try { A = ox.getImageData(0, 0, W2, H2); } catch (e) { lx.drawImage(im, dx, dy, im.width * sc, im.height * sc); return; }
@@ -37,7 +38,7 @@ function backlit(im: HTMLImageElement, dx: number, dy: number, sc: number, W2: n
   try { lx.filter = `blur(${0.45 * d0}px)`; } catch (e) { } lx.drawImage(oc, 0, 0); try { lx.filter = 'none'; } catch (e) { }
   // how much light gets through, written on the swatch
   lx.font = `600 ${Math.round(12 * Math.min(2, window.devicePixelRatio || 1))}px "JetBrains Mono", monospace`;
-  const txt = (i18n.lang === 'en' ? 'light ' : 'ışık ') + lightPct(f), d2 = Math.min(2, window.devicePixelRatio || 1);
+  const txt = (i18n.lang === 'en' ? 'light ' : 'ışık ') + label, d2 = Math.min(2, window.devicePixelRatio || 1);
   const tw = lx.measureText(txt).width; lx.fillStyle = 'rgba(14,16,20,.6)'; lx.fillRect(8 * d2, 8 * d2, tw + 12 * d2, 20 * d2);
   lx.fillStyle = '#fff'; lx.textBaseline = 'middle'; lx.fillText(txt, 14 * d2, 18 * d2);
 }
@@ -46,20 +47,24 @@ export function drawLoupe() {
   const r = lc.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
   lc.width = Math.max(1, Math.round(r.width * d)); lc.height = Math.max(1, Math.round(r.height * d));
   const f = fabric();
-  loadTex(f.c).then(im => { if (fabric().c.id !== f.c.id) return;
+  // slats: the swatch is turned so the slat runs across; the slat itself lets light through only if perforated
+  const slat = f.model === 'slat', label = slat ? (f.s.perforated ? '≈ ' + pct(PERF_OPEN * 100) + ' (' + t('est') + ')' : pct(0)) : lightPct(f);
+  loadTex(f.c).then(im0 => { if (fabric().c.id !== f.c.id) return;
+    let im: any = im0;
+    if (slat) { const r = document.createElement('canvas'); r.width = im0.height; r.height = im0.width; const x = r.getContext('2d'); x.translate(r.width, 0); x.rotate(Math.PI / 2); x.drawImage(im0, 0, 0); im = r; }
     const W2 = lc.width, H2 = lc.height, sc = Math.max(W2 / im.width, H2 / im.height) * 1.35;
     lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1;
     const dx = (W2 - im.width * sc) / 2, dy = (H2 - im.height * sc) / 2;
-    if (state.lit === 'back' && f.blackout) {
+    if (state.lit === 'back' && (f.blackout || (slat && !f.s.perforated))) {
       lx.drawImage(im, dx, dy, im.width * sc, im.height * sc);
       lx.fillStyle = 'rgba(8,7,6,.82)'; lx.fillRect(0, 0, W2, H2);
       const g = lx.createLinearGradient(0, 0, W2 * 0.03, 0); g.addColorStop(0, 'rgba(255,240,215,.45)'); g.addColorStop(1, 'rgba(255,240,215,0)');
       lx.globalCompositeOperation = 'screen'; lx.fillStyle = g; lx.fillRect(0, 0, W2 * 0.03, H2); lx.globalCompositeOperation = 'source-over';
       lx.font = `600 ${Math.round(12 * Math.min(2, window.devicePixelRatio || 1))}px "JetBrains Mono", monospace`;
-      { const d2 = Math.min(2, window.devicePixelRatio || 1), txt = (i18n.lang === 'en' ? 'light ' : 'ışık ') + lightPct(f), tw = lx.measureText(txt).width;
+      { const d2 = Math.min(2, window.devicePixelRatio || 1), txt = (i18n.lang === 'en' ? 'light ' : 'ışık ') + label, tw = lx.measureText(txt).width;
         lx.fillStyle = 'rgba(255,255,255,.14)'; lx.fillRect(8 * d2 + W2 * 0.03, 8 * d2, tw + 12 * d2, 20 * d2); lx.fillStyle = '#fff'; lx.textBaseline = 'middle'; lx.fillText(txt, 14 * d2 + W2 * 0.03, 18 * d2); }
     } else if (state.lit === 'back') {
-      backlit(im, dx, dy, sc, W2, H2, f);
+      backlit(im, dx, dy, sc, W2, H2, slat ? { ...f, o: PERF_OPEN, s: { ...f.s, diff: 0.02 } } : f, label);
     } else {
       lx.drawImage(im, dx, dy, im.width * sc, im.height * sc);
       const g = lx.createLinearGradient(0, 0, W2, H2); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); lx.fillStyle = g; lx.fillRect(0, 0, W2, H2);

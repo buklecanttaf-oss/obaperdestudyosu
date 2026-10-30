@@ -1,8 +1,8 @@
 /* Control wiring: buttons, sliders, dragging the blind, magnifier, play, share link. */
 import { state, box, save } from '../state';
 import { $, clamp, pressGroup } from '../util';
-import { i18n, t, mname } from '../i18n';
-import { SERIES, sampleById } from '../data/catalog';
+import { i18n, t, mname, sname } from '../i18n';
+import { SERIES, CATEGORIES, typeOf, sampleById } from '../data/catalog';
 import { MECH_COLORS, cordColOk } from '../data/options';
 import { fabric } from '../light/fabric';
 import { product } from '../products';
@@ -18,6 +18,7 @@ import { token, applyToken, hash, SHARE_BASE } from '../share';
 
 export function syncControls() {
   $('hour').value = state.hour; $('blind').value = Math.round(state.blind * 100);
+  $('tilt').value = state.tilt;
   pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
   $('cmpBtn').setAttribute('aria-pressed', String(state.cmp));
 }
@@ -43,6 +44,11 @@ export function bindEvents() {
 
   $('lang').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.dataset.v === i18n.lang) return; i18n.lang = b.dataset.v; applyStatic(); buildPanel(); render(); save();
     $('play').setAttribute('aria-label', t(playing ? 'pause' : 'play')); });
+  $('ptype').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+    if (typeOf(SERIES[state.series]) === b.dataset.v) return;
+    const cat = CATEGORIES.find(c => c.type === b.dataset.v); if (!cat) return;
+    state.series = SERIES.findIndex(s => s.cat === cat.id); state.color = 0; selectAll(); });
+  $('tilt').addEventListener('input', ev => { state.tilt = +ev.target.value; buildSpec(); render(); save(); });
   $('cat').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
     if (SERIES[state.series].cat === b.dataset.v) return;
     state.series = SERIES.findIndex(s => s.cat === b.dataset.v); state.color = 0; selectAll(); });
@@ -61,8 +67,10 @@ export function bindEvents() {
   $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('addSample').addEventListener('click', () => { const id = fabric().c.id; if (!box.samples.includes(id) && box.samples.length < 3) box.samples.push(id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });
   $('box3').addEventListener('click', ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; box.samples = box.samples.filter(x => x !== b.dataset.id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });
-  $('sendSample').addEventListener('click', () => { const names = box.samples.map(id => { const x = sampleById(id); return x.s.name + ' ' + x.c.code; }).join(', ');
-    const m = $('sentMsg'); m.textContent = t('sent', { names, mech: t(state.mech === 'kaset' ? 'kaset' : 'kasasiz').toLowerCase(), mcol: mname(MECH_COLORS[state.mcol]).toLowerCase() }); m.hidden = false; });
+  $('sendSample').addEventListener('click', () => { const names = box.samples.map(id => { const x = sampleById(id); return sname(x.s) + ' ' + x.c.code; }).join(', ');
+    // the mechanism belongs to roller blinds; a box of venetian slat colours only lists the colours
+    const roller = box.samples.some(id => typeOf(sampleById(id).s) === 'stor');
+    const m = $('sentMsg'); m.textContent = roller ? t('sent', { names, mech: t(state.mech === 'kaset' ? 'kaset' : 'kasasiz').toLowerCase(), mcol: mname(MECH_COLORS[state.mcol]).toLowerCase() }) : t('sentSlats', { names }); m.hidden = false; });
 
   let dragging = false;
   function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const y = (ev.clientY - r.top) / r.height * H;

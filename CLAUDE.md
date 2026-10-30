@@ -60,7 +60,13 @@ src/render/cord.ts         zincir / ip
 src/render/lens.ts         büyüteç
 src/render/backlit.ts      panel yakın çekimi, "Işığa tut"
 src/products/types.ts      ProductRenderer arayüzü
-src/products/roller.ts     stor perde (şu an tek ürün tipi)
+src/products/roller.ts     stor perde
+src/products/venetian.ts   jaluzi (ahşap + alüminyum): lameller, açı, toplama paketi, çizgili güneş
+src/data/blinds.json       jaluzi serileri ve renkleri (ÜRETİLİR: specs/jaluzi.json → tools/crop_slats.mjs)
+src/light/slats.ts         lamel geometrisi ve ışık; PITCH_RATIO / PERF_OPEN = katalogda olmayan VARSAYIMLAR
+specs/jaluzi.json          jaluzi kataloglarının birebir aktarımı (renk kodları, en, toplama mesafesi, sayfa koordinatları)
+tools/crop_slats.mjs       jaluzi katalog PDF'inden lamel kırpımı + blinds.json (pdf.js + Chrome; poppler gerekmez)
+catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, aluminyum-jaluzi.pdf
 src/products/index.ts      ürün tipi kaydı
 src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.ts, events.ts
 public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
@@ -112,6 +118,11 @@ düz), `opaque` (blackout). Gerçekten yeni bir ışık davranışı gerekiyorsa
 | `duz` | diffuse | Düz stor (ışık geçirgen) | görüş kapalı, ışık panosu gibi parlar (`paneGlow`) | sıcak parlar, kişi görünmez |
 | `stor` | opaque | Blackout | opak, oda kararır, kenar sızıntısı (`lightLeak`) | opak, cephedeki ışık söner |
 
+Jaluzi grupları `ahsap`, `alu` (`light: slat`, `type: jaluzi`): ışık ve görüş lamel genişliği, aralığı ve
+açısından hesaplanır (`light/slats.ts`); tüm jaluzi ışık değerleri arayüzde "tahmini" etiketlidir.
+Katalogdan gelen: lamel genişliği, renk kodu/adı, en (ahşap), toplama mesafesi (ahşap). Alüminyum katalogda
+en/toplama tablosu yok; toplama paketi görsel tahminle çizilir, tabloda gösterilmez.
+
 ### 4.5 Çizim sırası ve ürün tipleri
 Ürün **tipi** (`state.product`: stor, ileride plise, jaluzi…) kumaş grubundan ayrıdır. Her tip bir
 `ProductRenderer` sağlar (`src/products/types.ts`): `drawInside`, `drawOutside`, `lightThrough` (odaya giren gün
@@ -150,7 +161,8 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
 - `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
-- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}`.
+- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}`.
+  Bir tarafın ürün tipi seçili kumaş/lamel renginden çıkar (karşılaştırmada stor ile jaluzi yan yana olabilir).
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE` canlı alan adıyla değiştirilmeli.
 
 ## 5. Yeni kumaş/seri ekleme süreci
@@ -179,6 +191,8 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
+Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm; 97 renk). Merdiven bandı seçeneği ve kutu/ip
+renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü
   aydınlık/gölge; toplandığında üstte katlar sıkışır. Yukarıdan-aşağı / aşağıdan-yukarı (top-down bottom-up)

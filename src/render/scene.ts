@@ -33,13 +33,13 @@ export function render() {
   const e = sunInfo();
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  const A = withSide('A', () => { const f = fabric(); R.pattern = patFor(f); return { f, r: drawScene(e, f) }; });
+  const A = withSide('A', () => { const f = fabric(); R.pattern = f.model === 'slat' ? null : patFor(f); return { f, r: drawScene(e, f) }; });
   let B = null;
   if (state.cmp) {
     if (cmpC.width !== cv.width || cmpC.height !== cv.height) { cmpC.width = cv.width; cmpC.height = cv.height; }
     const keep = R.ctx; R.ctx = cmpX;
     try { R.ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); R.ctx.globalCompositeOperation = 'source-over'; R.ctx.globalAlpha = 1;
-      B = withSide('B', () => { const f = fabric(); R.pattern = patFor(f); return { f, r: drawScene(e, f) }; }); } finally { R.ctx = keep; }
+      B = withSide('B', () => { const f = fabric(); R.pattern = f.model === 'slat' ? null : patFor(f); return { f, r: drawScene(e, f) }; }); } finally { R.ctx = keep; }
     ctx = R.ctx;
     const sx = Math.round(state.split * cv.width);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';

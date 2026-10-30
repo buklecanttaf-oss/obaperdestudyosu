@@ -43,8 +43,8 @@ export function renderLens() {
     if (!lensPat[id]) { lensPat[id] = { p: null };
       loadTex(f.c).then(im => { lensPat[id] = { p: lensX.createPattern(f.s.pat ? mirrorTile(im, 1) : seamless(im), 'repeat'), w: f.s.pat ? im.width : 0 }; renderLens(); }).catch(() => { delete lensPat[id]; }); }
     const LP = lensPat[id], keepCtx = R.ctx, keepPat = R.pattern;
-    R.ctx = lensX; R.pattern = patFor(f);
-    if (LP.p) { const tz = 0.42 * lens.zoom * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; try { LP.p.setTransform(new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17])); } catch (err) { } R.pattern = LP.p; }
+    R.ctx = lensX; R.pattern = f.model === 'slat' ? null : patFor(f);
+    if (LP.p && f.model !== 'slat') { const tz = 0.42 * lens.zoom * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; try { LP.p.setTransform(new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17])); } catch (err) { } R.pattern = LP.p; }
     const ctx = R.ctx;
     try {
       ctx.setTransform(s, 0, 0, s, px / 2 - cx * s, px / 2 - cy * s);
@@ -52,7 +52,7 @@ export function renderLens() {
       drawScene(e, f);
       if (LP.p && state.view === 'in') { // bring the yarn relief forward
         const a = product().fabricArea();
-        if (a.bot - a.top > 2) { ctx.save(); ctx.beginPath(); ctx.rect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top - 16); ctx.clip();
+        if (a && a.bot - a.top > 2) { ctx.save(); ctx.beginPath(); ctx.rect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top - 16); ctx.clip();
           ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55; ctx.fillStyle = LP.p; ctx.fillRect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top); ctx.restore(); }
       }
     } finally { R.ctx = keepCtx; R.pattern = keepPat; R.ctx.globalAlpha = 1; R.ctx.globalCompositeOperation = 'source-over'; }

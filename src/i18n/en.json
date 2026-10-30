@@ -59,7 +59,7 @@
  "request": "Request samples",
  "remove": "remove",
  "sent": "Your selection is ready: {names} ({mech}, {mcol} mechanism). On the live site an address form opens here and the request goes to the Oba team.",
- "footer": "Fabric names, colour codes and technical data come from Oba's Screen, Sheer, Plain and Blackout roller fabric catalogues. Texture images are cropped from the catalogue pages; colours vary between screens, so the physical sample is the reference. Openness and light transmission values not stated in the catalogues are estimates and are marked as such. Room and facade images are AI-generated illustrations; mechanism colours are examples.",
+ "footer": "Fabric names, colour codes and technical data come from Oba's Screen, Sheer, Plain and Blackout roller fabric catalogues; venetian blind colours, slat widths, widths and stack heights come from Oba's aluminium and wooden venetian blind catalogues. Texture images are cropped from the catalogue pages; colours vary between screens, so the physical sample is the reference. Openness and light transmission values not stated in the catalogues are estimates and are marked as such. Room and facade images are AI-generated illustrations; mechanism colours are examples.",
  "sp_product": "Product",
  "sp_of": "Openness factor (OF)",
  "sp_lt": "Light transmission",
@@ -86,5 +86,20 @@
   "good",
   "very good"
  ],
- "hud": "{dir}-facing · {season} · {weather}"
+ "hud": "{dir}-facing · {season} · {weather}",
+ "pt_stor": "Roller blind",
+ "pt_jaluzi": "Venetian blind",
+ "ptypeAria": "Product type",
+ "panelH_jaluzi": "Product and slat series",
+ "doesH_jaluzi": "What this blind does",
+ "addColor": "Add this colour",
+ "tiltLab": "Slat angle",
+ "sp_slat": "Slat width",
+ "sp_color": "Colour",
+ "sp_stack": "Stack height",
+ "stackRow": "drop {d} cm → {s} cm",
+ "sp_tilt": "Slat angle",
+ "sp_ltNow": "Light through (at this angle)",
+ "note_jaluzi": "Values are approximate, derived from slat width, angle and slat spacing; the spacing is not in the catalogue and is estimated.",
+ "sentSlats": "Your selection is ready: {names}. On the live site an address form opens here and the request goes to the Oba team."
 }
