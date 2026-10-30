@@ -19,6 +19,6 @@ export interface ProductRenderer {
   fabricArea(): { x0: number; x1: number; top: number; bot: number } | null;
   /** pointer drag at scene y → product setting (blind height for a roller blind) */
   dragTo(y: number): void;
-  /** ids of the control groups this product uses */
-  controls: string[];
+  /** ids of the control groups this product uses (may depend on the current settings) */
+  controls: string[] | (() => string[]);
 }

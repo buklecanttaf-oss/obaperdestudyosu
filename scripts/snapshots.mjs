@@ -121,6 +121,8 @@ const STATES = [
   ['j-en-mob', tok({ A: 'alw25-p1128', hm: '1700', bl: 100, la: 'en', ti: 35 }), { vp: MOB, isNew: true }],
   ['j-dark-backlit-perf', tok({ A: 'alp25-p170', hm: '1400', bl: 100, ti: 20 }), { scheme: 'dark', act: 'backlit', isNew: true }],
   ['j-lens', tok({ A: 'aj50-aj630', hm: '1400', bl: 100, ti: 20 }), { act: 'lens', isNew: true }],
+  ['j-roller-open-setting', tok({ A: 'al25-p1', hm: '1400', bl: 100, ti: 25, me: 'acik2' }), { isNew: true }], // still a cassette
+  ['j-cassette-white-wood', tok({ A: 'aj50-aj635', hm: '1400', bl: 100, ti: 30, me: 'kaset0' }), { isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 

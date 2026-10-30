@@ -191,7 +191,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
-Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm; 97 renk). Merdiven bandı seçeneği ve kutu/ip
+Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm; 97 renk). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
 renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü

@@ -12,7 +12,7 @@ import { render } from '../render/scene';
 import { lens, renderLens, queueLens, setLens } from '../render/lens';
 import { drawLoupe } from '../render/backlit';
 import { applyStatic } from './text';
-import { buildPanel, buildSpec, buildMech, buildCord, buildBox, selectAll } from './panel';
+import { buildPanel, buildSpec, buildMech, buildCord, buildBox, selectAll, showControls } from './panel';
 import { bindCompare } from './compare';
 import { token, applyToken, hash, SHARE_BASE } from '../share';
 
@@ -58,7 +58,7 @@ export function bindEvents() {
   $('blind').addEventListener('input', ev => { state.blind = ev.target.value / 100; render(); });
   for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false], ['mech', 'mech', false]] as [string, string, boolean][]) {
     $(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[key] = num ? +b.dataset.v : b.dataset.v; pressGroup($(id), b.dataset.v);
-      if (key === 'lit') drawLoupe(); else { if (key === 'mech') { buildSpec(); save(); } render(); } });
+      if (key === 'lit') drawLoupe(); else { if (key === 'mech') { buildSpec(); showControls(); save(); } render(); } });
   }
   $('cord').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.cord = b.dataset.v;
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;

@@ -13,6 +13,10 @@ import { sunPatch, sunBands } from '../render/room';
 import { loadTex } from '../render/fabric';
 import { render } from '../render/scene';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
+import { drawMechanism } from '../render/mechanism';
+
+/* drawMechanism follows state.mech (a roller setting); for the venetian blind it is always the cassette */
+function withCassette(fn: () => void) { const keep = state.mech; state.mech = 'kaset'; try { fn(); } finally { state.mech = keep; } }
 import type { Fabric } from '../light/fabric';
 import type { Series, Color } from '../data/catalog';
 
@@ -38,7 +42,8 @@ interface Geo {
 }
 function geom(s: Series, c: number): Geo {
   const wood = s.cat === 'ahsap';
-  const head = (wood ? 60 : 25) * MM;   // ASSUMPTION: wooden valance 6 cm, aluminium headrail 2.5 cm
+  // a venetian blind always comes with a cassette (Oba): the slats hang from the same box as the roller blind
+  const head = CAS.y1 - CAS.y0;
   const rail = (wood ? 28 : 12) * MM;   // ASSUMPTION: bottom rail height
   const th = (wood ? 2.6 : 0.6) * MM;   // ASSUMPTION: visible slat edge (wood ≈ 2.6 mm; aluminium drawn at 0.6 mm)
   const top = CAS.y0 + head, w = s.slat * MM, p = w * PITCH_RATIO;
@@ -204,7 +209,7 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     const step = Math.max(G.t * sk, 0.25);
     for (let y = yMap(G.stackTop) + step * 0.7; y < yMap(G.railY); y += step) o.fillRect(x0, y, wd, step * 0.3);
   }
-  // bottom rail and headrail: same material, rounded front
+  // bottom rail: same material as the slats, rounded front (the cassette is drawn by drawMechanism)
   const rail = (y: number, hgt: number, k: number) => {
     material(o, f, pat, x0 - 2, y, wd + 4, hgt, hgt / (G.w * sk), lit(k));
     const g = o.createLinearGradient(0, y, 0, y + hgt); g.addColorStop(0, 'rgba(255,255,255,.18)'); g.addColorStop(0.3, 'rgba(255,255,255,0)'); g.addColorStop(0.8, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
@@ -215,7 +220,6 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     const sg = o.createLinearGradient(0, yMap(G.railY) + G.rail * sk, 0, yMap(G.railY) + G.rail * sk + 12); sg.addColorStop(0, 'rgba(0,0,0,.18)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
     o.fillStyle = sg; o.fillRect(x0 + 4, yMap(G.railY) + G.rail * sk, wd - 8, 12);
   }
-  rail(yMap(CAS.y0), G.head * sk, L.top * 1.02);
 }
 
 /* tilt wand (left) and lift cord with its weight (right), room side only */
@@ -236,7 +240,7 @@ const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.
 
 export const venetian: ProductRenderer = {
   id: 'jaluzi',
-  controls: ['blind', 'tilt'],
+  controls: ['mcol', 'blind', 'tilt'], // always with a cassette: only its colour is chosen
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;
@@ -269,6 +273,7 @@ export const venetian: ProductRenderer = {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
       drawControls(o, f, G, L, c);
     });
+    withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c)); // the roller's cassette, lit by the room the same way
     return { P, pb };
   },
 

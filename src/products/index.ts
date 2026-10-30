@@ -3,14 +3,15 @@
 import type { ProductRenderer } from './types';
 import { roller } from './roller';
 import { venetian } from './venetian';
-import { state } from '../state';
+import { state, withSide } from '../state';
 import { SERIES, typeOf } from '../data/catalog';
 
 export const PRODUCTS: Record<string, ProductRenderer> = { [roller.id]: roller, [venetian.id]: venetian };
 export const product = () => PRODUCTS[typeOf(SERIES[state.series])];
 /* controls shown: those of the product on side A, plus side B in compare mode */
 export function activeControls() {
-  const ids = new Set(PRODUCTS[typeOf(SERIES[state.sel.A.series])].controls);
-  if (state.cmp) for (const c of PRODUCTS[typeOf(SERIES[state.sel.B.series])].controls) ids.add(c);
+  const of = (side: 'A' | 'B') => withSide(side, () => { const c = PRODUCTS[typeOf(SERIES[state.series])].controls; return typeof c === 'function' ? c() : c; });
+  const ids = new Set(of('A'));
+  if (state.cmp) for (const c of of('B')) ids.add(c);
   return ids;
 }

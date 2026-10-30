@@ -22,7 +22,7 @@ function buildType() {
   for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note']]) { $(id).dataset.i = key + sfx; $(id).textContent = t(key + sfx); }
 }
 /* controls of the product(s) on screen; the others are hidden */
-function showControls() {
+export function showControls() {
   const on = activeControls();
   document.querySelectorAll<HTMLElement>('[data-ctl]').forEach(el => { el.hidden = !on.has(el.dataset.ctl); });
 }
@@ -49,6 +49,7 @@ function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), c.name ? `${c.name} · ${c.code}` : c.code], [t('sp_slat'), `${s.slat} mm`]];
   const width = c.width !== undefined ? c.width : s.width; if (width) rows.push([t('sp_width'), tv(width)]);
   if (s.stack) rows.push([t('sp_stack'), s.stack.map(([d, h]) => t('stackRow', { d: String(d), s: String(h) })).join('<br>')]);
+  rows.push([t('sp_mech'), `${t('kaset')} · ${mname(MECH_COLORS[state.mcol])}`]); // venetian blinds always have a cassette
   rows.push([t('sp_tilt'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]);
   return rows;
 }
