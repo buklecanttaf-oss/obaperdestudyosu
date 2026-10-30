@@ -10,7 +10,7 @@ import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, hex, type RGB } from '../util';
 import { TAPE_COLORS } from '../data/options';
-import { sunPatch, sunBands } from '../render/room';
+import { sunPatch, sunBands, wallBounce, shadowBand } from '../render/room';
 import { slatPattern } from '../render/slatTexture';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawMechanism } from '../render/mechanism';
@@ -222,6 +222,10 @@ export const venetian: ProductRenderer = {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
       drawControls(o, f, G, L, c);
     });
+    // A6: the cassette shades the top slats, light through the slats tints the wall, the rail shades the sill
+    shadowBand(FAB.x0, FAB.x1, CAS.y1, 20, 0.16 * (1 - dim * 0.5));
+    wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * c);
+    if (yBot > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yBot + 4, 26, 0.14 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 14 * e.direct);
     layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c))); // the roller's cassette
     return { P, pb };
   },

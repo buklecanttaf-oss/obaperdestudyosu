@@ -5,7 +5,7 @@ import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale } from '../util';
 import { fabricLayer, clothGeo } from '../render/fabric';
-import { sunPatch, paneGlow, paneGlowStops, lightLeak } from '../render/room';
+import { sunPatch, paneGlow, paneGlowStops, lightLeak, wallBounce, shadowBand } from '../render/room';
 import { drawMechanism, drawRail, mechColor, fabricTop } from '../render/mechanism';
 import { drawChain } from '../render/cord';
 import { layered } from '../render/layer';
@@ -79,6 +79,10 @@ export const roller: ProductRenderer = {
       }
       if (f.blackout) lightLeak(clamp(P.sky / 0.68) * P.day, Math.max(topY, PANES[0][1]), Math.min(yb, PANES[0][3]));
     }
+    // A6: coloured light bounced off the wall round the window; the rail's soft shadow on the sill when it rests
+    // below the glass (a sun from the side moves it along)
+    if (layer && !f.blackout) wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 2.2) * c);
+    if (layer && yb > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yb + 6, 30, 0.16 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 16 * e.direct);
     // hardware as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
     layered(CAS.x0 - 30, CAS.y0 - 20, FAB.x1 + 40, Math.max(yb + 30, SCENE.chainBottom + 30), () => {
       if (layer) drawRail(yb, tint, k * (1 - dim * 0.8));

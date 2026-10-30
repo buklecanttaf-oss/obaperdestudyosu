@@ -11,7 +11,8 @@
        the floor lamp at night). The shape is fixed to the cloth, so it moves up and down with the blind.
    A5: yarn relief: a height map from the tile's luminance (dark = the gaps between yarns), taken from the softened
        tile so it is never sharper than the photo, adds to the cloth's normal; PVC-coated screens and blackouts get
-       a faint specular sheen along the same normal. */
+       a faint specular sheen along the same normal.
+   A6: ambient occlusion: the top 3–5 cm under the cassette/roll and the edges next to the wall are a little darker. */
 
 export interface TileInfo { T: HTMLCanvasElement; m: DOMMatrix } // pre-filtered tile and its pattern matrix (tile px → scene px)
 export const tileInfo = new WeakMap<CanvasPattern, TileInfo>();
@@ -62,6 +63,7 @@ uniform vec3 geoL;           // direction the front light comes from (x right, y
 uniform float geoGain;       // how strongly a tilt shows (grazing light on cloth)
 uniform float relief;        // yarn relief strength (0 = none)
 uniform vec2 spec;           // specular strength and sharpness (0 = matte)
+uniform vec2 ao;             // occlusion strength under the head (top) and at the side edges
 out vec4 o;
 /* height of the cloth (scene px) at a scene point; material-fixed: v is measured up from the bottom rail */
 float height(vec2 s) {
@@ -113,6 +115,11 @@ void main() {
       n = normalize(n + nr - vec3(0.0, 0.0, 1.0));
     }
     if (spec.x > 0.0) { vec3 hv = normalize(geoL + vec3(0.0, 0.0, 1.0)); sp = spec.x * pow(max(dot(n, hv), 0.0), spec.y); }
+  }
+  if (geoA > 0.0 && (ao.x > 0.0 || ao.y > 0.0)) {
+    // the cassette and the roll shade the cloth just below them (≈4 cm), the reveal shades its side edges (≈2 cm)
+    float top = max(scene.y - geoBox.z, 0.0), side = max(min(scene.x - geoBox.x, geoBox.y - scene.x), 0.0);
+    shade *= (1.0 - ao.x * exp(-top / 9.0)) * (1.0 - ao.y * exp(-side / 5.0));
   }
   vec3 c = (fab * cover * shade + behind * (1.0 - cover)) * toLin(mul) + vec3(sp) * cover * toLin(mul);
   if (glowA > 0.0) for (int i = 0; i < 2; i++) {
@@ -188,7 +195,7 @@ function init() {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -231,7 +238,7 @@ function end(ctx: CanvasRenderingContext2D, dx0: number, dy0: number) {
 }
 
 /* cloth shape: wave height (scene px), fabric box, light direction (unit), shading gain */
-export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number; relief: number; spec: number[] }
+export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number; relief: number; spec: number[]; ao: number[] }
 export interface Glow { a: number; panes: number[][]; stops: number[][][] } // stops: per pane 5 colours 0..255
 
 /* Draw the fabric into ctx over the scene rectangle [x0,x1]×[y0,y1] (the caller has set the clip).
@@ -253,7 +260,7 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform1f(u.blurS, camera ? camera.blur : 0); gl.uniform1f(u.grain, camera ? camera.grain : 0);
   gl.uniform1f(u.geoA, geo ? geo.amp : 0);
   if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain);
-    gl.uniform1f(u.relief, geo.relief); gl.uniform2f(u.spec, geo.spec[0], geo.spec[1]); }
+    gl.uniform1f(u.relief, geo.relief); gl.uniform2f(u.spec, geo.spec[0], geo.spec[1]); gl.uniform2f(u.ao, geo.ao[0], geo.ao[1]); }
   gl.uniform1f(u.glowA, glow ? glow.a : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());

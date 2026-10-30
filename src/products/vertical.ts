@@ -8,7 +8,7 @@ import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
-import { sunRects } from '../render/room';
+import { sunRects, wallBounce, shadowBand } from '../render/room';
 import { layered } from '../render/layer';
 import { slatPattern } from '../render/slatTexture';
 import { mechColor } from '../render/mechanism';
@@ -161,7 +161,12 @@ export const vertical: ProductRenderer = {
     const skyN = clamp(P.sky / 0.68);
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, near: 1, far: 0.8 + 0.1 * P.lamp, sky: 0.12 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
     // louvers, rail and chain as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
-    layered(FAB.x0 - 40, CAS.y0 - 10, FAB.x1 + 40, FAB.bot + 10, () => { drawLouvers(f, G, L, roomPsi, y => y, false); drawRail(L); drawControls(f, G, L); });
+    layered(FAB.x0 - 40, CAS.y0 - 10, FAB.x1 + 40, FAB.bot + 10, () => {
+      drawLouvers(f, G, L, roomPsi, y => y, false);
+      shadowBand(Math.min(...G.xs, G.stack[0]) - 20, Math.max(...G.xs, G.stack[1]) + 20, CAS.y0 + RAIL_MM * MM, 18, 0.15 * (1 - dim * 0.5)); // A6: the rail shades the louvers' tops
+      drawRail(L); drawControls(f, G, L);
+    });
+    wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * covered); // A6
     return { P, pb };
   },
 

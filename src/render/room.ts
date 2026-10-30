@@ -2,7 +2,7 @@
    light leaking round an opaque fabric. */
 import { R, blurC, blurX, patchC, patchX } from './context';
 import { glSun } from './gl';
-import { W, H, FAB, SCENE, projF, type Rect } from '../data/scene';
+import { W, H, FAB, PANES, SCENE, projF, type Rect } from '../data/scene';
 import { clamp, css, type RGB } from '../util';
 import type { Sun, Blend } from '../light/sun';
 
@@ -139,5 +139,29 @@ export function lightLeak(k: number, y0: number, y1: number) {
       ctx.fillStyle = `rgba(255,248,236,${0.3 * a})`; ctx.fillRect(dir < 0 ? xe - 1.5 : xe, y0 + i * hh, 1.5, hh + 0.5);
     }
   }
+  ctx.restore();
+}
+
+/* soft contact shadow under a horizontal edge (cassette, rail): a band [x0, x1] from y down by `depth` scene px,
+   optionally shifted sideways (a low sun moves a rail's shadow along the sill) */
+export function shadowBand(x0: number, x1: number, y: number, depth: number, alpha: number, shift = 0) {
+  if (alpha < 0.005) return;
+  const ctx = R.ctx;
+  ctx.save();
+  const g = ctx.createLinearGradient(0, y, 0, y + depth); g.addColorStop(0, `rgba(0,0,0,${alpha})`); g.addColorStop(0.35, `rgba(0,0,0,${alpha * 0.45})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 + shift + 6, y); ctx.lineTo(x1 + shift - 6, y); ctx.lineTo(x1 + shift * 1.6, y + depth); ctx.lineTo(x0 + shift * 1.6, y + depth); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* sunlight through a fabric takes its colour and bounces faintly onto the wall around the window and the floor in
+   front of it (REALISM.md A6). amount: direct sun × daylight × transmission, 0..1 */
+export function wallBounce(rgb: RGB, amount: number) {
+  if (amount < 0.01) return;
+  const ctx = R.ctx, [x0, y0, x1] = [PANES[0][0], PANES[0][1], PANES[1][2]], y1 = PANES[0][3], cx = (x0 + x1) / 2, a = Math.min(0.16, amount * 0.22);
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+  // a broad, soft glow round the reveal, strongest just below the window
+  const g = ctx.createRadialGradient(cx, y1 + 40, 120, cx, y1 + 40, (x1 - x0) * 0.85);
+  g.addColorStop(0, css(rgb, a)); g.addColorStop(1, css(rgb, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill('evenodd');
   ctx.restore();
 }
