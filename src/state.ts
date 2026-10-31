@@ -10,6 +10,7 @@ export const state = {
   tilt: 25, // venetian slat angle, degrees (> 0: room-side edge down)
   ladder: 'ip', lcol: 0, // venetian ladder: 'ip' thin cord | 'bant' fabric tape; tape colour (TAPE_COLORS)
   vside: 'sol', // vertical blind: side the louvers stack on ('sol' left | 'sag' right)
+  win: { w: 0, h: 0, mount: 'dis' as 'dis' | 'ic' }, // window size in cm (0 = not given) and mounting
   sel: { A: { series: 3, color: 1 }, B: { series: 3, color: 4 } } as Record<'A' | 'B', Sel>, side: 'A' as 'A' | 'B', cmp: false, split: 0.5,
   get series() { return this.sel[this.side].series }, set series(v) { this.sel[this.side].series = v },
   get color() { return this.sel[this.side].color }, set color(v) { this.sel[this.side].color = v },
@@ -24,6 +25,7 @@ try {
   if (s && typeof s.tilt === 'number' && s.tilt >= -80 && s.tilt <= 80) state.tilt = s.tilt;
   if (s && (s.ladder === 'ip' || s.ladder === 'bant') && typeof s.lcol === 'number' && TAPE_COLORS[s.lcol]) { state.ladder = s.ladder; state.lcol = s.lcol; }
   if (s && (s.vside === 'sol' || s.vside === 'sag')) state.vside = s.vside;
+  if (s && s.win && +s.win.w >= 0 && +s.win.h >= 0 && (s.win.mount === 'dis' || s.win.mount === 'ic')) state.win = { w: +s.win.w | 0, h: +s.win.h | 0, mount: s.win.mount };
 } catch (e) { }
 
 /* sample box (max 3 fabric ids) */
@@ -34,7 +36,7 @@ export function withSide<T>(side: 'A' | 'B', fn: () => T): T { const keep = stat
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, win: state.win }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

@@ -158,6 +158,12 @@ Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx
 6. Değişiklikten sonra **görsel kontrol** yapın: farklı saatler (14:00, 19:54, 20:48, 22:30), iç/dış bakış,
    her ürün grubundan birkaç kumaş. Toplu kontrol: `tools/contact_sheet.py`.
 
+### 4.10 Ölçü (pencere → perde) — `src/ui/size.ts`
+Kullanıcı pencere eni/boyu ve montajı girer; perde ölçüsü = pencere + pay (`ALLOW`: duvara +10/+10 cm, pencere içine
+−1/0 cm — genel uygulama, Oba kuralı DEĞİL, "tahmini" etiketli). Kontrol: katalog eni (stor kumaş, jaluzi rengi;
+"talebe göre" ayrı), jaluzi toplama mesafesi yalnızca katalog tablosu aralığında, dikey kanat sayısı ve paket genişliği
+(tahmini). Sahnedeki perde bu ölçüyle ölçeklenmez (yapılmadı). Ölçü numune talebine ve paylaşım bağlantısına eklenir.
+
 ### 4.9 Gerçekçilik (REALISM.md Faz A) — durum
 Stor kumaşı ve oda ışığı `src/render/gl.ts` (WebGL2) aşamasında çizilir; WebGL yoksa 2D yola dönülür.
 A1 WebGL ✓ · A2 lineer ışık + ton omzu ✓ · A3 netlik/gren eşleme (`render/camera.ts`, `render/layer.ts`) ✓ ·
@@ -185,7 +191,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
 - `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
-- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}` (merdiven; dikey perde toplanma yönü).
+- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}-w{en}x{boy}{d|i}` (merdiven; dikey perde toplanma yönü; pencere ölçüsü cm + montaj duvar/iç).
   Bir tarafın ürün tipi seçili kumaş/lamel renginden çıkar (karşılaştırmada stor ile jaluzi yan yana olabilir).
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE` canlı alan adıyla değiştirilmeli.
 

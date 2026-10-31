@@ -19,7 +19,7 @@ import type { Series } from '../data/catalog';
 const PXM = SCENE.floor.pxPerM, MM = PXM / 1000;
 const RAIL_MM = 35;          // ASSUMPTION: open rail profile height
 const CARRIER_MM = 14;       // ASSUMPTION: carrier/hook between rail and louver
-const STACK_MM = 12;         // ASSUMPTION: one louver turned and packed in the stack, with its carrier
+export const STACK_MM = 12;         // ASSUMPTION: one louver turned and packed in the stack, with its carrier
 const EDGE_MM = 1.2;         // ASSUMPTION: visible PVC edge
 
 interface Geo { w: number; p: number; t: number; top: number; bot: number; n: number; ns: number; pe: number;
