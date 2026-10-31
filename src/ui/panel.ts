@@ -9,6 +9,7 @@ import { fabric } from '../light/fabric';
 import { drawLoupe } from '../render/backlit';
 import { render } from '../render/scene';
 import { word, lightPct, setHint } from './text';
+import { buildLife } from './life';
 import { activeControls } from '../products';
 
 /* one button per fabric group, in categories.json order (labels are filled in by applyStatic) */
@@ -104,5 +105,5 @@ export function buildBox() {
   try { localStorage.setItem('oba-numune', JSON.stringify(samples)); } catch (e) { }
 }
 
-export function buildPanel() { pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildBox(); drawLoupe(); }
+export function buildPanel() { pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildBox(); buildLife(); drawLoupe(); }
 export function selectAll() { buildPanel(); render(); save(); }

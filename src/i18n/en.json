@@ -120,5 +120,13 @@
  "sp_rail": "Rail",
  "rail_open": "Open rail",
  "sp_series": "Series",
- "hint_dikey": "Drag the blind sideways to close it"
+ "hint_dikey": "Drag the blind sideways to close it",
+ "lifeH": "Installed examples",
+ "lifeNote": "Installation photos from Oba's catalogues.",
+ "lifeThis": "this colour",
+ "lifeOf": "{n} / {m}",
+ "close": "Close",
+ "prev": "Previous",
+ "next": "Next",
+ "lifeAlt": "{series} installed example"
 }

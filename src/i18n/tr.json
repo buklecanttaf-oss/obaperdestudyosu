@@ -120,5 +120,13 @@
  "sp_rail": "Ray",
  "rail_open": "Açık ray",
  "sp_series": "Seri",
- "hint_dikey": "Perdeyi yana sürükleyerek kapatın"
+ "hint_dikey": "Perdeyi yana sürükleyerek kapatın",
+ "lifeH": "Uygulama örnekleri",
+ "lifeNote": "Oba kataloglarındaki uygulama fotoğrafları.",
+ "lifeThis": "bu renk",
+ "lifeOf": "{n} / {m}",
+ "close": "Kapat",
+ "prev": "Önceki",
+ "next": "Sonraki",
+ "lifeAlt": "{series} uygulama örneği"
 }

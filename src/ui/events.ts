@@ -14,6 +14,7 @@ import { drawLoupe } from '../render/backlit';
 import { applyStatic } from './text';
 import { buildPanel, buildSpec, buildMech, buildCord, buildBox, selectAll, showControls } from './panel';
 import { bindCompare } from './compare';
+import { bindLife, buildLife } from './life';
 import { token, applyToken, hash, SHARE_BASE } from '../share';
 
 export function syncControls() {
@@ -30,7 +31,7 @@ function tick(ts: number) {
 }
 
 export function bindEvents() {
-  bindCompare();
+  bindCompare(); bindLife();
   const cv = R.cv;
 
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h === hash.last) return;
@@ -53,7 +54,7 @@ export function bindEvents() {
     if (SERIES[state.series].cat === b.dataset.v) return;
     state.series = SERIES.findIndex(s => s.cat === b.dataset.v); state.color = 0; selectAll(); });
   $('series').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.series = +b.dataset.i; state.color = 0; selectAll(); });
-  $('swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.color = +b.dataset.i; [...$('swatches').children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === state.color))); buildSpec(); render(); drawLoupe(); save(); });
+  $('swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.color = +b.dataset.i; [...$('swatches').children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === state.color))); buildSpec(); buildLife(); render(); drawLoupe(); save(); });
   $('hour').addEventListener('input', ev => { state.hour = +ev.target.value; render(); });
   $('blind').addEventListener('input', ev => { state.blind = ev.target.value / 100; render(); });
   for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false], ['mech', 'mech', false]] as [string, string, boolean][]) {

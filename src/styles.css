@@ -141,3 +141,17 @@ table.spec tr:first-child th,table.spec tr:first-child td{border-top:0}
 footer{font-size:12px;color:var(--muted);max-width:92ch}
 @media (max-width:600px){.drag-hint{display:none}.hud span{font-size:11px}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* B1: application photos from the catalogues */
+.life{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.life button{position:relative;border:0;padding:0;background:var(--sunk);border-radius:4px;overflow:hidden;cursor:pointer;aspect-ratio:4/3}
+.life img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.life button:hover img{transform:scale(1.04)}
+.life .badge{position:absolute;left:5px;top:5px;font:600 10px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:1px 6px;border-radius:99px}
+.lightbox{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh;overflow:visible}
+.lightbox::backdrop{background:rgba(10,12,14,.82)}
+.lightbox img{display:block;max-width:min(96vw,1400px);max-height:86vh;width:auto;height:auto;border-radius:6px;margin:0 auto}
+.lbcap{margin:8px 0 0;text-align:center;color:#e8ecef;font-size:13px}
+.lbbtn{position:fixed;border:0;border-radius:50%;width:44px;height:44px;background:rgba(255,255,255,.92);color:#14181c;font:400 26px/1 var(--f-body);cursor:pointer;display:grid;place-items:center}
+.lbclose{right:16px;top:16px}.lbprev{left:16px;top:50%;transform:translateY(-50%)}.lbnext{right:16px;top:50%;transform:translateY(-50%)}
+@media (prefers-reduced-motion:reduce){.life img{transition:none}}

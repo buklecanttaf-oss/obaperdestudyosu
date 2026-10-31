@@ -110,6 +110,11 @@
         </div>
         <table class="spec" id="spec"></table>
       </section>
+      <section id="lifeSec" hidden>
+        <h2 data-i="lifeH">Uygulama örnekleri</h2>
+        <div class="life" id="life"></div>
+        <p class="note" data-i="lifeNote">Oba kataloglarındaki uygulama fotoğrafları.</p>
+      </section>
       <section>
         <h2 id="doesH" data-i="doesH">Bu kumaş ne yapar</h2>
         <div class="meters" id="meters"></div>
@@ -130,6 +135,13 @@
 
   <footer data-i="footer">Kumaş adları, renk kodları ve teknik özellikler Oba'nın Screen, Tül, Düz ve Blackout stor kumaş kataloglarından alınmıştır. Doku görüntüleri katalog sayfalarından kırpılmıştır; renkler ekrana göre farklı görünebilir, kesin renk için numune esas alınır. Katalogda belirtilmeyen açıklık oranı ve ışık geçirgenliği değerleri tahminidir ve işaretlenmiştir. Oda ve cephe görüntüleri yapay zekâ ile üretilmiş temsilî görsellerdir; mekanizma renkleri örnek amaçlıdır.</footer>
 </div>
+<dialog class="lightbox" id="lightbox" aria-labelledby="lbCap">
+  <img id="lbImg" alt="">
+  <p class="lbcap" id="lbCap"></p>
+  <button class="lbbtn lbclose" id="lbClose" data-ia="close" aria-label="Kapat">×</button>
+  <button class="lbbtn lbprev" id="lbPrev" data-ia="prev" aria-label="Önceki">‹</button>
+  <button class="lbbtn lbnext" id="lbNext" data-ia="next" aria-label="Sonraki">›</button>
+</dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
