@@ -164,6 +164,13 @@ Kullanıcı pencere eni/boyu ve montajı girer; perde ölçüsü = pencere + pay
 "talebe göre" ayrı), jaluzi toplama mesafesi yalnızca katalog tablosu aralığında, dikey kanat sayısı ve paket genişliği
 (tahmini). Sahnedeki perde bu ölçüyle ölçeklenmez (yapılmadı). Ölçü numune talebine ve paylaşım bağlantısına eklenir.
 
+### 4.11 Duvar rengi — `src/render/wall.ts`
+Duvarlar fotoğrafta yeniden boyanır (yalnızca içeriden bakış, WebGL aşaması). Maske bir kez gündüz fotoğrafından
+(`scenes.json` `wallPaintFrom`) yapılır ve her saatte kullanılır: `walls` çokgenleri − `wallExclude` (pencere doğraması,
+kanepe ve sehpa hattı, saksı) + piksel renk testi (bitki, lamba ayıklanır). Boya = fotoğraf × (yeni boya / eski boya)
+lineer ışıkta; ışık, gölge ve gece lamba parıltısı korunur. Hazır renkler `WALL_COLORS` (marka değil) + serbest seçici;
+bağlantıda `-c{rrggbb|x}`. Yeni oda fotoğrafında bu çokgenler yeniden çizilmeli.
+
 ### 4.9 Gerçekçilik (REALISM.md Faz A) — durum
 Stor kumaşı ve oda ışığı `src/render/gl.ts` (WebGL2) aşamasında çizilir; WebGL yoksa 2D yola dönülür.
 A1 WebGL ✓ · A2 lineer ışık + ton omzu ✓ · A3 netlik/gren eşleme (`render/camera.ts`, `render/layer.ts`) ✓ ·

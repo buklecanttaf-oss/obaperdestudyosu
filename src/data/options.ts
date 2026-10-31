@@ -19,3 +19,12 @@ export const TAPE_COLORS: CordColor[] = [
   { id: 'bej', name: 'Bej', en: 'Beige', hex: '#cdb999' }, { id: 'akahve', name: 'Açık kahve', en: 'Light brown', hex: '#9c7650' },
   { id: 'kkahve', name: 'Koyu kahve', en: 'Dark brown', hex: '#5a3d2b' }, { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#3b3c3e' },
   { id: 'siyah', name: 'Siyah', en: 'Black', hex: '#1d1d1f' }];
+
+/* wall colours: '' keeps the photo's own wall; the rest are generic paint shades (no brand), plus a free picker */
+export interface WallColor { id: string; name: string; en: string; hex: string }
+export const WALL_COLORS: WallColor[] = [
+  { id: 'orijinal', name: 'Orijinal', en: 'Original', hex: '' },
+  { id: 'kirikbeyaz', name: 'Kırık beyaz', en: 'Off-white', hex: '#eee9df' }, { id: 'acikgri', name: 'Açık gri', en: 'Light grey', hex: '#d2d3cf' },
+  { id: 'kum', name: 'Kum beji', en: 'Sand', hex: '#d8c6ab' }, { id: 'adacayi', name: 'Adaçayı', en: 'Sage', hex: '#b3bca3' },
+  { id: 'tozmavi', name: 'Toz mavi', en: 'Dusty blue', hex: '#aebbc6' }, { id: 'kiremit', name: 'Kiremit', en: 'Terracotta', hex: '#b9795d' },
+  { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#5b5e61' }];

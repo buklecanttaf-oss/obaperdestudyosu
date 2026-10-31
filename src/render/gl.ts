@@ -172,6 +172,21 @@ void main() {
   o = vec4(clamp(c, 0.0, 1.0), acc.a);
 }`;
 
+/* wall repaint: the photo × (new paint / old paint) in linear light, where the wall mask says wall */
+const WALL = COMMON + `
+uniform sampler2D maskA;
+uniform sampler2D maskB;
+uniform float mixT;
+uniform vec3 ratio;
+uniform vec2 sceneSize;
+out vec4 o;
+void main() {
+  vec2 dev = devPx(), scene = (dev - xf.zw) / xf.xy, uv = scene / sceneSize;
+  float m = mix(texture(maskA, uv).a, texture(maskB, uv).a, mixT);
+  vec3 b = texelFetch(bg, ivec2(floor(dev)), 0).rgb;
+  o = vec4(mix(b, toSrgb(shoulder(toLin(b) * ratio)), m), 1.0);
+}`;
+
 const SUN = COMMON + `
 uniform sampler2D mask;      // the patch drawn over the whole scene at reduced size; coverage in alpha
 uniform vec2 sceneSize;
@@ -189,7 +204,7 @@ void main() {
 
 let canvas: HTMLCanvasElement, gl: WebGL2RenderingContext;
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation> }
-let fab: Prog, sun: Prog, lay: Prog, bgTex: WebGLTexture, maskTex: WebGLTexture, layTex: WebGLTexture;
+let fab: Prog, sun: Prog, lay: Prog, wal: Prog, wTexA: WebGLTexture, wTexB: WebGLTexture, bgTex: WebGLTexture, maskTex: WebGLTexture, layTex: WebGLTexture;
 const tileTex = new WeakMap<HTMLCanvasElement, WebGLTexture>();
 
 function program(fs: string, names: string[]): Prog {
@@ -216,6 +231,7 @@ function init() {
     fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao', 'edgeW']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
+    wal = program(WALL, ['maskA', 'maskB', 'mixT', 'ratio', 'sceneSize']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -223,6 +239,7 @@ function init() {
     gl.activeTexture(gl.TEXTURE1); bgTex = texture(gl.NEAREST, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE2); maskTex = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE3); layTex = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE4); wTexA = texture(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.activeTexture(gl.TEXTURE5); wTexB = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
     glState.ok = true;
   } catch (err) { console.warn('WebGL light stage disabled:', err); glState.ok = false; }
 }
@@ -327,5 +344,22 @@ export function glLayer(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement,
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(canvas, dx0, dy0); ctx.restore();
   glState.uses++;
+  return true;
+}
+
+/* repaint the walls over the whole canvas (WebGL stage only; without it the photo keeps its wall colour) */
+const wallUp = new WeakMap<HTMLCanvasElement, WebGLTexture>();
+export function glWall(ctx: CanvasRenderingContext2D, maskA: HTMLCanvasElement, maskB: HTMLCanvasElement, t: number, ratio: number[]) {
+  if (glState.ok === null) init();
+  if (!glState.ok) return false;
+  const W = 2528, H = 1696;
+  const B = begin(ctx, wal, 0, 0, W, H); if (!B) return false; if (B.empty) return true;
+  const up = (unit: number, tex: WebGLTexture, c: HTMLCanvasElement) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (wallUp.get(c) !== tex) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); wallUp.set(c, tex); } };
+  up(4, wTexA, maskA); up(5, wTexB, maskB);
+  const u = wal.u;
+  gl.uniform1i(u.maskA, 4); gl.uniform1i(u.maskB, 5); gl.uniform1f(u.mixT, maskB === maskA ? 0 : t);
+  gl.uniform3f(u.ratio, ratio[0], ratio[1], ratio[2]); gl.uniform2f(u.sceneSize, W, H);
+  end(ctx, B.dx0, B.dy0);
   return true;
 }

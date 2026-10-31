@@ -3,7 +3,7 @@ import { state, box, save } from '../state';
 import { $, pressGroup, clamp } from '../util';
 import { i18n, I18N, t, pct, tv, mname, sname } from '../i18n';
 import { SERIES, CATEGORIES, CAT, typeOf, sampleById, isSlatLike } from '../data/catalog';
-import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, cordColOk } from '../data/options';
+import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, cordColOk } from '../data/options';
 import { hasLadderChoice } from '../products/venetian';
 import { fabric } from '../light/fabric';
 import { drawLoupe } from '../render/backlit';
@@ -52,10 +52,17 @@ function buildLadder() {
   $('lcol').innerHTML = TAPE_COLORS.map((c, i) => `<button data-i="${i}" aria-pressed="${i === state.lcol}" aria-label="${nm(c)}" title="${nm(c)}" style="background:${c.hex}"></button>`).join('')
     + `<span class="mname">${nm(TAPE_COLORS[state.lcol])}</span>`;
 }
+export function buildWall() {
+  const nm = (c: { name: string; en: string }) => i18n.lang === 'en' ? c.en : c.name;
+  const preset = WALL_COLORS.find(c => c.hex === state.wall);
+  $('wallc').innerHTML = WALL_COLORS.map(c => `<button data-hex="${c.hex}" class="${c.hex ? '' : 'orig'}" aria-pressed="${c.hex === state.wall}" aria-label="${nm(c)}" title="${nm(c)}"${c.hex ? ` style="background:${c.hex}"` : ''}></button>`).join('')
+    + `<label class="wpick" aria-pressed="${!preset}" title="${t('wallPick')}"><input type="color" id="wallPick" value="${state.wall || '#e6e1d8'}" aria-label="${t('wallPick')}"></label>`
+    + `<span class="mname">${preset ? nm(preset) : t('wallCustom') + ' ' + state.wall}</span>`;
+}
 export function buildMech() {
   $('mcol').innerHTML = MECH_COLORS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
   pressGroup($('mech'), state.mech);
-  buildCord(); buildLadder(); pressGroup($('vside'), state.vside);
+  buildCord(); buildLadder(); buildWall(); pressGroup($('vside'), state.vside);
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), c.name ? `${c.name} · ${c.code}` : c.code], [t('sp_slat'), `${s.slat} mm`]];

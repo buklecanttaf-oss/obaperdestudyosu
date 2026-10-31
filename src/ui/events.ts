@@ -12,7 +12,7 @@ import { render } from '../render/scene';
 import { lens, renderLens, queueLens, setLens } from '../render/lens';
 import { drawLoupe } from '../render/backlit';
 import { applyStatic } from './text';
-import { buildPanel, buildSpec, buildMech, buildCord, buildBox, selectAll, showControls } from './panel';
+import { buildPanel, buildSpec, buildMech, buildCord, buildBox, buildWall, selectAll, showControls } from './panel';
 import { bindCompare } from './compare';
 import { bindLife, buildLife } from './life';
 import { bindSize, buildSize, sizeText } from './size';
@@ -67,6 +67,9 @@ export function bindEvents() {
     buildCord(); buildSpec(); render(); save(); });
   $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; buildCord(); buildSpec(); render(); save(); });
   $('vside').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.vside = b.dataset.v; pressGroup($('vside'), state.vside); buildSpec(); render(); save(); });
+  $('wallc').addEventListener('click', ev => { const b = ev.target.closest('button[data-hex]'); if (!b) return; state.wall = b.dataset.hex; buildWall(); render(); save(); });
+  $('wallc').addEventListener('input', ev => { if (ev.target.id !== 'wallPick') return; state.wall = ev.target.value; render(); save(); }); // live while dragging
+  $('wallc').addEventListener('change', ev => { if (ev.target.id === 'wallPick') buildWall(); });
   $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; buildMech(); showControls(); buildSpec(); render(); save(); });
   $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });

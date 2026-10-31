@@ -162,3 +162,8 @@ footer{font-size:12px;color:var(--muted);max-width:92ch}
 tr.sz-warn td{color:#c0392b;font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) tr.sz-warn td{color:#ff8a7a}}
 :root[data-theme="dark"] tr.sz-warn td{color:#ff8a7a}
+.mcol .wpick{position:relative;width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid rgba(0,0,0,.25);background:conic-gradient(#e66,#ee6,#6e6,#6ee,#66e,#e6e,#e66)}
+.mcol .wpick[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.mcol .wpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.mcol button.orig{background:linear-gradient(135deg,var(--surface) 45%,#c0392b 46%,#c0392b 54%,var(--surface) 55%)}
+#wallc{flex-wrap:wrap;height:auto;min-height:34px;row-gap:6px}
