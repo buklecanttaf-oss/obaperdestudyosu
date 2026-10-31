@@ -98,8 +98,14 @@ export function buildSpec() {
     if (s.roll) rows.push([t('sp_roll'), tv(s.roll)]);
     if (s.fr) rows.push([t('sp_fr'), tv(s.fr)]);
     if (s.ab) rows.push([t('sp_ab'), tv(s.ab)]);
-    rows.push([t('sp_mech'), `${t(state.mech === 'kaset' ? 'kaset' : 'kasasiz')} · ${mname(MECH_COLORS[state.mcol])}`]);
-    rows.push([t('cordLab'), cordText()]);
+    if (typeOf(s) === 'plise') { // pleated: fitted to the glass, cordless, top-down / bottom-up
+      if (s.pleat) rows.push([t('sp_pleat'), `${s.pleat} mm`]);
+      if (s.wash) rows.push([t('sp_wash'), s.wash]);
+      rows.push([t('sp_mech'), `${t('pl_mount')} · ${mname(MECH_COLORS[state.mcol])}`]);
+    } else {
+      rows.push([t('sp_mech'), `${t(state.mech === 'kaset' ? 'kaset' : 'kasasiz')} · ${mname(MECH_COLORS[state.mcol])}`]);
+      rows.push([t('cordLab'), cordText()]);
+    }
   }
   $('spec').innerHTML = rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
   $('selName').innerHTML = `${sname(s)}<em>${f.c.code}</em>`;

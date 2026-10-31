@@ -83,7 +83,7 @@ if (flag === '--probe') {
         const wd = s.colorWidth && Object.entries(s.colorWidth).find(([, codes]) => codes.includes(code));
         if (s.colorWidth) c.width = wd ? wd[0] : null;
         // texture scale: tile pixels per mm of slat width (the crop is the middle 60 % of the printed swatch)
-        c.texPxPerMm = +(o.w / (s.slat * 0.6)).toFixed(3);
+        if (s.slat) c.texPxPerMm = +(o.w / (s.slat * 0.6)).toFixed(3); // pleated fabric swatches have no slat scale
         colors.push(c);
         console.log(id.padEnd(16), String(o.rgb));
       });

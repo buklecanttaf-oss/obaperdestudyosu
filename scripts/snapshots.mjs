@@ -42,7 +42,7 @@ function serve(target) {
 // v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}[-t{tilt+90}]
 const tok = (o = {}) => {
   const d = { A: 'leon-7120', B: 'x', hm: '1530', fa: 270, se: 'yaz', we: 'acik', bl: 55, me: 'kaset1', vi: 'in', la: 'tr', sp: 50, co: 'pz0', ...o };
-  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : []), ...(d.ld ? [d.ld] : []), ...(d.vs ? [d.vs] : [])].join('-');
+  return ['v1', d.A, d.B, d.hm, d.fa, d.se, d.we, d.bl, d.me, d.vi, d.la, d.sp, d.co, ...(d.ti !== undefined ? ['t' + (d.ti + 90)] : []), ...(d.ld ? [d.ld] : []), ...(d.vs ? [d.vs] : []), ...(d.pt !== undefined ? ['w0x0d', 'cx', 'p' + d.pt] : [])].join('-');
 };
 
 const DESK = { width: 1440, height: 1000, dpr: 1 };
@@ -144,6 +144,13 @@ const STATES = [
   ['v-dark-lens', tok({ A: 'dkf-30550', hm: '1400', bl: 100, ti: 20, ld: 'i0', vs: 'vl' }), { scheme: 'dark', act: 'lens', isNew: true }],
   ['v-click-type-side', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="dikey"]', '#series button[data-i="49"]', '#vside button[data-v="sag"]'], act: 'tilt', isNew: true }],
   ['v-drag-sideways', tok({ A: 'dkd-702', hm: '1400', bl: 100, ti: 40, ld: 'i0', vs: 'vl' }), { act: 'dragx', isNew: true }],
+  ['p-lantana-1400', tok({ A: 'pll-160', hm: '1400', bl: 60, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['p-vega-topdown-1400', tok({ A: 'plv-7106', hm: '1400', bl: 70, ti: 25, ld: 'i0', vs: 'vl', pt: 25 }), { isNew: true }],
+  ['p-bella-1954-closed', tok({ A: 'plb-540', hm: '1954', bl: 100, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['p-out-2230', tok({ A: 'plv-1000', hm: '2230', vi: 'out', bl: 90, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['p-mob-en', tok({ A: 'pla-1070', hm: '1700', bl: 80, la: 'en', ti: 25, ld: 'i0', vs: 'vl', pt: 10 }), { vp: MOB, isNew: true }],
+  ['p-cmp-roller-vs-plise', tok({ A: 'leon-7120', B: 'pll-170', hm: '1400', bl: 70, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['p-click-type', tok({ hm: '1400', bl: 70 }), { clicks: ['#ptype button[data-v="plise"]'], isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 

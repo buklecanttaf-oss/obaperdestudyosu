@@ -1,0 +1,405 @@
+{
+ "$comment": "Plise perde kataloğunun aktarımı (Oba Plise Perde, 10 s.). Teknik tablo katalogdan birebir; 'diff' (kumaştan dağınık geçen ışık) katalogda YOK, ağırlığa göre TAHMİN (0.42 − (g/m²−100)·0.0012), arayüzde 'tahmini'. Kumaş görüntüleri katlı fotoğraftan kırpılmıştır.",
+ "catalogs": {
+  "plise": "catalogs/plise.pdf"
+ },
+ "out": "src/data/pleats.json",
+ "series": [
+  {
+   "cat": "plise",
+   "comp": "%100 PES",
+   "width": "300 cm",
+   "roll": null,
+   "fr": "Opsiyonel",
+   "ab": "Opsiyonel",
+   "pleat": 15,
+   "wash": "30 °C",
+   "of": 0,
+   "ofKnown": false,
+   "k": "pll",
+   "name": "Lantana",
+   "weight": "105 g/m²",
+   "thick": "0,24 mm",
+   "diff": 0.41,
+   "pages": [
+    {
+     "pdf": "plise",
+     "page": 2,
+     "x": [
+      118.0,
+      276.0,
+      436.0,
+      596.5
+     ],
+     "y": [
+      170,
+      260
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "100"
+      ],
+      [
+       "105"
+      ],
+      [
+       "110"
+      ],
+      [
+       "115"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 2,
+     "x": [
+      118.0,
+      276.0,
+      436.0,
+      596.5
+     ],
+     "y": [
+      442,
+      530
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "120"
+      ],
+      [
+       "125"
+      ],
+      [
+       "128"
+      ],
+      [
+       "160"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 3,
+     "x": [
+      189.5,
+      349.5,
+      514.0
+     ],
+     "y": [
+      168,
+      258
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "150"
+      ],
+      [
+       "155"
+      ],
+      [
+       "165"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 3,
+     "x": [
+      276.5,
+      436.5
+     ],
+     "y": [
+      442,
+      530
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "175"
+      ],
+      [
+       "170"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "plise",
+   "comp": "%100 PES",
+   "width": "300 cm",
+   "roll": null,
+   "fr": "Opsiyonel",
+   "ab": "Opsiyonel",
+   "pleat": 15,
+   "wash": "30 °C",
+   "of": 0,
+   "ofKnown": false,
+   "k": "pla",
+   "name": "Alia",
+   "weight": "140 g/m²",
+   "thick": "0,30 mm",
+   "diff": 0.37,
+   "pages": [
+    {
+     "pdf": "plise",
+     "page": 5,
+     "x": [
+      195.0,
+      354.0,
+      516.0
+     ],
+     "y": [
+      175,
+      265
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "1001"
+      ],
+      [
+       "1000"
+      ],
+      [
+       "1070"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 5,
+     "x": [
+      195.0,
+      354.0,
+      516.0
+     ],
+     "y": [
+      450,
+      540
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "7106"
+      ],
+      [
+       "690"
+      ],
+      [
+       "1100"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 6,
+     "x": [
+      190.0,
+      351.0,
+      513.5
+     ],
+     "y": [
+      180,
+      270
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "1036"
+      ],
+      [
+       "4106"
+      ],
+      [
+       "9106"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "plise",
+   "comp": "%100 PES",
+   "width": "300 cm",
+   "roll": null,
+   "fr": "Opsiyonel",
+   "ab": "Opsiyonel",
+   "pleat": 15,
+   "wash": "30 °C",
+   "of": 0,
+   "ofKnown": false,
+   "k": "plb",
+   "name": "Bella",
+   "weight": "115 g/m²",
+   "thick": "0,29 mm",
+   "diff": 0.4,
+   "pages": [
+    {
+     "pdf": "plise",
+     "page": 7,
+     "x": [
+      119.5,
+      277.5,
+      437.5,
+      597.5
+     ],
+     "y": [
+      175,
+      265
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "500"
+      ],
+      [
+       "520"
+      ],
+      [
+       "540"
+      ],
+      [
+       "560"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 7,
+     "x": [
+      119.5,
+      277.5,
+      437.5,
+      597.5
+     ],
+     "y": [
+      452,
+      540
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "580"
+      ],
+      [
+       "600"
+      ],
+      [
+       "620"
+      ],
+      [
+       "640"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "plise",
+   "comp": "%100 PES",
+   "width": "300 cm",
+   "roll": null,
+   "fr": "Opsiyonel",
+   "ab": "Opsiyonel",
+   "pleat": 15,
+   "wash": "30 °C",
+   "of": 0,
+   "ofKnown": false,
+   "k": "plv",
+   "name": "Vega",
+   "weight": "200 g/m²",
+   "thick": "0,43 mm",
+   "diff": 0.3,
+   "pages": [
+    {
+     "pdf": "plise",
+     "page": 9,
+     "x": [
+      119.5,
+      277.5,
+      437.5,
+      597.5
+     ],
+     "y": [
+      150,
+      245
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "1000"
+      ],
+      [
+       "1001"
+      ],
+      [
+       "1036"
+      ],
+      [
+       "4106"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 9,
+     "x": [
+      119.5,
+      277.5,
+      437.5,
+      597.5
+     ],
+     "y": [
+      428,
+      515
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "9106"
+      ],
+      [
+       "4800"
+      ],
+      [
+       "4700"
+      ],
+      [
+       "1070"
+      ]
+     ]
+    },
+    {
+     "pdf": "plise",
+     "page": 10,
+     "x": [
+      119.5,
+      277.5,
+      437.5
+     ],
+     "y": [
+      150,
+      245
+     ],
+     "w": 132,
+     "colors": [
+      [
+       "7106"
+      ],
+      [
+       "690"
+      ],
+      [
+       "1100"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

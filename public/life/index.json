@@ -372,5 +372,21 @@
    "h": 1218,
    "source": "Oba tul kataloğu s.14"
   }
+ ],
+ "plise:pll": [
+  {
+   "file": "life/plise-lantana-p04.jpg",
+   "w": 1600,
+   "h": 686,
+   "source": "Oba plise kataloğu s.4"
+  }
+ ],
+ "plise:plb": [
+  {
+   "file": "life/plise-bella-p08.jpg",
+   "w": 1600,
+   "h": 686,
+   "source": "Oba plise kataloğu s.8"
+  }
  ]
 }

@@ -20,7 +20,7 @@ import { token, applyToken, hash, SHARE_BASE, queueHash } from '../share';
 
 export function syncControls() {
   $('hour').value = state.hour; $('blind').value = Math.round(state.blind * 100);
-  $('tilt').value = state.tilt; pressGroup($('vside'), state.vside);
+  $('tilt').value = state.tilt; $('ptop').value = Math.round(state.ptop * 100); pressGroup($('vside'), state.vside);
   pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
   $('cmpBtn').setAttribute('aria-pressed', String(state.cmp));
 }
@@ -50,6 +50,9 @@ export function bindEvents() {
     if (typeOf(SERIES[state.series]) === b.dataset.v) return;
     const cat = CATEGORIES.find(c => c.type === b.dataset.v); if (!cat) return;
     state.series = SERIES.findIndex(s => s.cat === cat.id); state.color = 0; selectAll(); });
+  $('ptop').addEventListener('input', ev => { state.ptop = ev.target.value / 100;
+    if (state.blind < state.ptop + 0.04) { state.blind = Math.min(1, state.ptop + 0.04); $('blind').value = Math.round(state.blind * 100); }
+    render(); save(); });
   $('tilt').addEventListener('input', ev => { state.tilt = +ev.target.value; buildSpec(); render(); save(); });
   $('cat').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
     if (SERIES[state.series].cat === b.dataset.v) return;
@@ -82,7 +85,7 @@ export function bindEvents() {
 
   let dragging = false;
   function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const V = R.view, y = V.y + (ev.clientY - r.top) / r.height * V.h, x = V.x + (ev.clientX - r.left) / r.width * V.w;
-    product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); render(); }
+    product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); $('ptop').value = Math.round(state.ptop * 100); render(); }
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;
     if (lens.on) { lensFromEvent(ev); return; }

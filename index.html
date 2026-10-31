@@ -78,6 +78,8 @@
             <div class="seg" id="cord"><button data-v="pz" aria-pressed="true" data-i="cord_pz">Plastik zincir</button><button data-v="mz" aria-pressed="false" data-i="cord_mz">Metal zincir</button><button data-v="ip" aria-pressed="false" data-i="cord_ip">Kumaş ip</button></div></div>
           <div class="field" data-ctl="ccol"><span class="lab" data-i="ccolLab">Zincir rengi</span>
             <div class="mcol" id="ccol"></div></div>
+          <div class="field blindfield" data-ctl="ptop" hidden><label class="lab" for="ptop"><span data-i="ptopLab">Üst kenar</span> · <span id="ptopVal">%0</span></label>
+            <input type="range" id="ptop" min="0" max="95" step="1" value="0"></div>
           <div class="field blindfield" data-ctl="blind"><label class="lab" for="blind"><span id="blindLabT" data-i="blindLab">Perde inik</span> · <span id="blindVal">%55</span></label>
             <input type="range" id="blind" min="0" max="100" step="1" value="55"></div>
           <div class="field blindfield" data-ctl="tilt" hidden><label class="lab" for="tilt"><span id="tiltLabT" data-i="tiltLab">Lamel açısı</span> · <span id="tiltVal">25°</span></label>
@@ -99,7 +101,7 @@
           <span class="lab" data-i="sideLab">Düzenlenen taraf</span>
           <div class="seg sideseg" id="side"><button data-v="A" aria-pressed="true"><i class="dot a"></i><span data-i="sideA">Sol · A</span></button><button data-v="B" aria-pressed="false"><i class="dot b"></i><span data-i="sideB">Sağ · B</span></button></div>
         </div>
-        <div class="seg catseg" id="ptype" role="group" data-ia="ptypeAria" aria-label="Ürün tipi"><button data-v="stor" aria-pressed="true" data-i="pt_stor">Stor perde</button><button data-v="jaluzi" aria-pressed="false" data-i="pt_jaluzi">Jaluzi</button><button data-v="dikey" aria-pressed="false" data-i="pt_dikey">Dikey perde</button></div>
+        <div class="seg catseg" id="ptype" role="group" data-ia="ptypeAria" aria-label="Ürün tipi"><button data-v="stor" aria-pressed="true" data-i="pt_stor">Stor perde</button><button data-v="jaluzi" aria-pressed="false" data-i="pt_jaluzi">Jaluzi</button><button data-v="dikey" aria-pressed="false" data-i="pt_dikey">Dikey perde</button><button data-v="plise" aria-pressed="false" data-i="pt_plise">Plise</button></div>
         <div class="seg catseg" id="cat"></div>
         <div class="series" id="series"></div>
         <div class="swatches" id="swatches"></div>

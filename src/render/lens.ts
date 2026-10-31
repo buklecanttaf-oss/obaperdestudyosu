@@ -1,4 +1,4 @@
-import { isSlatLike } from '../data/catalog';
+import { isSlatLike, typeOf } from '../data/catalog';
 /* Magnifier: re-renders the scene around the pointer, fabric at macro scale. */
 import { R } from './context';
 import { W } from '../data/scene';
@@ -44,8 +44,8 @@ export function renderLens() {
     if (!lensPat[id]) { lensPat[id] = { p: null };
       loadTex(f.c).then(im => { lensPat[id] = { p: lensX.createPattern(f.s.pat ? mirrorTile(im, 1) : seamless(im), 'repeat'), w: f.s.pat ? im.width : 0 }; renderLens(); }).catch(() => { delete lensPat[id]; }); }
     const LP = lensPat[id], keepCtx = R.ctx, keepPat = R.pattern;
-    R.ctx = lensX; R.pattern = isSlatLike(f.model) ? null : patFor(f);
-    if (LP.p && !isSlatLike(f.model)) { const tz = 0.42 * lens.zoom * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; try { LP.p.setTransform(new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17])); } catch (err) { } R.pattern = LP.p; }
+    R.ctx = lensX; R.pattern = typeOf(f.s) !== 'stor' ? null : patFor(f);
+    if (LP.p && typeOf(f.s) === 'stor') { const tz = 0.42 * lens.zoom * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; try { LP.p.setTransform(new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17])); } catch (err) { } R.pattern = LP.p; }
     const ctx = R.ctx;
     try {
       ctx.setTransform(s, 0, 0, s, px / 2 - cx * s, px / 2 - cy * s);

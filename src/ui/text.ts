@@ -108,6 +108,7 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('hudInfo').textContent = t('hud', { dir: t('d' + state.facade), season: t(state.season), weather: t(state.weather).toLowerCase() });
   $('blindVal').textContent = pct(Math.round(state.blind * 100));
   $('tiltVal').textContent = Math.round(state.tilt) + '°';
+  $('ptopVal').textContent = pct(Math.round(state.ptop * 100));
   let s = caption(e, fA, rA);
   if (fB) { const nA = `${sname(fA.s)} ${fA.c.code}`, nB = `${sname(fB.s)} ${fB.c.code}`;
     s += i18n.lang === 'en'
@@ -118,7 +119,7 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('caption').innerHTML = s;
 }
 
-export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t(typeOf(SERIES[state.series]) === 'dikey' ? 'hint_dikey' : 'dragHint'); }
+export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t({ dikey: 'hint_dikey', plise: 'hint_plise' }[typeOf(SERIES[state.series])] || 'dragHint'); }
 export function applyStatic() {
   document.documentElement.lang = i18n.lang;
   document.querySelectorAll<HTMLElement>('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
