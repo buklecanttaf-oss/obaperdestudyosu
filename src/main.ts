@@ -4,7 +4,7 @@ import { $ } from './util';
 import { i18n, t } from './i18n';
 import { state } from './state';
 import { SERIES } from './data/catalog';
-import { PHOTO_KEYS } from './data/scene';
+import { PHOTO_KEYS, W } from './data/scene';
 import { R, sizeCanvas, loadImage } from './render/context';
 import { render } from './render/scene';
 import { patCache } from './render/fabric';
@@ -25,7 +25,11 @@ applyStatic(); syncControls();
 new ResizeObserver(() => { sizeCanvas(); render(); }).observe($('box'));
 new ResizeObserver(() => drawLoupe()).observe(loupeCanvas);
 sizeCanvas(); buildPanel();
-Promise.all(PHOTO_KEYS.map(k => loadImage('photo/' + k + '.jpg').then(im => { R.photos[k] = im; }))).then(() => { R.ready = true; $('loading').hidden = true; render(); })
+/* scene photos (REALISM.md A8): the size the screen needs (1280 or 2528 px wide), AVIF, else WebP, else the old JPEG */
+const needPx = R.cv.width / (R.view.w / W);
+const size = needPx <= 1280 ? 1280 : 2528;
+const photo = (k: string) => loadImage(`photo/${k}-${size}.avif`).catch(() => loadImage(`photo/${k}-${size}.webp`)).catch(() => loadImage(`photo/${k}.jpg`));
+Promise.all(PHOTO_KEYS.map(k => photo(k).then(im => { R.photos[k] = im; }))).then(() => { R.ready = true; $('loading').hidden = true; render(); })
   .catch(() => { $('loading').textContent = t('loadFail'); });
 
 /* for tools/contact_sheet.py and the console */

@@ -161,7 +161,11 @@ Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx
 ### 4.9 Gerçekçilik (REALISM.md Faz A) — durum
 Stor kumaşı ve oda ışığı `src/render/gl.ts` (WebGL2) aşamasında çizilir; WebGL yoksa 2D yola dönülür.
 A1 WebGL ✓ · A2 lineer ışık + ton omzu ✓ · A3 netlik/gren eşleme (`render/camera.ts`, `render/layer.ts`) ✓ ·
-A4 kumaş geometrisi (`clothGeo`, ağırlığa göre 2–4 mm, VARSAYIM) ✓. Mekanizma/zincir de "göz uyumu" kuralıyla
+A4 kumaş geometrisi (`clothGeo`, ağırlığa göre 2–4 mm, VARSAYIM) ✓. A5 iplik kabartması (dokuma kumaş; desenli tülde kapalı,
+PVC/blackout'ta hafif parlama) ✓ · A6 ortam gölgesi, pervaz gölgesi, duvar yansıması (`shadowBand`, `wallBounce`) ✓ ·
+A7 siyah seviyesi (ölçülür) + vinyet (%8, VARSAYIM) + yumuşak yan kenar ✓ · A8 `photo_src/` → `public/photo/<k>-<1280|2528>.<avif|webp>`
+(`node tools/make_photos.mjs`; AVIF 75 greni korur), ekrana göre boyut seçilir, eski JPEG yedek ✓.
+Dikkat: gölgelendirici derlenemezse site sessizce 2D'ye döner — `snapshots.mjs` bunu "!! UYARI" ile bildirir. Mekanizma/zincir de "göz uyumu" kuralıyla
 aydınlanır (`mixTint`); zincir ve boncuklar gerçek ölçüde (plastik 4,5/6 mm, metal 3,2/4 mm). Adımlar arası kontrol:
 `node scripts/snapshots.mjs capture dist work/real/<adım> --set realism` + `node scripts/compare-page.mjs <önce> <sonra>`.
 
