@@ -151,5 +151,6 @@
  "sz_vstack": "Toplanınca paket genişliği",
  "sz_allowDis": "Duvara montajda pencereden her yana 5 cm, boyda 10 cm taşma payı eklendi. Bu pay genel uygulamadır, Oba'nın kesin ölçü kuralı değildir; sipariş öncesi bayi ölçüsü esas alınır.",
  "sz_allowIc": "Pencere içine montajda enden 1 cm pay bırakıldı. Bu pay genel uygulamadır, Oba'nın kesin ölçü kuralı değildir; sipariş öncesi bayi ölçüsü esas alınır.",
- "sentSize": " Ölçü: {size}."
+ "sentSize": " Ölçü: {size}.",
+ "sz_allowShort": "Perde ölçüsü pencereye göre eninde {w} cm, boyunda {h} cm farkla hesaplandı."
 }

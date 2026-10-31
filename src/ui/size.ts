@@ -55,12 +55,15 @@ function rows(s: Series, c: Color, b: { w: number; h: number }): [string, string
 
 export function buildSize() {
   pressGroup($('mount'), state.win.mount);
-  $('winW').value = state.win.w || ''; $('winH').value = state.win.h || '';
+  // never rewrite a box while the user is typing in it (typing "1" of "120" must not clear it)
+  for (const [id, v] of [['winW', state.win.w], ['winH', state.win.h]] as [string, number][]) if (document.activeElement !== $(id)) $(id).value = v || '';
   const b = blindSize(), res = $('sizeRes');
   if (!b) { res.innerHTML = `<p class="note">${t('sz_empty')}</p>`; return; }
   const s = SERIES[state.series], c = s.colors[state.color];
   const head = `<tr><th>${t('sz_blind')}</th><td><b>${b.w} × ${b.h} cm</b> ${est()}</td></tr>`;
+  const a = ALLOW[state.win.mount], sg = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
   res.innerHTML = `<table class="spec">${head}${rows(s, c, b).map(([k, v, cls]) => `<tr class="sz-${cls}"><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
+    <p class="ok">${t('sz_allowShort', { w: sg(a.w), h: sg(a.h) })}</p>
     <p class="note">${t(state.win.mount === 'dis' ? 'sz_allowDis' : 'sz_allowIc')}</p>`;
 }
 
