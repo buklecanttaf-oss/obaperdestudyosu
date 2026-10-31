@@ -7,7 +7,7 @@ import { R } from './context';
 import { SCENE, W, H } from '../data/scene';
 import { glWall } from './gl';
 
-const MW = 1264, MH = 848;  // mask resolution (half the scene)
+const MW = 2528, MH = 1696; // mask resolution: the full scene (half resolution left a halo round the leaves)
 const masks = new Map<string, HTMLCanvasElement>();
 let paint: number[] | null = null; // the wall's own paint colour, linear 0..1 (measured once, daylight photo)
 
@@ -29,7 +29,7 @@ function maskFor(key: string) {
   const ph = c(), px = ph.getContext('2d', { willReadFrequently: true }); px.drawImage(img, 0, 0, MW, MH);
   const num = c(), nx = num.getContext('2d', { willReadFrequently: true });
   nx.drawImage(ph, 0, 0); nx.globalCompositeOperation = 'destination-in'; nx.drawImage(reg, 0, 0);
-  const blur = (src: HTMLCanvasElement) => { const o = c(), ox = o.getContext('2d', { willReadFrequently: true }); ox.filter = 'blur(28px)'; ox.drawImage(src, 0, 0); return ox.getImageData(0, 0, MW, MH).data; };
+  const blur = (src: HTMLCanvasElement) => { const o = c(), ox = o.getContext('2d', { willReadFrequently: true }); ox.filter = 'blur(48px)'; ox.drawImage(src, 0, 0); return ox.getImageData(0, 0, MW, MH).data; };
   const B = blur(num), Rg = rx.getImageData(0, 0, MW, MH).data, P = px.getImageData(0, 0, MW, MH).data;
   const out = c(), ox = out.getContext('2d'), O = ox.createImageData(MW, MH), o = O.data;
   for (let i = 0; i < o.length; i += 4) {
@@ -39,15 +39,17 @@ function maskFor(key: string) {
     const s = r + g + b + 1, ms = mr + mg + mb + 1;
     const dc = Math.hypot(r / s - mr / ms, g / s - mg / ms);          // chromaticity distance to the wall around
     const lr = (0.2126 * r + 0.7152 * g + 0.0722 * b + 1) / (0.2126 * mr + 0.7152 * mg + 0.0722 * mb + 1); // luminance ratio
-    const wc = Math.exp(-((dc / 0.018) ** 2)), wl = Math.min(1, Math.max(0, (lr - 0.62) / 0.18));
+    // only what clearly is not wall drops out (leaves: darker or greener; the lamp: dark); a wall's own corner
+    // shading and the AI photo's blotches stay wall. Steep ramps: mixed pixels at a leaf's edge are mostly repainted
+    const wc = Math.exp(-((dc / 0.032) ** 2)), wl = Math.min(1, Math.max(0, (lr - 0.48) / 0.16));
     o[i + 3] = Math.round(255 * a * wc * wl);
   }
   ox.putImageData(O, 0, 0);
-  m = c(); const mx = m.getContext('2d'); mx.filter = 'blur(1px)'; mx.drawImage(out, 0, 0); // soft edges
+  m = c(); const mx = m.getContext('2d'); mx.filter = 'blur(0.7px)'; mx.drawImage(out, 0, 0); // just anti-aliased edges
   masks.set(key, m);
   if (!paint && key === SCENE.wallPaintFrom) { // the paint colour: the wall's median in the daylight photo
     const v: number[][] = [[], [], []];
-    for (let i = 0; i < o.length; i += 16) if (o[i + 3] > 230) for (let k = 0; k < 3; k++) v[k].push(P[i + k]);
+    for (let i = 0; i < o.length; i += 64) if (o[i + 3] > 230) for (let k = 0; k < 3; k++) v[k].push(P[i + k]);
     paint = v.map(a => { a.sort((x, y) => x - y); return lin(a[a.length >> 1] || 230); });
   }
   return m;
