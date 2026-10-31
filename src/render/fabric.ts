@@ -8,7 +8,7 @@ import { css } from '../util';
 import { fabric, type Fabric } from '../light/fabric';
 import { CAT, type Color, type Series } from '../data/catalog';
 import { render } from './scene';
-import { glFabric, tileInfo, type Glow, type Geo } from './gl';
+import { glFabric, glState, tileInfo, type Glow, type Geo } from './gl';
 import { cam, extraSigma } from './camera';
 
 const PATK = 0.16;  // patterned sheers: whole catalogue swatch (≈25 cm) mirrored, so large motifs stay intact
@@ -64,7 +64,9 @@ export function fabricLayer(clipRects: number[][], yTop: number, yBot: number, a
   const ctx = R.ctx;
   if (yBot - yTop < 1) return false;
   ctx.save(); ctx.beginPath();
-  for (const r of clipRects) { const y0 = Math.max(r[1], yTop), y1 = Math.min(r[3], yBot); if (y1 > y0) ctx.rect(r[0], y0, r[2] - r[0], y1 - y0); }
+  // with the WebGL stage the side edges fade softly (A7), so the clip reaches 3 device px past them
+  const pad = mul && glState.ok !== false && clipRects.length === 1 ? 3 / Math.abs(ctx.getTransform().a || 1) : 0;
+  for (const r of clipRects) { const y0 = Math.max(r[1], yTop), y1 = Math.min(r[3], yBot); if (y1 > y0) ctx.rect(r[0] - pad, y0, r[2] - r[0] + 2 * pad, y1 - y0); }
   ctx.clip();
   if (mul) {
     const xs = clipRects.map(r => r[0]), xe = clipRects.map(r => r[2]);

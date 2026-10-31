@@ -6,9 +6,11 @@
    blurred (REALISM.md: the fabric adapts to the photo). The magnifier is exempt: there macro detail is wanted. */
 import { W } from '../data/scene';
 
-export interface Cam { sigma: number; grain: number }
+export interface Cam { sigma: number; grain: number; black: number } // black: the photo's black level, 0..1 (A7)
 /* the camera for what is being drawn now (set per scene before the product draws; zero = draw as is) */
-export const cam: Cam = { sigma: 0, grain: 0 };
+export const cam: Cam = { sigma: 0, grain: 0, black: 0 };
+/* A7 ASSUMPTION (not measured): a gentle lens vignette, −8 % at the corners, applied to what is drawn over the photo */
+export const VIGNETTE = 0.08;
 
 const WALL = [360, 470, 640, 720];                    // scene px: flat back wall left of the window (no objects)
 const EDGES = [[735, 480, 815, 1000], [1725, 480, 1805, 1000]]; // scene px: bands across the window frame's side edges
@@ -54,7 +56,12 @@ function measureNative(img: HTMLImageElement, key: string): Cam {
   widths.sort((x, y) => x - y);
   const w = widths.length ? widths[widths.length >> 1] : 1.5;
   // a perfectly sharp step sampled on pixels already measures ≈0.8 px; what is left is the photo's own blur
-  const out = { sigma: Math.sqrt(Math.max(0, (w / 2.56) ** 2 - 0.3 ** 2)), grain };
+  // black level (A7): the 0.3 % darkest luminance of the whole photo; AI photos rarely reach true black
+  const t = document.createElement('canvas'); t.width = 316; t.height = 212; const tx = t.getContext('2d', { willReadFrequently: true });
+  tx.drawImage(img, 0, 0, t.width, t.height); const td = tx.getImageData(0, 0, t.width, t.height).data, hist = new Array(256).fill(0);
+  for (let i = 0; i < td.length; i += 4) hist[Math.round(lum(td, i))]++;
+  let acc = 0, black = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= td.length / 4 * 0.003) { black = v / 255; break; } }
+  const out = { sigma: Math.sqrt(Math.max(0, (w / 2.56) ** 2 - 0.3 ** 2)), grain, black };
   native.set(key, out);
   return out;
 }
@@ -66,7 +73,7 @@ export function measure(img: HTMLImageElement, key: string, k: number): Cam {
   const hit = cache.get(id); if (hit) return hit;
   const nat = measureNative(img, key), s = k * W / img.width; // device px per image px
   // blur scales with the image; shrinking averages the grain away (std ∝ s), enlarging keeps it
-  const out = { sigma: Math.sqrt((nat.sigma * s) ** 2 + RESAMPLE_SIGMA ** 2), grain: nat.grain * Math.min(1, s) };
+  const out = { sigma: Math.sqrt((nat.sigma * s) ** 2 + RESAMPLE_SIGMA ** 2), grain: nat.grain * Math.min(1, s), black: nat.black };
   cache.set(id, out);
   return out;
 }
@@ -74,6 +81,6 @@ export function measure(img: HTMLImageElement, key: string, k: number): Cam {
 /* extra blur to give a layer whose own softness is `own` (device px) the photo's softness */
 export const extraSigma = (photoSigma: number, own = TILE_SIGMA) => Math.sqrt(Math.max(0, photoSigma * photoSigma - own * own));
 
-export function setCam(a: Cam, b: Cam, t: number) { cam.sigma = a.sigma + (b.sigma - a.sigma) * t; cam.grain = a.grain + (b.grain - a.grain) * t; }
-export function camOff() { cam.sigma = 0; cam.grain = 0; }
-export function cameraReport() { return { native: [...native.entries()].map(([k, v]) => ({ photo: k, sigma: +v.sigma.toFixed(3), grain: +v.grain.toFixed(2) })), shown: [...cache.entries()].map(([k, v]) => ({ photo: k, sigma: +v.sigma.toFixed(3), grain: +v.grain.toFixed(2) })) }; }
+export function setCam(a: Cam, b: Cam, t: number) { cam.sigma = a.sigma + (b.sigma - a.sigma) * t; cam.grain = a.grain + (b.grain - a.grain) * t; cam.black = a.black + (b.black - a.black) * t; }
+export function camOff() { cam.sigma = 0; cam.grain = 0; cam.black = 0; }
+export function cameraReport() { return { native: [...native.entries()].map(([k, v]) => ({ photo: k, sigma: +v.sigma.toFixed(3), grain: +v.grain.toFixed(2), black: +(v.black * 255).toFixed(1) })), shown: [...cache.entries()].map(([k, v]) => ({ photo: k, sigma: +v.sigma.toFixed(3), grain: +v.grain.toFixed(2) })) }; }

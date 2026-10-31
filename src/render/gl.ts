@@ -12,7 +12,11 @@
    A5: yarn relief: a height map from the tile's luminance (dark = the gaps between yarns), taken from the softened
        tile so it is never sharper than the photo, adds to the cloth's normal; PVC-coated screens and blackouts get
        a faint specular sheen along the same normal.
-   A6: ambient occlusion: the top 3–5 cm under the cassette/roll and the edges next to the wall are a little darker. */
+   A6: ambient occlusion: the top 3–5 cm under the cassette/roll and the edges next to the wall are a little darker.
+   A7: camera consistency: the photo's black level and a gentle vignette on what is drawn over it; the fabric's side
+       edges fade over a few device px instead of ending in a cut. */
+
+import { cam, VIGNETTE } from './camera';
 
 export interface TileInfo { T: HTMLCanvasElement; m: DOMMatrix } // pre-filtered tile and its pattern matrix (tile px → scene px)
 export const tileInfo = new WeakMap<CanvasPattern, TileInfo>();
@@ -34,6 +38,14 @@ uniform vec2 org;  // device pixel of this framebuffer's top-left
 uniform float fbH;
 uniform sampler2D bg; // the scene drawn so far (the 2D canvas)
 vec2 devPx() { return vec2(org.x + gl_FragCoord.x, org.y + fbH - gl_FragCoord.y); } // device pixel centre, y down
+uniform vec2 cvs;    // whole canvas size, device px
+uniform float black; // the photo's black level (sRGB 0..1)
+uniform float vig;   // vignette strength at the corners
+// the camera's look on a colour (sRGB): lifted blacks like the photo, its corners a touch darker
+vec3 cameraLook(vec3 c, vec2 dev) {
+  vec2 r = (dev / cvs - 0.5) * 2.0;
+  return (black + c * (1.0 - black)) * (1.0 - vig * dot(r, r) * 0.5);
+}
 float h1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // static, roughly gaussian grain with unit standard deviation, fixed to the device pixel like a sensor's
 float grainAt(vec2 p) { return (h1(p) + h1(p + 17.31) + h1(p + 41.07) - 1.5) * 2.0; }
@@ -64,6 +76,7 @@ uniform float geoGain;       // how strongly a tilt shows (grazing light on clot
 uniform float relief;        // yarn relief strength (0 = none)
 uniform vec2 spec;           // specular strength and sharpness (0 = matte)
 uniform vec2 ao;             // occlusion strength under the head (top) and at the side edges
+uniform float edgeW;         // soft side edges: width in device px (0 = hard)
 out vec4 o;
 /* height of the cloth (scene px) at a scene point; material-fixed: v is measured up from the bottom rail */
 float height(vec2 s) {
@@ -127,7 +140,12 @@ void main() {
     if (scene.x >= p.x && scene.x <= p.z && scene.y >= max(p.y, span.x) && scene.y <= min(p.w, span.y))
       c += toLin(glowAt(i, (scene.y - p.y) / (p.w - p.y))) * glowA; // transmitted light adds to the reflected
   }
-  o = vec4(toSrgb(shoulder(c)) + grainAt(dev) * grain / 255.0 * alpha, 1.0);
+  vec3 outc = cameraLook(toSrgb(shoulder(c)), dev) + grainAt(dev) * grain / 255.0 * alpha;
+  if (edgeW > 0.0 && geoA > 0.0) { // fade into the scene over the side edges (A7)
+    float e = min(scene.x - geoBox.x, geoBox.y - scene.x) * xf.x;
+    outc = mix(texelFetch(bg, ivec2(floor(dev)), 0).rgb, outc, smoothstep(-0.5 * edgeW, 0.5 * edgeW, e));
+  }
+  o = vec4(outc, 1.0);
 }`;
 
 /* a 2D-drawn layer (slats, louvers, cassette, rail, chain) at device resolution, with transparency: softened in
@@ -150,7 +168,7 @@ void main() {
     acc /= ws;
   } else acc = at(px);
   if (acc.a < 0.002) { o = vec4(0.0); return; }
-  vec3 c = acc.rgb / acc.a + grainAt(devPx()) * grain / 255.0;
+  vec3 c = cameraLook(acc.rgb / acc.a, devPx()) + grainAt(devPx()) * grain / 255.0;
   o = vec4(clamp(c, 0.0, 1.0), acc.a);
 }`;
 
@@ -181,7 +199,7 @@ function program(fs: string, names: string[]): Prog {
   gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u: Record<string, WebGLUniformLocation> = {};
-  for (const n of ['xf', 'org', 'fbH', 'bg', ...names]) u[n] = gl.getUniformLocation(p, n);
+  for (const n of ['xf', 'org', 'fbH', 'bg', 'cvs', 'black', 'vig', ...names]) u[n] = gl.getUniformLocation(p, n);
   return { p, u };
 }
 function texture(filter: number, wrap: number) {
@@ -195,7 +213,7 @@ function init() {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao', 'edgeW']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -228,7 +246,14 @@ function begin(ctx: CanvasRenderingContext2D, P: Prog, x0: number, y0: number, x
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bgTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   gl.uniform1i(P.u.bg, 1); gl.uniform4f(P.u.xf, M.a, M.d, M.e, M.f); gl.uniform2f(P.u.org, dx0, dy0); gl.uniform1f(P.u.fbH, h);
+  look(P, cw, ch);
   return { empty: false, dx0, dy0 };
+}
+/* the camera's look (A7): black level and vignette of the photo being drawn over; none in the magnifier */
+function look(P: Prog, cw: number, ch: number) {
+  gl.uniform2f(P.u.cvs, cw, ch);
+  const on = cam.sigma > 0.05 || cam.grain > 0.05;
+  gl.uniform1f(P.u.black, on ? cam.black : 0); gl.uniform1f(P.u.vig, on ? VIGNETTE : 0);
 }
 function end(ctx: CanvasRenderingContext2D, dx0: number, dy0: number) {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -261,6 +286,7 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform1f(u.geoA, geo ? geo.amp : 0);
   if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain);
     gl.uniform1f(u.relief, geo.relief); gl.uniform2f(u.spec, geo.spec[0], geo.spec[1]); gl.uniform2f(u.ao, geo.ao[0], geo.ao[1]); }
+  gl.uniform1f(u.edgeW, geo && camera ? Math.max(1.5, 2.2 * camera.blur + 1) : 0);
   gl.uniform1f(u.glowA, glow ? glow.a : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());
@@ -295,7 +321,7 @@ export function glLayer(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement,
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, layTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, layer);
   const u = lay.u;
   gl.uniform1i(u.layer, 3); gl.uniform2f(u.size, w, h); gl.uniform1f(u.blurS, blur); gl.uniform1f(u.grain, grain);
-  gl.uniform2f(u.org, dx0, dy0); gl.uniform1f(u.fbH, h);
+  gl.uniform2f(u.org, dx0, dy0); gl.uniform1f(u.fbH, h); look(lay, ctx.canvas.width, ctx.canvas.height);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
