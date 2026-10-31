@@ -11,6 +11,7 @@ import fabrics from './fabrics.json';
 import blinds from './blinds.json';
 import verticals from './verticals.json';
 import categories from './categories.json';
+import measured from './measured.json';
 
 export type LightModel = 'open' | 'diffuse' | 'opaque' | 'slat' | 'louver';
 /* hard slats or louvers (no fabric weave, no roller tile) */
@@ -62,3 +63,8 @@ export const ID2: Record<string, [number, number]> = {};
 SERIES.forEach((s, si) => s.colors.forEach((c, ci) => { ID2[c.id] = [si, ci]; }));
 export const idOf = (sel: { series: number; color: number }) => SERIES[sel.series].colors[sel.color].id;
 export function sampleById(id: string) { const p = ID2[id]; return p ? { s: SERIES[p[0]], c: SERIES[p[0]].colors[p[1]] } : null; }
+
+/* lab/scan measurements per colour id (tools/scan_fabric.py --apply): openness factor and light transmission in %.
+   Where a colour is measured, the site shows the measured value instead of the "estimated" catalogue figure. */
+export interface Measured { of: number; tv: number; px_per_mm?: number; date?: string; method?: string }
+export const MEASURED: Record<string, Measured> = measured as any;

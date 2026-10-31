@@ -165,6 +165,9 @@ A4 kumaş geometrisi (`clothGeo`, ağırlığa göre 2–4 mm, VARSAYIM) ✓. A5
 PVC/blackout'ta hafif parlama) ✓ · A6 ortam gölgesi, pervaz gölgesi, duvar yansıması (`shadowBand`, `wallBounce`) ✓ ·
 A7 siyah seviyesi (ölçülür) + vinyet (%8, VARSAYIM) + yumuşak yan kenar ✓ · A8 `photo_src/` → `public/photo/<k>-<1280|2528>.<avif|webp>`
 (`node tools/make_photos.mjs`; AVIF 75 greni korur), ekrana göre boyut seçilir, eski JPEG yedek ✓.
+Faz B: B1 "Uygulama örnekleri" galerisi (`public/life/` + `index.json`, `src/ui/life.ts`) ✓ · B3 `tools/scan_fabric.py`
+(önden + arkadan ışık → doku kırpımı, geçirgenlik haritası, ÖLÇÜLMÜŞ açıklık oranı; `--apply` → `src/data/measured.json`,
+site o renkte "ölçüldü" gösterir) + `docs/CEKIM_REHBERI.md` (Oba ekibi için) ✓. B2 (gerçek fotoğraf modu) ve B4 (kalibrasyon) yapılmadı.
 Dikkat: gölgelendirici derlenemezse site sessizce 2D'ye döner — `snapshots.mjs` bunu "!! UYARI" ile bildirir. Mekanizma/zincir de "göz uyumu" kuralıyla
 aydınlanır (`mixTint`); zincir ve boncuklar gerçek ölçüde (plastik 4,5/6 mm, metal 3,2/4 mm). Adımlar arası kontrol:
 `node scripts/snapshots.mjs capture dist work/real/<adım> --set realism` + `node scripts/compare-page.mjs <önce> <sonra>`.

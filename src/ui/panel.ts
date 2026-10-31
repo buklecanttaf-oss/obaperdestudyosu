@@ -75,7 +75,11 @@ function louverRows(f: ReturnType<typeof fabric>, est: string) {
 export function buildSpec() {
   const f = fabric(), s = f.s, est = `<span class="est">${t('est')}</span>`;
   // light row: blackout blocks light; light-filtering fabrics show estimated transmission; open weaves show OF
-  const of = f.model === 'opaque' ? t('v_blackout') : f.model === 'diffuse' ? t('v_duz', { p: pct(Math.round(f.Tv * 100)) }) + est : s.ofKnown ? pct(s.of) : '≈ ' + pct(s.of) + est;
+  // a scanned colour shows its measured values (tools/scan_fabric.py); otherwise catalogue, or estimate marked as such
+  const meas = `<span class="est meas">${t('measured')}</span>`;
+  const of = f.model === 'opaque' ? t('v_blackout')
+    : f.measured ? (f.model === 'diffuse' ? t('v_duz', { p: pct(Math.round(f.Tv * 100)) }) : `${pct(+(f.o * 100).toFixed(1))} · ${t('sp_lt')} ${pct(Math.round(f.Tv * 100))}`) + meas
+    : f.model === 'diffuse' ? t('v_duz', { p: pct(Math.round(f.Tv * 100)) }) + est : s.ofKnown ? pct(s.of) : '≈ ' + pct(s.of) + est;
   let rows: string[][];
   if (f.model === 'slat') rows = slatRows(f, est);
   else if (f.model === 'louver') rows = louverRows(f, est);

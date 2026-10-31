@@ -128,5 +128,6 @@
  "close": "Kapat",
  "prev": "Önceki",
  "next": "Sonraki",
- "lifeAlt": "{series} uygulama örneği"
+ "lifeAlt": "{series} uygulama örneği",
+ "measured": "ölçüldü"
 }

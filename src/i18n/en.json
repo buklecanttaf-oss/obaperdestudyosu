@@ -128,5 +128,6 @@
  "close": "Close",
  "prev": "Previous",
  "next": "Next",
- "lifeAlt": "{series} installed example"
+ "lifeAlt": "{series} installed example",
+ "measured": "measured"
 }

@@ -155,3 +155,4 @@ footer{font-size:12px;color:var(--muted);max-width:92ch}
 .lbbtn{position:fixed;border:0;border-radius:50%;width:44px;height:44px;background:rgba(255,255,255,.92);color:#14181c;font:400 26px/1 var(--f-body);cursor:pointer;display:grid;place-items:center}
 .lbclose{right:16px;top:16px}.lbprev{left:16px;top:50%;transform:translateY(-50%)}.lbnext{right:16px;top:50%;transform:translateY(-50%)}
 @media (prefers-reduced-motion:reduce){.life img{transition:none}}
+.est.meas{color:var(--accent)}
