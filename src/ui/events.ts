@@ -38,7 +38,7 @@ export function bindEvents() {
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h === hash.last) return;
     if (applyToken(h)) { hash.last = h; applyStatic(); syncControls(); buildPanel(); render(); } });
   $('shareBtn').addEventListener('click', () => {
-    const url = SHARE_BASE + '#' + token(), msg = $('shareMsg'), fld = $('shareField');
+    const url = SHARE_BASE() + '#' + token(), msg = $('shareMsg'), fld = $('shareField');
     fld.value = url; fld.hidden = false;
     const fail = () => { msg.textContent = t('copyFail'); fld.focus(); fld.select(); };
     try { navigator.clipboard.writeText(url).then(() => { msg.textContent = t('copied'); }, fail); } catch (e) { fail(); }

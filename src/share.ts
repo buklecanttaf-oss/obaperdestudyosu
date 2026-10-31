@@ -7,7 +7,8 @@ import { ID2, idOf } from './data/catalog';
 import { MECH_COLORS, TAPE_COLORS, cordColOk } from './data/options';
 import { i18n } from './i18n';
 
-export const SHARE_BASE = 'https://claude.ai/artifact/LUXerFoQGz2fJxTW29ED5g'; // replace with the live address
+/* links point at wherever the site is open now (local, a preview host or the live domain) */
+export const SHARE_BASE = () => location.origin + location.pathname;
 
 export function token() {
   const m = Math.round(state.hour * 60);
