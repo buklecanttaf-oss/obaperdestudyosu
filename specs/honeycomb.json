@@ -1,0 +1,291 @@
+{
+ "$comment": "Honeycomb (petek) kataloğunun aktarımı (7 s.). Teknik tablo katalogdan; içerik katalogda 'NON WOMEN' yazıyor (non-woven yazım hatası olarak alındı). 25 mm ışık geçirgen seride bazı kodlar 'OHCB' ile basılmış (blackout serisiyle aynı); basıldığı gibi alındı, Oba'ya sorulacak. 'diff' katalogda yok, TAHMİN.",
+ "catalogs": {
+  "hc": "catalogs/honeycomb.pdf"
+ },
+ "out": "src/data/cells.json",
+ "series": [
+  {
+   "cat": "petekbo",
+   "comp": "%100 polyester (non-woven)",
+   "width": "300 cm",
+   "roll": null,
+   "fr": null,
+   "ab": null,
+   "of": 0,
+   "ofKnown": true,
+   "blackout": true,
+   "cell": true,
+   "k": "hcb16",
+   "name": "Honeycomb 16 mm Blackout",
+   "pleat": 16,
+   "weight": "225 g/m²",
+   "thick": "0,16 mm",
+   "pages": [
+    {
+     "pdf": "hc",
+     "page": 2,
+     "x": [
+      86,
+      222,
+      366
+     ],
+     "y": [
+      200,
+      345
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "16OHCB001"
+      ],
+      [
+       "16OHCB005"
+      ],
+      [
+       "16OHCB021"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 2,
+     "x": [
+      86,
+      222,
+      366
+     ],
+     "y": [
+      423,
+      568
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "16OHCB025"
+      ],
+      [
+       "16OHCB1005"
+      ],
+      [
+       "16OHCB002"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 3,
+     "x": [
+      178,
+      333,
+      486
+     ],
+     "y": [
+      222,
+      365
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "16OHCB015"
+      ],
+      [
+       "16OHCB023"
+      ],
+      [
+       "16OHCB028"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "petekbo",
+   "comp": "%100 polyester (non-woven)",
+   "width": "300 cm",
+   "roll": null,
+   "fr": null,
+   "ab": null,
+   "of": 0,
+   "ofKnown": true,
+   "blackout": true,
+   "cell": true,
+   "k": "hcb25",
+   "name": "Honeycomb 25 mm Blackout",
+   "pleat": 25,
+   "weight": "190 g/m²",
+   "thick": "0,14 mm",
+   "pages": [
+    {
+     "pdf": "hc",
+     "page": 4,
+     "x": [
+      82,
+      220,
+      362
+     ],
+     "y": [
+      197,
+      340
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "25OHCB001"
+      ],
+      [
+       "25OHCB005"
+      ],
+      [
+       "25OHCB021"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 4,
+     "x": [
+      82,
+      220,
+      362
+     ],
+     "y": [
+      425,
+      565
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "25OHCB025"
+      ],
+      [
+       "25OHCB1005"
+      ],
+      [
+       "25OHCB002"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 5,
+     "x": [
+      170,
+      322,
+      474
+     ],
+     "y": [
+      224,
+      362
+     ],
+     "w": 110,
+     "colors": [
+      [
+       "25OHCB015"
+      ],
+      [
+       "25OHCB023"
+      ],
+      [
+       "25OHCB028"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "cat": "petek",
+   "comp": "%100 polyester (non-woven)",
+   "width": "300 cm",
+   "roll": null,
+   "fr": null,
+   "ab": null,
+   "of": 0,
+   "ofKnown": false,
+   "cell": true,
+   "k": "hc25",
+   "name": "Honeycomb 25 mm",
+   "pleat": 25,
+   "weight": "165 g/m²",
+   "thick": "0,20 mm",
+   "diff": 0.34,
+   "pages": [
+    {
+     "pdf": "hc",
+     "page": 6,
+     "x": [
+      160,
+      335,
+      510
+     ],
+     "y": [
+      214,
+      345
+     ],
+     "w": 120,
+     "colors": [
+      [
+       "25OHC001"
+      ],
+      [
+       "25OHCB005"
+      ],
+      [
+       "25OHCB021"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 6,
+     "x": [
+      165,
+      340,
+      515
+     ],
+     "y": [
+      447,
+      580
+     ],
+     "w": 120,
+     "colors": [
+      [
+       "25OHC025"
+      ],
+      [
+       "25OHCB1005"
+      ],
+      [
+       "25OHCB002"
+      ]
+     ]
+    },
+    {
+     "pdf": "hc",
+     "page": 7,
+     "x": [
+      160,
+      330,
+      505
+     ],
+     "y": [
+      220,
+      360
+     ],
+     "w": 120,
+     "colors": [
+      [
+       "25OHC015"
+      ],
+      [
+       "25OHCB023"
+      ],
+      [
+       "25OHCB028"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

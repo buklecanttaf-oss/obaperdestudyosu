@@ -59,7 +59,7 @@
  "request": "Request samples",
  "remove": "remove",
  "sent": "Your selection is ready: {names} ({mech}, {mcol} mechanism). On the live site an address form opens here and the request goes to the Oba team.",
- "footer": "Fabric names, colour codes and technical data come from Oba's Screen, Sheer, Plain and Blackout roller fabric catalogues; venetian and vertical blind colours, slat widths, widths and stack heights come from Oba's aluminium, wooden and Truwood venetian blind and vertical PVC and pleated catalogues; the vertical louver width (89 mm) comes from Oba. Texture images are cropped from the catalogue pages; colours vary between screens, so the physical sample is the reference. Openness and light transmission values not stated in the catalogues are estimates and are marked as such. Room and facade images are AI-generated illustrations; mechanism and ladder tape colours are examples.",
+ "footer": "Fabric names, colour codes and technical data come from Oba's Screen, Sheer, Plain and Blackout roller fabric catalogues; venetian and vertical blind colours, slat widths, widths and stack heights come from Oba's aluminium, wooden and Truwood venetian blind and vertical PVC, pleated and honeycomb catalogues; the vertical louver width (89 mm) comes from Oba. Texture images are cropped from the catalogue pages; colours vary between screens, so the physical sample is the reference. Openness and light transmission values not stated in the catalogues are estimates and are marked as such. Room and facade images are AI-generated illustrations; mechanism and ladder tape colours are examples.",
  "sp_product": "Product",
  "sp_of": "Openness factor (OF)",
  "sp_lt": "Light transmission",
@@ -163,5 +163,6 @@
  "hint_plise": "Drag the top or bottom edge",
  "sp_pleat": "Pleat size",
  "sp_wash": "Washing",
- "pl_mount": "On the glass, cordless, top-down / bottom-up"
+ "pl_mount": "On the glass, cordless, top-down / bottom-up",
+ "sp_cell": "Cell size"
 }

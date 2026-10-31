@@ -59,7 +59,7 @@
  "request": "Numune iste",
  "remove": "kaldır",
  "sent": "Seçiminiz hazır: {names} ({mech}, {mcol} mekanizma). Canlı sitede bu adımda adres formu açılacak ve talep Oba ekibine iletilecek.",
- "footer": "Kumaş adları, renk kodları ve teknik özellikler Oba'nın Screen, Tül, Düz ve Blackout stor kumaş kataloglarından; jaluzi ve dikey perde renkleri, lamel genişlikleri, en ve toplama mesafeleri Oba'nın alüminyum, ahşap, Truwood jaluzi ve dikey PVC ve plise kataloglarından alınmıştır; dikey kanat genişliği (89 mm) Oba'dan alınmıştır. Doku görüntüleri katalog sayfalarından kırpılmıştır; renkler ekrana göre farklı görünebilir, kesin renk için numune esas alınır. Katalogda belirtilmeyen açıklık oranı ve ışık geçirgenliği değerleri tahminidir ve işaretlenmiştir. Oda ve cephe görüntüleri yapay zekâ ile üretilmiş temsilî görsellerdir; mekanizma ve merdiven bant renkleri örnek amaçlıdır.",
+ "footer": "Kumaş adları, renk kodları ve teknik özellikler Oba'nın Screen, Tül, Düz ve Blackout stor kumaş kataloglarından; jaluzi ve dikey perde renkleri, lamel genişlikleri, en ve toplama mesafeleri Oba'nın alüminyum, ahşap, Truwood jaluzi ve dikey PVC, plise ve honeycomb kataloglarından alınmıştır; dikey kanat genişliği (89 mm) Oba'dan alınmıştır. Doku görüntüleri katalog sayfalarından kırpılmıştır; renkler ekrana göre farklı görünebilir, kesin renk için numune esas alınır. Katalogda belirtilmeyen açıklık oranı ve ışık geçirgenliği değerleri tahminidir ve işaretlenmiştir. Oda ve cephe görüntüleri yapay zekâ ile üretilmiş temsilî görsellerdir; mekanizma ve merdiven bant renkleri örnek amaçlıdır.",
  "sp_product": "Ürün",
  "sp_of": "Açıklık oranı (OF)",
  "sp_lt": "Işık geçirgenliği",
@@ -163,5 +163,6 @@
  "hint_plise": "Üst ya da alt kenarı sürükleyin",
  "sp_pleat": "Kat aralığı",
  "sp_wash": "Yıkama",
- "pl_mount": "Cama montaj, ipsiz, iki yönlü"
+ "pl_mount": "Cama montaj, ipsiz, iki yönlü",
+ "sp_cell": "Hücre (kat) boyu"
 }

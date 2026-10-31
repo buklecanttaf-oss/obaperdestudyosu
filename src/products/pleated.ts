@@ -4,7 +4,10 @@
    The fabric folds every 15 mm (catalogue). Drawn as alternating faces: faces turned up take the room light from
    above, faces turned down are a little darker; light from the window glows through the cloth (diffuse, the
    cloth's colour). When raised, the folds close up into a pack on the profile.
-   From the catalogue: 15 mm pleat, weight, thickness. Marked ASSUMPTION: profile sizes, face shading. */
+   Honeycomb (petek, s.cell): the same fitting with a double layer; from the front each 16/25 mm cell shows as one
+   soft bulge (lit at the top, shaded at the bottom, a crease between cells). Blackout cells: no light through, the
+   room darkens, a thin line of light at the sides.
+   From the catalogue: pleat/cell size, weight, thickness. Marked ASSUMPTION: profile sizes, face shading. */
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, CAS, FAB, PANES, XPANES, SCENE } from '../data/scene';
@@ -25,13 +28,14 @@ const mAt = (y: number) => 2.37 - (y - CAS.y1) / (FAB.bot - CAS.y1) * (2.37 - 0.
 
 interface PG { x0: number; x1: number; y0: number; y1: number; yt: number; yb: number; ft: number; fb: number; n: number; e: number }
 /* one pane's pleat: head at the top of the glass, profiles at ptop / blind */
+let PLEAT_MM = 15; // the selected series' fold / cell size (catalogue), set per draw
 function paneGeo(r: number[], yMap = (y: number) => y): PG {
   const head = HEAD_MM * MM, P = PROF_MM * MM;
   const y0 = r[1] + head, y1 = r[3], span = y1 - y0;
   const top = clamp(state.ptop, 0, 1 - MIN_GAP), bot = clamp(Math.max(state.blind, top + MIN_GAP), 0, 1);
   const yt = y0 + top * span, yb = y0 + bot * span;
   const ft = yt + P, fb = Math.max(ft + 0.5, yb - P);
-  const n = Math.max(2, Math.round(span / (15 * MM))); // faces of the fully let down cloth
+  const n = Math.max(2, Math.round(span / (PLEAT_MM * MM))); // faces (cells) of the fully let down cloth
   return { x0: r[0], x1: r[2], y0: yMap(y0), y1: yMap(y1), yt: yMap(yt), yb: yMap(yb), ft: yMap(ft), fb: yMap(fb), n, e: (yMap(fb) - yMap(ft)) / n };
 }
 /* share of the glass the cloth covers */
@@ -54,9 +58,19 @@ function profile(x0: number, x1: number, y: number, h: number, L: Look, handle: 
 function cloth(f: Fabric, g: PG, L: Look, overGlass: boolean) {
   const ctx = R.ctx, k = Math.abs(ctx.getTransform().d), base = f.c.rgb, x0 = g.x0, wd = g.x1 - g.x0;
   const col = (s: number) => [base[0] * L.mul[0] * s, base[1] * L.mul[1] * s, base[2] * L.mul[2] * s] as RGB;
+  // an opaque base first: the fold bands below meet at fractional pixels, and two half-covered edges would let the
+  // photo show through as fine lines
+  ctx.fillStyle = css(col((L.up + L.down) / 2)); ctx.fillRect(x0, g.ft, wd, g.fb - g.ft);
   if (g.e * k < 1.4) { // folds packed tighter than the pixels: their average, with a faint fold texture
     ctx.fillStyle = css(col((L.up + L.down) / 2)); ctx.fillRect(x0, g.ft, wd, g.fb - g.ft);
     ctx.fillStyle = 'rgba(0,0,0,.10)'; for (let y = g.ft; y < g.fb; y += Math.max(g.e * 2, 1.2 / k)) ctx.fillRect(x0, y, wd, 0.5 / k);
+  } else if (f.s.cell) { // honeycomb: one soft bulge per cell, a crease between cells
+    for (let i = 0; i < g.n; i++) {
+      const y = g.ft + i * g.e, gr = ctx.createLinearGradient(0, y, 0, y + g.e);
+      gr.addColorStop(0, css(col(L.up * 1.04))); gr.addColorStop(0.45, css(col((L.up + L.down) / 2 + 0.04))); gr.addColorStop(1, css(col(L.down * 0.96)));
+      ctx.fillStyle = gr; ctx.fillRect(x0, y, wd, g.e + 0.05);
+      if (i) { ctx.fillStyle = 'rgba(0,0,0,.20)'; ctx.fillRect(x0, y - 0.35, wd, 0.7); }
+    }
   } else {
     for (let i = 0; i < g.n; i++) {
       const y = g.ft + i * g.e;
@@ -83,9 +97,10 @@ export const pleated: ProductRenderer = {
   controls: ['mcol', 'ptop', 'blind'],
 
   drawInside(e, f, pb, P) {
+    PLEAT_MM = f.s.pleat || 15;
     const ctx = R.ctx, tint = P.roomRGB, cov = covered(), G = PANES.map(r => paneGeo(r));
-    // room dims as the glass is covered in daylight
-    const dim = cov * (1 - Math.min(1, f.Tv * 2.4)) * P.day * 0.38;
+    // room dims as the glass is covered in daylight (a blackout honeycomb as much as a blackout roller)
+    const dim = f.blackout ? cov * P.day * 0.62 : cov * (1 - Math.min(1, f.Tv * 2.4)) * P.day * 0.38;
     if (dim > 0.004) {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
       for (const g of G) { if (g.yt > g.y0) ctx.rect(g.x0, g.y0, g.x1 - g.x0, g.yt - g.y0); if (g.y1 > g.yb) ctx.rect(g.x0, g.yb, g.x1 - g.x0, g.y1 - g.yb); }
@@ -100,7 +115,7 @@ export const pleated: ProductRenderer = {
     const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
     const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88, skyN = clamp(P.sky / 0.68);
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, up: 1.02, down: 0.80 + 0.08 * P.lamp,
-      glow: clamp((0.62 * skyN + e.direct * 0.3 * P.day) * (f.gk ?? 1) * 0.55), glowCol: f.c.rgb };
+      glow: f.blackout ? 0 : clamp((0.62 * skyN + e.direct * 0.3 * P.day) * (f.gk ?? 1) * 0.55), glowCol: f.c.rgb };
     layered(PANES[0][0] - 10, PANES[0][1] - 10, PANES[1][2] + 10, PANES[0][3] + 10, () => {
       for (const g of G) {
         cloth(f, g, L, true);
@@ -108,6 +123,10 @@ export const pleated: ProductRenderer = {
         profile(g.x0, g.x1, g.yt, PROF_MM * MM, L, true);
         profile(g.x0, g.x1, g.yb - PROF_MM * MM, PROF_MM * MM, L, true);
         shadowBand(g.x0, g.x1, g.yt + PROF_MM * MM, 10, 0.14 * (1 - dim * 0.5)); // A6: under the top profile
+        if (f.blackout && P.day > 0.05) { // blackout: daylight shows only as a thin line where the cloth meets the frame
+          ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,246,228,${0.35 * skyN * P.day})`;
+          ctx.fillRect(g.x0, g.ft, 1.6, g.fb - g.ft); ctx.fillRect(g.x1 - 1.6, g.ft, 1.6, g.fb - g.ft); ctx.globalCompositeOperation = 'source-over';
+        }
       }
     });
     wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 2.2) * cov); // A6
@@ -115,6 +134,7 @@ export const pleated: ProductRenderer = {
   },
 
   drawOutside(e, f, day) {
+    PLEAT_MM = f.s.pleat || 15;
     const ctx = R.ctx, P0 = PANES[0], X0 = XPANES[0], cov = covered();
     const yMap = (y: number) => X0[1] + (y - P0[1]) / (P0[3] - P0[1]) * (X0[3] - X0[1]);
     const G = XPANES.map((xr, i) => { const g = paneGeo(PANES[i], yMap); return { ...g, x0: xr[0], x1: xr[2] }; });
@@ -123,13 +143,13 @@ export const pleated: ProductRenderer = {
     ctx.save(); ctx.beginPath(); for (const r of XPANES) ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]); ctx.clip();
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     // at night the lit room glows warm through the cloth; it hides people (diffuse), like a plain roller fabric
-    const L: Look = { mul: out, up: 1, down: 0.86, glow: clamp((1 - day) * 0.75 * (f.gk ?? 1)), glowCol: mix(f.c.rgb, [255, 205, 150], 0.35) };
+    const L: Look = { mul: out, up: 1, down: 0.86, glow: f.blackout ? 0 : clamp((1 - day) * 0.75 * (f.gk ?? 1)), glowCol: mix(f.c.rgb, [255, 205, 150], 0.35) };
     layered(XPANES[0][0] - 4, X0[1] - 30, XPANES[1][2] + 4, X0[3] + 4, () => {
       for (const g of G) { cloth(f, g, L, true); profile(g.x0, g.x1, g.yt, PROF_MM * MM * 0.8, L, false); profile(g.x0, g.x1, g.yb - PROF_MM * MM * 0.8, PROF_MM * MM * 0.8, L, false); }
     });
     if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
     ctx.restore();
-    const shut = cov * 0.5;
+    const shut = cov * (f.blackout ? 1 : 0.5); // a closed blackout puts the room's light out
     if (day < 0.9 && shut > 0.05) {
       const a = 0.95 * (1 - day) * shut, Gf = SCENE.facadeGlow;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
@@ -141,7 +161,7 @@ export const pleated: ProductRenderer = {
     return { Iin, seeIn };
   },
 
-  lightThrough(f) { const c = covered(); return (1 - c) + c * f.Tv; },
+  lightThrough(f) { PLEAT_MM = f.s.pleat || 15; const c = covered(); return (1 - c) + c * f.Tv; },
   fabricArea() { return null; },
   /* dragging on the window moves the nearer profile (top or bottom) */
   dragTo(y) {

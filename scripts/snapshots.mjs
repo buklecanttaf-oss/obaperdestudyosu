@@ -151,6 +151,12 @@ const STATES = [
   ['p-mob-en', tok({ A: 'pla-1070', hm: '1700', bl: 80, la: 'en', ti: 25, ld: 'i0', vs: 'vl', pt: 10 }), { vp: MOB, isNew: true }],
   ['p-cmp-roller-vs-plise', tok({ A: 'leon-7120', B: 'pll-170', hm: '1400', bl: 70, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
   ['p-click-type', tok({ hm: '1400', bl: 70 }), { clicks: ['#ptype button[data-v="plise"]'], isNew: true }],
+  ['h-bo16-1400-closed', tok({ A: 'hcb16-16ohcb001', hm: '1400', bl: 100, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['h-25-topdown-1400', tok({ A: 'hc25-25ohcb021', hm: '1400', bl: 70, ti: 25, ld: 'i0', vs: 'vl', pt: 20 }), { isNew: true }],
+  ['h-bo25-1954', tok({ A: 'hcb25-25ohcb023', hm: '1954', bl: 100, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['h-out-night-bo', tok({ A: 'hcb16-16ohcb028', hm: '2230', vi: 'out', bl: 90, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['h-out-night-dim', tok({ A: 'hc25-25ohc001', hm: '2230', vi: 'out', bl: 90, ti: 25, ld: 'i0', vs: 'vl', pt: 0 }), { isNew: true }],
+  ['h-mob-en', tok({ A: 'hc25-25ohc015', hm: '1700', bl: 80, la: 'en', ti: 25, ld: 'i0', vs: 'vl', pt: 30 }), { vp: MOB, isNew: true }],
   ['j-click-type-tilt', tok({ hm: '1400', bl: 100 }), { clicks: ['#ptype button[data-v="jaluzi"]', '#cat button[data-v="alu"]', '#series button[data-i="40"]'], act: 'tilt', isNew: true }],
 ];
 

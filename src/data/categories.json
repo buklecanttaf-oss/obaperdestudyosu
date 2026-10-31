@@ -7,5 +7,7 @@
   {"id": "alu", "label": {"tr": "Alüminyum", "en": "Aluminium"}, "product": {"tr": "Jaluzi · Alüminyum", "en": "Venetian blind · Aluminium"}, "noun": {"tr": "alüminyum jaluzi", "en": "aluminium blind"}, "light": "slat", "type": "jaluzi"},
   {"id": "truwood", "label": {"tr": "Truwood", "en": "Truwood"}, "product": {"tr": "Jaluzi · Truwood (PVC, ahşap görünümlü)", "en": "Venetian blind · Truwood (PVC, wood look)"}, "noun": {"tr": "Truwood jaluzi", "en": "Truwood blind"}, "light": "slat", "type": "jaluzi"},
   {"id": "dkpvc", "label": {"tr": "PVC", "en": "PVC"}, "product": {"tr": "Dikey perde · PVC", "en": "Vertical blind · PVC"}, "noun": {"tr": "dikey perde", "en": "vertical blind"}, "light": "louver", "type": "dikey"},
-  {"id": "plise", "label": {"tr": "Plise", "en": "Pleated"}, "product": {"tr": "Plise perde", "en": "Pleated blind"}, "noun": {"tr": "plise", "en": "pleated"}, "light": "diffuse", "type": "plise"}
+  {"id": "plise", "label": {"tr": "Plise", "en": "Pleated"}, "product": {"tr": "Plise perde", "en": "Pleated blind"}, "noun": {"tr": "plise", "en": "pleated"}, "light": "diffuse", "type": "plise"},
+  {"id": "petek", "label": {"tr": "Petek", "en": "Honeycomb"}, "product": {"tr": "Petek (honeycomb) perde", "en": "Honeycomb blind"}, "noun": {"tr": "petek", "en": "honeycomb"}, "light": "diffuse", "type": "plise"},
+  {"id": "petekbo", "label": {"tr": "Petek blackout", "en": "Honeycomb blackout"}, "product": {"tr": "Petek (honeycomb) perde · Blackout", "en": "Honeycomb blind · Blackout"}, "noun": {"tr": "petek blackout", "en": "honeycomb blackout"}, "light": "opaque", "type": "plise"}
 ]

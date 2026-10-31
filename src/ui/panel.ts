@@ -99,7 +99,7 @@ export function buildSpec() {
     if (s.fr) rows.push([t('sp_fr'), tv(s.fr)]);
     if (s.ab) rows.push([t('sp_ab'), tv(s.ab)]);
     if (typeOf(s) === 'plise') { // pleated: fitted to the glass, cordless, top-down / bottom-up
-      if (s.pleat) rows.push([t('sp_pleat'), `${s.pleat} mm`]);
+      if (s.pleat) rows.push([t(s.cell ? 'sp_cell' : 'sp_pleat'), `${s.pleat} mm`]);
       if (s.wash) rows.push([t('sp_wash'), s.wash]);
       rows.push([t('sp_mech'), `${t('pl_mount')} · ${mname(MECH_COLORS[state.mcol])}`]);
     } else {

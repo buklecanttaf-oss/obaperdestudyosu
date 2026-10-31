@@ -11,6 +11,7 @@ import fabrics from './fabrics.json';
 import blinds from './blinds.json';
 import verticals from './verticals.json';
 import pleats from './pleats.json';
+import cells from './cells.json';
 import categories from './categories.json';
 import measured from './measured.json';
 
@@ -43,7 +44,8 @@ export interface Series {
   perforated?: boolean; blackout?: boolean;
   woodgrain?: boolean;            // aluminium printed with a wood pattern (the wood group always has grain)
   profile?: 'flat' | 'curved' | 'grooved'; // vertical louvers: cross-section
-  pleat?: number; wash?: string; // pleated: fold size (mm) and washing temperature (catalogue)
+  pleat?: number; wash?: string; cell?: boolean; // cell: honeycomb (double layer with air cells)
+  // pleated: fold size (mm) and washing temperature (catalogue)
   patterned?: boolean;            // printed / brushed pattern that runs along the louver (keep its detail)
   colors: Color[];
 }
@@ -52,7 +54,7 @@ export const CATEGORIES: Category[] = categories as Category[];
 export const CAT: Record<string, Category> = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 export const TYPES = [...new Set(CATEGORIES.map(c => c.type))];
 
-export const SERIES: Series[] = ([...fabrics, ...blinds, ...verticals, ...pleats] as any[]).map(s => ({
+export const SERIES: Series[] = ([...fabrics, ...blinds, ...verticals, ...pleats, ...cells] as any[]).map(s => ({
   // id: series key + code in lower-case letters and digits only (codes like "TRU X-300"; '-' separates token fields)
   ...s, colors: s.colors.map((c: any) => { const id = s.k + '-' + String(c.code).toLowerCase().replace(/[^a-z0-9]/g, ''); return { ...c, id, file: 'tex/' + id + '.jpg' }; }),
 }));

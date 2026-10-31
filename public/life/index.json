@@ -388,5 +388,21 @@
    "h": 686,
    "source": "Oba plise kataloğu s.8"
   }
+ ],
+ "petekbo:hcb16": [
+  {
+   "file": "life/honeycomb-16-blackout-p02.jpg",
+   "w": 761,
+   "h": 1600,
+   "source": "Oba honeycomb kataloğu s.2"
+  }
+ ],
+ "petekbo:hcb25": [
+  {
+   "file": "life/honeycomb-25-blackout-p04.jpg",
+   "w": 761,
+   "h": 1600,
+   "source": "Oba honeycomb kataloğu s.4"
+  }
  ]
 }
