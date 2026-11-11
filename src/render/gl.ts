@@ -64,6 +64,7 @@ uniform vec2 tileSize;
 uniform float alpha;         // fabric coverage (1 - see-through)
 uniform vec3 mul;            // front light, 0..1 per channel (calibrated as an sRGB factor)
 uniform float glowA;         // light through the fabric in front of the glass (0 = none)
+uniform float glowTex;       // 0: the transmitted light is even (seen from the room); 1: it comes through the yarns (seen from outside at night)
 uniform vec4 pane[2];        // glass panes (scene x0, y0, x1, y1)
 uniform vec3 glow[10];       // per pane, 5 colours top → bottom (0..1 sRGB)
 uniform vec2 span;           // fabric top and bottom (scene y)
@@ -135,10 +136,13 @@ void main() {
     shade *= (1.0 - ao.x * exp(-top / 9.0)) * (1.0 - ao.y * exp(-side / 5.0));
   }
   vec3 c = (fab * cover * shade + behind * (1.0 - cover)) * toLin(mul) + vec3(sp) * cover * toLin(mul);
+  // backlit from outside, the light comes through the yarns: lighter yarns glow more, the openings show the room instead
+  float yl = dot(fab, vec3(0.2126, 0.7152, 0.0722)), fl = max(dot(toLin(flatCol), vec3(0.2126, 0.7152, 0.0722)), 0.02);
+  float tw = mix(1.0, cover * clamp(yl / fl, 0.35, 1.9), glowTex);
   if (glowA > 0.0) for (int i = 0; i < 2; i++) {
     vec4 p = pane[i];
     if (scene.x >= p.x && scene.x <= p.z && scene.y >= max(p.y, span.x) && scene.y <= min(p.w, span.y))
-      c += toLin(glowAt(i, (scene.y - p.y) / (p.w - p.y))) * glowA; // transmitted light adds to the reflected
+      c += toLin(glowAt(i, (scene.y - p.y) / (p.w - p.y))) * glowA * tw; // transmitted light adds to the reflected
   }
   vec3 outc = cameraLook(toSrgb(shoulder(c)), dev) + grainAt(dev) * grain / 255.0 * alpha;
   if (edgeW > 0.0 && geoA > 0.0) { // fade into the scene over the side edges (A7)
@@ -228,7 +232,7 @@ function init() {
     canvas = document.createElement('canvas');
     gl = canvas.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false, alpha: true }) as WebGL2RenderingContext;
     if (!gl) return;
-    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao', 'edgeW']);
+    fab = program(FABRIC, ['tile', 'hasTile', 'flatCol', 'tileScale', 'tileSize', 'alpha', 'mul', 'glowA', 'glowTex', 'pane', 'glow', 'span', 'blurS', 'grain', 'geoA', 'geoBox', 'geoL', 'geoGain', 'relief', 'spec', 'ao', 'edgeW']);
     lay = program(LAYER, ['layer', 'size', 'blurS', 'grain']);
     sun = program(SUN, ['mask', 'sceneSize', 'sunCol', 'amount']);
     wal = program(WALL, ['maskA', 'maskB', 'mixT', 'ratio', 'sceneSize']);
@@ -281,7 +285,7 @@ function end(ctx: CanvasRenderingContext2D, dx0: number, dy0: number) {
 
 /* cloth shape: wave height (scene px), fabric box, light direction (unit), shading gain */
 export interface Geo { amp: number; x0: number; x1: number; top: number; bot: number; light: number[]; gain: number; relief: number; spec: number[]; ao: number[] }
-export interface Glow { a: number; panes: number[][]; stops: number[][][] } // stops: per pane 5 colours 0..255
+export interface Glow { a: number; panes: number[][]; stops: number[][][]; tex?: number } // stops: per pane 5 colours 0..255; tex: 1 = through the yarns
 
 /* Draw the fabric into ctx over the scene rectangle [x0,x1]×[y0,y1] (the caller has set the clip).
    pattern: the scene pattern (or null while it loads; flat colour is used). mul: front light 0..255 per channel.
@@ -304,7 +308,7 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   if (geo) { gl.uniform4f(u.geoBox, geo.x0, geo.x1, geo.top, geo.bot); gl.uniform3f(u.geoL, geo.light[0], geo.light[1], geo.light[2]); gl.uniform1f(u.geoGain, geo.gain);
     gl.uniform1f(u.relief, geo.relief); gl.uniform2f(u.spec, geo.spec[0], geo.spec[1]); gl.uniform2f(u.ao, geo.ao[0], geo.ao[1]); }
   gl.uniform1f(u.edgeW, geo && camera ? Math.max(1.5, 2.2 * camera.blur + 1) : 0);
-  gl.uniform1f(u.glowA, glow ? glow.a : 0);
+  gl.uniform1f(u.glowA, glow ? glow.a : 0); gl.uniform1f(u.glowTex, glow && glow.tex ? glow.tex : 0);
   if (glow) {
     gl.uniform4fv(u.pane, glow.panes.flat());
     gl.uniform3fv(u.glow, glow.stops.flat(2).map(v => Math.max(0, Math.min(255, v)) / 255));

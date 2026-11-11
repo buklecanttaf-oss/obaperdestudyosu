@@ -1,9 +1,9 @@
 /* Control wiring: buttons, sliders, dragging the blind, magnifier, play, share link. */
-import { state, box, save } from '../state';
+import { state, save, motorOn } from '../state';
 import { $, clamp, pressGroup } from '../util';
-import { i18n, t, mname, sname } from '../i18n';
-import { SERIES, CATEGORIES, typeOf, sampleById } from '../data/catalog';
-import { MECH_COLORS, cordColOk } from '../data/options';
+import { i18n, t, sname } from '../i18n';
+import { SERIES, CATEGORIES, typeOf } from '../data/catalog';
+import { cordColOk, CONTACT_EMAIL } from '../data/options';
 import { fabric } from '../light/fabric';
 import { product } from '../products';
 import { R } from '../render/context';
@@ -12,10 +12,10 @@ import { render } from '../render/scene';
 import { lens, renderLens, queueLens, setLens } from '../render/lens';
 import { drawLoupe } from '../render/backlit';
 import { applyStatic } from './text';
-import { buildPanel, buildSpec, buildMech, buildCord, buildBox, buildWall, selectAll, showControls } from './panel';
+import { buildPanel, buildSpec, buildMech, buildCord, buildWall, wallChip, selectAll, showControls } from './panel';
 import { bindCompare } from './compare';
 import { bindLife, buildLife } from './life';
-import { bindSize, buildSize, sizeText } from './size';
+import { bindSize, buildSize } from './size';
 import { token, applyToken, hash, SHARE_BASE, queueHash } from '../share';
 
 export function syncControls() {
@@ -23,6 +23,27 @@ export function syncControls() {
   $('tilt').value = state.tilt; $('ptop').value = Math.round(state.ptop * 100); pressGroup($('vside'), state.vside);
   pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
   $('cmpBtn').setAttribute('aria-pressed', String(state.cmp));
+}
+
+/* remote control of the motorised blind: the blind travels to fully up/open (0) or down/closed (1) at a steady pace until
+   it arrives or Stop is pressed. MOTOR_FULL_S is a demo pace (a real motor's speed depends on the model and the blind size). */
+const MOTOR_FULL_S = 7;
+const motor = { target: -1, last: 0 };
+function motorTick(ts: number) {
+  if (motor.target < 0) return;
+  if (!motorOn()) { motorStop(); return; } // switched to a product without a motor
+  const dt = motor.last ? Math.min(0.1, (ts - motor.last) / 1000) : 0; motor.last = ts;
+  const d = motor.target - state.blind, step = dt / MOTOR_FULL_S;
+  state.blind = Math.abs(d) <= step ? motor.target : state.blind + Math.sign(d) * step;
+  $('blind').value = Math.round(state.blind * 100);
+  render();
+  if (state.blind === motor.target) { motorStop(); save(); return; }
+  requestAnimationFrame(motorTick);
+}
+export function motorStop() { if (motor.target >= 0) { motor.target = -1; queueHash(); } }
+function motorGo(target: number) {
+  const running = motor.target >= 0; motor.target = target; motor.last = 0;
+  if (!running) requestAnimationFrame(motorTick);
 }
 
 let playing = false, last = 0;
@@ -44,6 +65,18 @@ export function bindEvents() {
     try { navigator.clipboard.writeText(url).then(() => { msg.textContent = t('copied'); }, fail); } catch (e) { fail(); }
   });
 
+  // "Contact us": a mail to Oba with what is on screen (the spec table, the size if given) and a link to this exact view
+  $('contactBtn').addEventListener('click', () => {
+    const rows = (el: HTMLElement | null) => el ? [...el.querySelectorAll('tr')].map(r => [...r.children].map(c => (c.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(': ')).filter(Boolean) : [];
+    const f = fabric(), name = `${sname(f.s)} ${f.c.code}`; // the spec table may sit in a closed <details>: textContent, not innerText
+    const size = rows($('sizeRes').querySelector('table'));
+    const body = [t('mailHi'), '', name, ...rows($('spec')).map(r => '- ' + r),
+      ...(size.length ? ['', t('mailSize') + ':', ...size.map(r => '- ' + r)] : []),
+      '', t('mailLink'), SHARE_BASE() + '#' + token(), '', t('mailBye')].join('\n');
+    const url = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('mailSubj', { name }))}&body=${encodeURIComponent(body)}`;
+    (window as any).__obaMail = url; // for checks from the console
+    location.href = url;
+  });
   $('lang').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || b.dataset.v === i18n.lang) return; i18n.lang = b.dataset.v; applyStatic(); buildPanel(); render(); save();
     $('play').setAttribute('aria-label', t(playing ? 'pause' : 'play')); });
   $('ptype').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
@@ -60,7 +93,11 @@ export function bindEvents() {
   $('series').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.series = +b.dataset.i; state.color = 0; selectAll(); });
   $('swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.color = +b.dataset.i; [...$('swatches').children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === state.color))); buildSpec(); buildLife(); buildSize(); render(); drawLoupe(); save(); });
   $('hour').addEventListener('input', ev => { state.hour = +ev.target.value; render(); });
-  $('blind').addEventListener('input', ev => { state.blind = ev.target.value / 100; render(); });
+  $('blind').addEventListener('input', ev => { motorStop(); state.blind = ev.target.value / 100; render(); });
+  $('motor').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.motor = b.dataset.v === '1'; if (!state.motor) motorStop();
+    buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
+  $('remote').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !motorOn()) return;
+    if (b.dataset.v === 'stop') motorStop(); else motorGo(+b.dataset.v); });
   for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false], ['mech', 'mech', false]] as [string, string, boolean][]) {
     $(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[key] = num ? +b.dataset.v : b.dataset.v; pressGroup($(id), b.dataset.v);
       if (key === 'lit') drawLoupe(); else { if (key === 'mech') { buildSpec(); showControls(); save(); } render(); } });
@@ -71,21 +108,15 @@ export function bindEvents() {
   $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; buildCord(); buildSpec(); render(); save(); });
   $('vside').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.vside = b.dataset.v; pressGroup($('vside'), state.vside); buildSpec(); render(); save(); });
   $('wallc').addEventListener('click', ev => { const b = ev.target.closest('button[data-hex]'); if (!b) return; state.wall = b.dataset.hex; buildWall(); render(); save(); });
-  $('wallc').addEventListener('input', ev => { if (ev.target.id !== 'wallPick') return; state.wall = ev.target.value; render(); save(); }); // live while dragging
+  $('wallc').addEventListener('input', ev => { if (ev.target.id !== 'wallPick') return; state.wall = ev.target.value; wallChip(); render(); save(); }); // live while dragging
   $('wallc').addEventListener('change', ev => { if (ev.target.id === 'wallPick') buildWall(); });
   $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; buildMech(); showControls(); buildSpec(); render(); save(); });
   $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
-  $('addSample').addEventListener('click', () => { const id = fabric().c.id; if (!box.samples.includes(id) && box.samples.length < 3) box.samples.push(id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });
-  $('box3').addEventListener('click', ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; box.samples = box.samples.filter(x => x !== b.dataset.id); $('sentMsg').hidden = true; buildBox(); buildSpec(); });
-  $('sendSample').addEventListener('click', () => { const names = box.samples.map(id => { const x = sampleById(id); return sname(x.s) + ' ' + x.c.code; }).join(', ');
-    // the mechanism belongs to roller blinds; a box of venetian slat colours only lists the colours
-    const roller = box.samples.some(id => typeOf(sampleById(id).s) === 'stor');
-    const m = $('sentMsg'); m.textContent = roller ? t('sent', { names, mech: t(state.mech === 'kaset' ? 'kaset' : 'kasasiz').toLowerCase(), mcol: mname(MECH_COLORS[state.mcol]).toLowerCase() }) : t('sentSlats', { names }); if (sizeText()) m.textContent += t('sentSize', { size: sizeText() }); m.hidden = false; });
 
   let dragging = false;
   function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const V = R.view, y = V.y + (ev.clientY - r.top) / r.height * V.h, x = V.x + (ev.clientX - r.left) / r.width * V.w;
-    product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); $('ptop').value = Math.round(state.ptop * 100); render(); }
+    motorStop(); product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); $('ptop').value = Math.round(state.ptop * 100); render(); }
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;
     if (lens.on) { lensFromEvent(ev); return; }
@@ -98,6 +129,9 @@ export function bindEvents() {
   cv.addEventListener('pointerleave', ev => { if (lens.on && ev.pointerType !== 'touch') { lens.pos = null; renderLens(); } });
   cv.addEventListener('wheel', ev => { if (!lens.on) return; ev.preventDefault(); lens.zoom = clamp(lens.zoom + (ev.deltaY < 0 ? 1 : -1), 2, 10); queueLens(); }, { passive: false });
   $('lensBtn').addEventListener('click', () => setLens(!lens.on));
+  // the wall colour popover closes on a click elsewhere or Escape
+  document.addEventListener('click', ev => { const p = $('wallPop') as HTMLDetailsElement; if (p.open && !p.contains(ev.target as Node)) p.open = false; });
+  document.addEventListener('keydown', ev => { const p = $('wallPop') as HTMLDetailsElement; if (ev.key === 'Escape' && p.open) { p.open = false; p.querySelector('summary')?.focus(); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && lens.on) setLens(false); });
 
   $('play').addEventListener('click', () => { playing = !playing; last = 0; $('play').setAttribute('aria-label', t(playing ? 'pause' : 'play'));

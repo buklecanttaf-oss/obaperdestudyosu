@@ -6,12 +6,12 @@
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
-import { state } from '../state';
+import { state, motorOn } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
-import { sunRects, wallBounce, shadowBand } from '../render/room';
+import { sunRects, wallBounce, shadowBand, glassReflection } from '../render/room';
 import { layered } from '../render/layer';
 import { slatPattern } from '../render/slatTexture';
-import { mechColor } from '../render/mechanism';
+import { mechColor, drawMotorHead } from '../render/mechanism';
 import { LOUVER_PITCH_RATIO, openAt, rad } from '../light/slats';
 import type { Fabric } from '../light/fabric';
 import type { Series } from '../data/catalog';
@@ -136,7 +136,7 @@ const Xm = (x: number) => (x - SCENE.floor.cx) / PXM; // metres across the windo
 
 export const vertical: ProductRenderer = {
   id: 'dikey',
-  controls: ['mcol', 'vside', 'blind', 'tilt'],
+  controls: () => ['mcol', 'vside', 'motor', ...(state.motor ? ['remote'] : []), 'blind', 'tilt'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;
@@ -164,7 +164,7 @@ export const vertical: ProductRenderer = {
     layered(FAB.x0 - 40, CAS.y0 - 10, FAB.x1 + 40, FAB.bot + 10, () => {
       drawLouvers(f, G, L, roomPsi, y => y, false);
       shadowBand(Math.min(...G.xs, G.stack[0]) - 20, Math.max(...G.xs, G.stack[1]) + 20, CAS.y0 + RAIL_MM * MM, 18, 0.15 * (1 - dim * 0.5)); // A6: the rail shades the louvers' tops
-      drawRail(L); drawControls(f, G, L);
+      drawRail(L); if (motorOn()) drawMotorHead(G.left ? FAB.x0 - 10 : FAB.x1 + 10, CAS.y0, RAIL_MM * MM, mechColor().map((v, i) => v * L.mul[i]) as RGB, G.left); else drawControls(f, G, L);
     });
     wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * covered); // A6
     return { P, pb };
@@ -180,7 +180,7 @@ export const vertical: ProductRenderer = {
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     const L: Look = { mul: out, near: 1, far: 0.82, sky: (1 - day) * 0.18 * (1 - (f.open0 ?? 0)), edge: out[1], night: day < 0.5 };
     layered(XPANES[0][0] - 4, XPANES[0][1] - 4, XPANES[1][2] + 4, XPANES[0][3] + 4, () => drawLouvers(f, G, L, () => 0, yMap, true));
-    if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
+    if (day > 0.02) glassReflection(day);
     ctx.restore();
     // closed at night: less warm light spills onto the facade
     const shut = covered * (1 - (f.open0 ?? 0)) * 0.6;

@@ -15,16 +15,22 @@ import { applyStatic } from './ui/text';
 import { buildCats, buildPanel } from './ui/panel';
 import { bindEvents, syncControls } from './ui/events';
 import { applyToken, hash } from './share';
+import { initTheme, initLenses } from './ui/glass';
+import { initIntro } from './ui/intro';
 
 buildCats();
 bindEvents();
 
 try { const l = localStorage.getItem('oba-lang'); if (l === 'tr' || l === 'en') i18n.lang = l; else i18n.lang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch (e) { }
-if (location.hash.length > 1 && applyToken(location.hash)) hash.last = location.hash.slice(1);
+let shared = false;
+if (location.hash.length > 1 && applyToken(location.hash)) { hash.last = location.hash.slice(1); shared = true; }
+// the intro shows on the first visit only, and never over a shared studio link
+let seen = false; try { seen = localStorage.getItem('oba-intro') === '1'; } catch (e) { }
 applyStatic(); syncControls();
 new ResizeObserver(() => { sizeCanvas(); render(); }).observe($('box'));
 new ResizeObserver(() => drawLoupe()).observe(loupeCanvas);
 sizeCanvas(); buildPanel();
+initTheme(); initLenses(); initIntro(!shared && !seen);
 /* scene photos (REALISM.md A8): the size the screen needs (1280 or 2528 px wide), AVIF, else WebP, else the old JPEG */
 const needPx = R.cv.width / (R.view.w / W);
 const size = needPx <= 1280 ? 1280 : 2528;

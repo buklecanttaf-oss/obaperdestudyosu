@@ -104,11 +104,16 @@ function caption(e: Sun, f: Fabric, r: any) {
 
 export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('hudTime').textContent = fmtH(state.hour);
+  $('hour').classList.toggle('night', e.alt < -3); // the ribbon's glass knob shows the moon after dusk
   $('hourVal').textContent = fmtH(state.hour);
   $('hudInfo').textContent = t('hud', { dir: t('d' + state.facade), season: t(state.season), weather: t(state.weather).toLowerCase() });
   $('blindVal').textContent = pct(Math.round(state.blind * 100));
   $('tiltVal').textContent = Math.round(state.tilt) + '°';
   $('ptopVal').textContent = pct(Math.round(state.ptop * 100));
+  // filled part of the slider tracks (CSS --fill), from the state so a drag on the scene or the remote moves it too
+  $('blind').style.setProperty('--fill', state.blind * 100 + '%');
+  $('ptop').style.setProperty('--fill', state.ptop / 0.95 * 100 + '%');
+  $('tilt').style.setProperty('--fill', (state.tilt + 80) / 160 * 100 + '%');
   let s = caption(e, fA, rA);
   if (fB) { const nA = `${sname(fA.s)} ${fA.c.code}`, nB = `${sname(fB.s)} ${fB.c.code}`;
     s += i18n.lang === 'en'
@@ -124,6 +129,8 @@ export function applyStatic() {
   document.documentElement.lang = i18n.lang;
   document.querySelectorAll<HTMLElement>('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll<HTMLElement>('[data-ia]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.ia)); });
-  pressGroup($('lang'), i18n.lang);
+  document.querySelectorAll<HTMLElement>('[data-it]').forEach(el => { el.title = t(el.dataset.it); }); // tooltips
+  document.querySelectorAll<HTMLElement>('.langseg').forEach(el => pressGroup(el, i18n.lang));
+  document.dispatchEvent(new Event('oba:lang')); // texts built in code (intro) follow
   setHint();
 }

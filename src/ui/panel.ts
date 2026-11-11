@@ -1,8 +1,8 @@
-/* Right-hand panel: fabric group and series, swatches, spec table, meters, sample box. */
-import { state, box, save } from '../state';
+/* Right-hand panel: fabric group and series, swatches, spec table, meters. */
+import { state, save } from '../state';
 import { $, pressGroup, clamp } from '../util';
 import { i18n, I18N, t, pct, tv, mname, sname } from '../i18n';
-import { SERIES, CATEGORIES, CAT, typeOf, sampleById, isSlatLike } from '../data/catalog';
+import { SERIES, CATEGORIES, CAT, typeOf } from '../data/catalog';
 import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, cordColOk } from '../data/options';
 import { hasLadderChoice } from '../products/venetian';
 import { fabric } from '../light/fabric';
@@ -21,9 +21,9 @@ export function buildCats() {
 function buildType() {
   const type = typeOf(SERIES[state.series]);
   pressGroup($('ptype'), type);
-  for (const b of $('cat').children) b.hidden = CAT[b.dataset.v].type !== type;
+  for (const b of $('cat').querySelectorAll('button')) b.hidden = CAT[b.dataset.v].type !== type; // buttons only (the glass lens lives here too)
   // texts that name the product: use the "<key>_<type>" variant when there is one
-  for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab']]) {
+  for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab'], ['rmUpT', 'rm_up'], ['rmDownT', 'rm_down']]) {
     const k = I18N.tr[key + '_' + type] !== undefined ? key + '_' + type : key; $(id).dataset.i = k; $(id).textContent = t(k); }
   setHint();
 }
@@ -46,6 +46,7 @@ export function buildCord() {
     + `<span class="mname">${i18n.lang === 'en' ? CORD_COLORS[state.ccol].en : CORD_COLORS[state.ccol].name}</span>`;
 }
 function cordText() { const c = CORD_COLORS[state.ccol]; return `${t('cord_' + state.cord)} · ${i18n.lang === 'en' ? c.en : c.name}`; }
+const opText = () => t(state.motor ? 'op_motorSpec' : 'op_manualSpec');
 function buildLadder() {
   pressGroup($('ladder'), state.ladder);
   const nm = (c: { name: string; en: string }) => i18n.lang === 'en' ? c.en : c.name;
@@ -58,10 +59,13 @@ export function buildWall() {
   $('wallc').innerHTML = WALL_COLORS.map(c => `<button data-hex="${c.hex}" class="${c.hex ? '' : 'orig'}" aria-pressed="${c.hex === state.wall}" aria-label="${nm(c)}" title="${nm(c)}"${c.hex ? ` style="background:${c.hex}"` : ''}></button>`).join('')
     + `<label class="wpick" aria-pressed="${!preset}" title="${t('wallPick')}"><input type="color" id="wallPick" value="${state.wall || '#e6e1d8'}" aria-label="${t('wallPick')}"></label>`
     + `<span class="mname">${preset ? nm(preset) : t('wallCustom') + ' ' + state.wall}</span>`;
+  wallChip();
 }
+/* the wall colour shown on the closed "Wall colour" button above the scene */
+export function wallChip() { const ch = $('wallChip'); ch.className = 'wallchip' + (state.wall ? '' : ' orig'); ch.style.background = state.wall || ''; }
 export function buildMech() {
   $('mcol').innerHTML = MECH_COLORS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
-  pressGroup($('mech'), state.mech);
+  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0');
   buildCord(); buildLadder(); buildWall(); pressGroup($('vside'), state.vside);
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
@@ -69,6 +73,7 @@ function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const width = c.width !== undefined ? c.width : s.width; if (width) rows.push([t('sp_width'), tv(width)]);
   if (s.stack) rows.push([t('sp_stack'), s.stack.map(([d, h]) => t('stackRow', { d: String(d), s: String(h) })).join('<br>')]);
   rows.push([t('sp_mech'), `${t('kaset')} · ${mname(MECH_COLORS[state.mcol])}`]); // venetian blinds always have a cassette
+  rows.push([t('motorLab'), opText()]);
   if (hasLadderChoice(s)) { const tc = TAPE_COLORS[state.lcol];
     rows.push([t('ladderLab'), state.ladder === 'bant' ? `${t('ladder_bant')} · ${i18n.lang === 'en' ? tc.en : tc.name}` : t('ladder_ip')]); }
   rows.push([t('sp_tilt'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]);
@@ -77,7 +82,7 @@ function slatRows(f: ReturnType<typeof fabric>, est: string) {
 function louverRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c;
   return [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_series'), sname(s)], [t('sp_color'), c.code], [t('sp_louver'), `${s.slat} mm`],
-    [t('sp_rail'), `${t('rail_open')} · ${mname(MECH_COLORS[state.mcol])}`], [t('vsideLab'), t('vside_' + state.vside)],
+    [t('sp_rail'), `${t('rail_open')} · ${mname(MECH_COLORS[state.mcol])}`], [t('vsideLab'), t('vside_' + state.vside)], [t('motorLab'), opText()],
     [t('tiltLab_dikey'), `${Math.round(state.tilt)}°`], [t('sp_ltNow'), '≈ ' + pct(Math.round(f.Tv * 100)) + est]];
 }
 export function buildSpec() {
@@ -104,7 +109,7 @@ export function buildSpec() {
       rows.push([t('sp_mech'), `${t('pl_mount')} · ${mname(MECH_COLORS[state.mcol])}`]);
     } else {
       rows.push([t('sp_mech'), `${t(state.mech === 'kaset' ? 'kaset' : 'kasasiz')} · ${mname(MECH_COLORS[state.mcol])}`]);
-      rows.push([t('cordLab'), cordText()]);
+      rows.push(state.motor ? [t('motorLab'), opText()] : [t('cordLab'), cordText()]);
     }
   }
   $('spec').innerHTML = rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
@@ -112,16 +117,7 @@ export function buildSpec() {
   const tag = $('sideTag'); tag.hidden = !state.cmp; tag.className = 'sidetag ' + state.side.toLowerCase(); tag.textContent = t(state.side === 'A' ? 'sideA' : 'sideB');
   const M: [string, number, string | null][] = [['m_view', f.view, null], ['m_light', clamp(f.Tv / 0.36), lightPct(f)], ['m_glare', f.glare, null], ['m_pday', f.privDay, null], ['m_pnight', f.privNight, null]];
   $('meters').innerHTML = M.map(m => `<div class="meter"><span>${t(m[0])}</span><b>${m[2] || word(m[1])}</b><div class="bar"><i style="width:${Math.round(m[1] * 100)}%"></i></div></div>`).join('');
-  const samples = box.samples;
-  $('addSample').disabled = samples.includes(f.c.id) || samples.length >= 3;
-  $('addSample').textContent = samples.includes(f.c.id) ? t('inBox') : samples.length >= 3 ? t('full') : t(isSlatLike(f.model) ? 'addColor' : 'add');
-}
-export function buildBox() {
-  const samples = box.samples;
-  $('box3').innerHTML = samples.length ? samples.map(id => { const x = sampleById(id); if (!x) return ''; return `<span class="chip"><i style="background-image:url('${x.c.file}')"></i>${sname(x.s)} ${x.c.code}<button data-id="${id}" aria-label="${sname(x.s)} ${x.c.code} ${t('remove')}">×</button></span>`; }).join('') : `<span class="note">${t('boxEmpty')}</span>`;
-  $('sendSample').disabled = samples.length === 0;
-  try { localStorage.setItem('oba-numune', JSON.stringify(samples)); } catch (e) { }
 }
 
-export function buildPanel() { pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildBox(); buildLife(); buildSize(); drawLoupe(); }
+export function buildPanel() { pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildLife(); buildSize(); drawLoupe(); }
 export function selectAll() { buildPanel(); render(); save(); }

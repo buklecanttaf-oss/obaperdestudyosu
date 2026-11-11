@@ -1,6 +1,6 @@
 /* The single global state. sel.A / sel.B are the two selections (fabric or slat colour); `series` / `color` point
    at the side being edited. The product type of a side follows from its selection (CAT[series.cat].type). */
-import { SERIES } from './data/catalog';
+import { SERIES, typeOf } from './data/catalog';
 import { MECH_COLORS, TAPE_COLORS } from './data/options';
 import { i18n } from './i18n';
 
@@ -9,6 +9,7 @@ export const state = {
   hour: 15.5, facade: 270, season: 'yaz', weather: 'acik', blind: 0.55, view: 'in', lit: 'front', mech: 'kaset', mcol: 1, cord: 'pz', ccol: 0,
   tilt: 25, // venetian slat angle, degrees (> 0: room-side edge down)
   ladder: 'ip', lcol: 0, // venetian ladder: 'ip' thin cord | 'bant' fabric tape; tape colour (TAPE_COLORS)
+  motor: false, // motorised (D'elite): no chain/cord, a motor head on the headrail, moved by the remote (roller, venetian, vertical)
   vside: 'sol', // vertical blind: side the louvers stack on ('sol' left | 'sag' right)
   win: { w: 0, h: 0, mount: 'dis' as 'dis' | 'ic' }, // window size in cm (0 = not given) and mounting
   wall: '', // wall colour '#rrggbb', '' = the photo's own
@@ -26,21 +27,23 @@ try {
   if (s && (s.mech === 'kaset' || s.mech === 'acik')) state.mech = s.mech;
   if (s && typeof s.tilt === 'number' && s.tilt >= -80 && s.tilt <= 80) state.tilt = s.tilt;
   if (s && (s.ladder === 'ip' || s.ladder === 'bant') && typeof s.lcol === 'number' && TAPE_COLORS[s.lcol]) { state.ladder = s.ladder; state.lcol = s.lcol; }
+  if (s && typeof s.motor === 'boolean') state.motor = s.motor;
   if (s && (s.vside === 'sol' || s.vside === 'sag')) state.vside = s.vside;
   if (s && typeof s.ptop === 'number' && s.ptop >= 0 && s.ptop < 1) state.ptop = s.ptop;
   if (s && typeof s.wall === 'string' && /^(#[0-9a-f]{6})?$/i.test(s.wall)) state.wall = s.wall;
   if (s && s.win && +s.win.w >= 0 && +s.win.h >= 0 && (s.win.mount === 'dis' || s.win.mount === 'ic')) state.win = { w: +s.win.w | 0, h: +s.win.h | 0, mount: s.win.mount };
 } catch (e) { }
 
-/* sample box (max 3 fabric ids) */
-export const box = { samples: [] as string[] };
-try { box.samples = JSON.parse(localStorage.getItem('oba-numune') || '[]').filter(x => typeof x === 'string').slice(0, 3); } catch (e) { }
+
+/* products that can be motorised (Oba lists no types; the user chose roller, venetian and vertical) */
+export const MOTOR_TYPES = ['stor', 'jaluzi', 'dikey'];
+export const motorOn = () => state.motor && MOTOR_TYPES.includes(typeOf(SERIES[state.series]));
 
 export function withSide<T>(side: 'A' | 'B', fn: () => T): T { const keep = state.side; state.side = side; try { return fn(); } finally { state.side = keep; } }
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, win: state.win, wall: state.wall, ptop: state.ptop }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, win: state.win, wall: state.wall, ptop: state.ptop }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

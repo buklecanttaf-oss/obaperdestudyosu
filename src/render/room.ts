@@ -2,8 +2,9 @@
    light leaking round an opaque fabric. */
 import { R, blurC, blurX, patchC, patchX } from './context';
 import { glSun } from './gl';
-import { W, H, FAB, PANES, SCENE, projF, type Rect } from '../data/scene';
-import { clamp, css, type RGB } from '../util';
+import { W, H, FAB, PANES, XPANES, SCENE, projF, type Rect } from '../data/scene';
+import { clamp, css, mix, sstep, type RGB } from '../util';
+import { state } from '../state';
 import type { Sun, Blend } from '../light/sun';
 
 export function drawBlend(pb: number, keyA: string, keyB: string) {
@@ -163,5 +164,62 @@ export function wallBounce(rgb: RGB, amount: number) {
   const g = ctx.createRadialGradient(cx, y1 + 40, 120, cx, y1 + 40, (x1 - x0) * 0.85);
   g.addColorStop(0, css(rgb, a)); g.addColorStop(1, css(rgb, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.fill('evenodd');
+  ctx.restore();
+}
+
+/* outside view by day: the sky and garden mirrored in the glass, laid over the blind behind it. A third of the photo's
+   glass is enough: more than that also brings back the photo's dark room and buries a light blind that the sun is
+   lighting from the outside (which reads clearly through real glass). Over bare glass it changes nothing (same photo). */
+export function glassReflection(day: number) {
+  const ctx = R.ctx; ctx.globalAlpha = 0.32 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1;
+}
+
+/* The facade by hour (outside view). There are two facade photos only (day, night), so the hour lives here: the day
+   photo is taken as the wall in shade (soft sky light); on top of it
+   - the light level and colour of the sky: dimmer, bluer and finally dusky as the sun nears the horizon, a warm cast in
+     the golden hour, so morning, midday, evening and dusk no longer look alike;
+   - direct sun when it stands in front of this facade on a clear day: warm light on the wall, the eave's shadow on its
+     top edge (deeper the higher the sun) and the window reveal's shadow on the sun side of the frame.
+   The glass is left out: the blind and the room behind it are the product's to draw. Photo lines (scene px, measured):
+   sky above 172, eave 172..205, wall to 1370, garden below. */
+const SKY_Y = 172, EAVE_Y = 205, GROUND_Y = 1370;
+export function facadeLight(e: Sun, day: number) {
+  if (day < 0.01) return;
+  const ctx = R.ctx, low = 1 - sstep(1, 28, e.alt), dusk = 1 - sstep(-4, 6, e.alt);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
+  for (const r of XPANES) ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+  ctx.clip('evenodd');
+  // sky light: level and colour (multiply, weighted by how much of the day photo is showing)
+  const lvl = 1 - 0.22 * low - 0.3 * dusk;
+  const amb = mix([255 * lvl, 255 * lvl, 255 * lvl], [255 * lvl, 228 * lvl, 196 * lvl], 0.55 * e.gold);
+  const ambDusk = mix(amb, [196, 196, 232].map(v => v * lvl), 0.6 * dusk);
+  ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = day;
+  ctx.fillStyle = css(ambDusk); ctx.fillRect(0, SKY_Y, W, H - SKY_Y);
+  // the sky band itself: warmer at the horizon side in the golden hour, deeper blue at dusk
+  ctx.fillStyle = css(mix(mix([255, 255, 255], [255, 214, 178], 0.7 * e.gold), [150, 160, 215], 0.7 * dusk)); ctx.fillRect(0, 0, W, SKY_Y);
+  const sun = e.direct * day;
+  if (sun > 0.01) {
+    // sunlit wall: warm light (soft-light: the pale render lifts and warms, the dark frame stays dark), strongest when the
+    // sun faces the wall
+    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 1;
+    ctx.fillStyle = css(e.sunCol, 0.85 * sun); ctx.fillRect(0, EAVE_Y, W, GROUND_Y - EAVE_Y);
+    ctx.fillStyle = css(e.sunCol, 0.6 * sun); ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    // the eave's shadow on the top of the wall: ≈0.35 m overhang, 426 px per m at the wall
+    ctx.globalCompositeOperation = 'multiply';
+    const depth = clamp(0.35 * Math.tan(e.alt * Math.PI / 180) / Math.max(0.2, Math.cos(e.rel * Math.PI / 180)), 0, 2.2) * 426;
+    const sh = ctx.createLinearGradient(0, EAVE_Y, 0, EAVE_Y + depth + 30);
+    sh.addColorStop(0, `rgba(150,158,182,${0.75 * sun})`); sh.addColorStop(depth / (depth + 30), `rgba(170,176,198,${0.6 * sun})`); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh; ctx.fillRect(0, EAVE_Y, W, depth + 30);
+    // the reveal: the frame stands ≈12 cm deep in the wall, so the sun-side edge of the opening throws a strip of shade
+    const side = Math.sign(e.rel) || 1, w = clamp(0.12 * Math.tan(Math.abs(e.rel) * Math.PI / 180), 0.01, 0.3) * 426;
+    const x0 = XPANES[0][0] - 18, x1 = XPANES[1][2] + 18, y0 = XPANES[0][1] - 18, y1 = XPANES[0][3] + 6;
+    ctx.fillStyle = `rgba(140,148,172,${0.55 * sun})`;
+    if (side > 0) ctx.fillRect(x0, y0, w, y1 - y0); else ctx.fillRect(x1 - w, y0, w, y1 - y0);
+    const top = clamp(0.12 * Math.tan(e.alt * Math.PI / 180), 0.01, 0.4) * 426; ctx.fillRect(x0, y0, x1 - x0, top);
+  } else if (state.weather !== 'bulutlu') {
+    // clear day, sun behind the house: the wall is in shade, a little cooler than the photo's flat light
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = day * (1 - dusk);
+    ctx.fillStyle = 'rgb(232,238,250)'; ctx.fillRect(0, EAVE_Y, W, H - EAVE_Y);
+  }
   ctx.restore();
 }

@@ -28,3 +28,6 @@ export const WALL_COLORS: WallColor[] = [
   { id: 'kum', name: 'Kum beji', en: 'Sand', hex: '#d8c6ab' }, { id: 'adacayi', name: 'Adaçayı', en: 'Sage', hex: '#b3bca3' },
   { id: 'tozmavi', name: 'Toz mavi', en: 'Dusty blue', hex: '#aebbc6' }, { id: 'kiremit', name: 'Kiremit', en: 'Terracotta', hex: '#b9795d' },
   { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#5b5e61' }];
+
+/* "Contact us" (studio panel) opens a mail to this address (confirmed by the user, November 2026). */
+export const CONTACT_EMAIL = 'info@obaperdesan.com.tr';

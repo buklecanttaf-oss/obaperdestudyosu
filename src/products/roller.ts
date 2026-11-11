@@ -2,17 +2,17 @@
 import type { ProductRenderer } from './types';
 import { R, glowC, glowX, blurC } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
-import { state } from '../state';
-import { clamp, css, mix, scale } from '../util';
+import { state, motorOn } from '../state';
+import { clamp, css, mix, scale, sstep, type RGB } from '../util';
 import { fabricLayer, clothGeo } from '../render/fabric';
-import { sunPatch, paneGlow, paneGlowStops, lightLeak, wallBounce, shadowBand } from '../render/room';
+import { sunPatch, paneGlow, paneGlowStops, lightLeak, wallBounce, shadowBand, glassReflection } from '../render/room';
 import { drawMechanism, drawRail, mechColor, fabricTop } from '../render/mechanism';
 import { drawChain } from '../render/cord';
 import { layered } from '../render/layer';
 
 export const roller: ProductRenderer = {
   id: 'stor',
-  controls: ['mech', 'mcol', 'cord', 'ccol', 'blind'],
+  controls: () => ['mech', 'mcol', 'motor', ...(state.motor ? ['remote'] : ['cord', 'ccol']), 'blind'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind;
@@ -87,7 +87,7 @@ export const roller: ProductRenderer = {
     layered(CAS.x0 - 30, CAS.y0 - 20, FAB.x1 + 40, Math.max(yb + 30, SCENE.chainBottom + 30), () => {
       if (layer) drawRail(yb, tint, k * (1 - dim * 0.8));
       drawMechanism(tint, k * (1 - dim * 0.8), c);
-      drawChain(topY, tint, k * (1 - dim * 0.8));
+      if (!motorOn()) drawChain(topY, tint, k * (1 - dim * 0.8));
     });
     return { P, pb };
   },
@@ -98,19 +98,34 @@ export const roller: ProductRenderer = {
     const ybIn = topIn + c * (FAB.bot - topIn);
     const frac = clamp((ybIn - PANES[0][1]) / (PANES[0][3] - PANES[0][1]));
     const Iin = (1 - day) * 0.88 + 0.15 * day;
-    const seeIn = f.blackout ? 0 : clamp(f.o * 13 * Iin / (Iin + 0.8 * day * (0.3 + f.L) + 0.02));
+    // how much of the room shows through: by day the bright outside wins; at night it is the openness against the
+    // light the yarns spread (a dark screen is very see-through at night, a light sheer stays hazy)
+    const diffuse = Math.max(0.005, f.Tv - f.o);
+    const seeDay = clamp(f.o * 13 * Iin / (Iin + 0.8 * day * (0.3 + f.L) + 0.02)), seeNight = clamp(f.o / (f.o + 0.3 * diffuse));
+    const seeIn = f.blackout ? 0 : f.model === 'diffuse' ? seeDay : seeNight + (seeDay - seeNight) * day;
     const y0 = XPANES[0][1], yb = y0 + frac * (XPANES[0][3] - y0);
-    const out = mix([60, 56, 62], [205, 205, 212], day), outL = out.map(v => Math.round(clamp(v * 1.2, 0, 255)));
-    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, undefined, clothGeo(f.s, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
+    // light on the fabric's outer face, through the glass: the same hour as the facade (facadeLight): brighter and warm
+    // when the sun reaches this side of the house, cooler in shade, dimmer and warmer towards sunset
+    const low = 1 - sstep(1, 28, e.alt), sunOn = e.direct * day;
+    const base = mix([60, 56, 62], mix([205, 205, 212], [178, 184, 200], 0.6 * low), day);
+    const out = mix(base, mix(base, e.sunCol as RGB, 0.35), sunOn).map(v => v * (1 + 0.18 * sunOn)), outL = out.map(v => Math.round(clamp(v * 1.2, 0, 255)));
+    // at night the room's light comes through the yarns (WebGL stage: in the same pass, following the weave)
+    const nightGlow = !f.blackout && day < 0.999 ? { a: clamp((1 - day) * (f.model === 'diffuse' ? 0.75 : 0.9 * clamp(0.35 + 2.4 * Math.max(0.005, f.Tv - f.o))) * Math.min(1.15, f.gk)),
+      panes: XPANES, stops: paneGlowStops(XPANES, f.c.rgb, true), tex: 1 } : undefined;
+    const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, nightGlow, clothGeo(f.s, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
     if (layer) {
       if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(outL); ctx.fillRect(0, 0, W, H); }
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${0.22 * day})`; ctx.fillRect(0, 0, W, H); // glass makes it a touch darker
       glowX.globalCompositeOperation = 'source-over'; glowX.globalAlpha = 1; glowX.drawImage(blurC, 0, 0, glowC.width, glowC.height);
       glowX.globalCompositeOperation = 'multiply'; glowX.fillStyle = css(f.c.rgb); glowX.fillRect(0, 0, glowC.width, glowC.height);
-      if (!f.blackout) {
+      if (!f.blackout && layer !== 'gl') { // 2D stage only: the glow is screened on afterwards
         ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp((1 - day) * 0.9 * Math.min(1.15, f.gk)); ctx.imageSmoothingEnabled = true;
         // a light-filtering fabric glows evenly; an open weave lets the blurred room show through
-        if (f.model === 'diffuse') paneGlow(XPANES, f.c.rgb, true); else ctx.drawImage(glowC, 0, 0, W, H);
+        // an open weave glows too, but as a soft even veil (light spread by the yarns carries no picture of the room), with
+        // only a hint of where the lamps are; its strength follows the light the yarns spread
+        if (f.model === 'diffuse') paneGlow(XPANES, f.c.rgb, true);
+        else { const k = clamp(0.35 + 2.4 * diffuse); ctx.globalAlpha = clamp((1 - day) * 0.45 * k); paneGlow(XPANES, f.c.rgb, true);
+          ctx.globalAlpha = clamp((1 - day) * 0.22 * k); ctx.drawImage(glowC, 0, 0, W, H); }
         ctx.globalAlpha = 1;
       }
       else if (day < 0.6) { // thin slits of warm light where the fabric meets the frame
@@ -118,7 +133,7 @@ export const roller: ProductRenderer = {
         for (const r of XPANES) { for (const [xe, dir] of [[r[0], 1], [r[2], -1]]) { const g = ctx.createLinearGradient(xe, 0, xe + dir * 18, 0); g.addColorStop(0, `rgba(255,205,150,${a})`); g.addColorStop(1, 'rgba(255,205,150,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(xe, xe + dir * 18), y0, 18, yb - y0); } }
       }
       // glass reflections back on top
-      if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
+      if (day > 0.02) glassReflection(day);
       ctx.restore();
       // blackout closed at night: the warm light spilling onto the facade and garden goes out too
       if (f.blackout && day < 0.9) {

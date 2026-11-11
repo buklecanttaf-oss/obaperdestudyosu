@@ -30,6 +30,7 @@ export function mirrorTile(im: HTMLImageElement, k: number) {
 }
 
 function stepDown(src: CanvasImageSource & { width: number; height: number }, tw: number, th: number) {
+  tw = Math.max(1, tw); th = Math.max(1, th); // never aim below one pixel: the halving loop would not end
   let c: any = src, w = src.width, h = src.height;
   while (w / 2 >= tw * 1.0001 && h / 2 >= th * 1.0001) { const n = document.createElement('canvas'); n.width = Math.round(w / 2); n.height = Math.round(h / 2);
     const x = n.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height); c = n; w = n.width; h = n.height; }

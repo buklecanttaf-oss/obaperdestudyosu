@@ -1,4 +1,4 @@
-# Oba Işık Stüdyosu — proje rehberi
+# Oba Deneyim Stüdyosu (eski adları Işık Stüdyosu, Perde Stüdyosu) — proje rehberi
 
 Bu dosya, bu projede çalışan yapay zekâ asistanı (Claude Code, Copilot, Cursor vb.) ve geliştiriciler içindir.
 Her oturumun başında okuyun. Kullanıcıyla Türkçe konuşun; kod, değişken ve dosya adları İngilizce/ASCII kalabilir.
@@ -32,7 +32,9 @@ modüllerine taşındı (§3); görünüm piksel piksel aynı kaldı. Sıradaki 
 - **Karşılaştırma modu**: sahne ikiye bölünür, sürüklenebilir ayraç, A/B kumaşı.
 - **TR/EN**: tüm arayüz, teknik tablo ve açıklamalar (`I18N` sözlüğü).
 - **Paylaşılabilir bağlantı**: tüm görünüm `#v1-...` token'ına yazılır, bağlantıdan aynen açılır.
-- **Numune kutusu** (en fazla 3 kumaş; canlıda form/back-end bağlanacak).
+- ~~Numune kutusu~~ kullanıcı isteğiyle KALDIRILDI (Kasım 2026). Yerine panelin sonunda **İletişime geç**: Oba'ya hazır bir
+  e-posta açar (mailto; ürün, teknik tablo, ölçü ve görünümün paylaşım bağlantısı). Adres `CONTACT_EMAIL` (`src/data/options.ts`):
+  info@obaperdesan.com.tr (kullanıcı doğruladı, Kasım 2026).
 - Mobil uyumlu, açık/koyu tema, `localStorage` yalnızca kişisel kolaylık için.
 
 ## 3. Dosya yapısı (şu an)
@@ -198,9 +200,44 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
 - `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
-- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}-w{en}x{boy}{d|i}` (merdiven; dikey perde toplanma yönü; pencere ölçüsü cm + montaj duvar/iç).
+- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}-w{en}x{boy}{d|i}-c{duvar}-p{üst%}-m{0|1}` (merdiven; dikey perde toplanma yönü; pencere ölçüsü cm + montaj duvar/iç; duvar rengi; plise üst kenar; motorlu).
   Bir tarafın ürün tipi seçili kumaş/lamel renginden çıkar (karşılaştırmada stor ile jaluzi yan yana olabilir).
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE()` sitenin açık olduğu adresi kullanır.
+
+### 4.9 Arayüz düzeni (Kasım 2026)
+- Ad: **Deneyim Stüdyosu** (Oba logosu + ad; iki dilde aynı, marka adı). Yazı tipi tek aile: Geist. Renk: sıva grisi zemin,
+  grafit yazı, Oba laciverti vurgu (`--accent`); tek sıcak renk `--sun`, yalnızca ışık şeridinde (saat kaydırıcısı).
+- Masaüstü: solda yapışkan sahne (`.stage`): üstte ortam çubuğu (bakış, yön, mevsim, hava, duvar rengi açılır kutusu),
+  sahne + ışık şeridi (`.viewer`), altında perde konumu/lamel açısı/kumanda (`.posrow`) ve açıklama. Sahne boyu
+  `--vw` ile ekran yüksekliğine sığdırılır. Sağda numaralı adımlar (Ürün → Kumaş → Mekanizma ve kullanım → Ölçü);
+  teknik tablo ve uygulama örnekleri açılır bölümlerde; numune kutusu + paylaşım panelin altında yapışkan (`.dock`).
+- ≤1080 px: tek, ortalanmış sütun; `.stage{display:contents}` sayesinde sahne sayfa boyunca üstte kalır (en fazla ~%52 ekran yüksekliği).
+- `data-i` öğelerinin metni JS ile değiştirildiği için bunlara simge eklenmez; ürün simgeleri CSS maskesi (`#ptype button::before`).
+- Kaydırıcı dolgusu CSS `--fill` değişkeniyle, `updateText()` içinde durumdan yazılır.
+
+### 4.10 Giriş sayfası ve sıvı cam (Kasım 2026)
+- Dış görünüm (Kasım 2026 düzeltmesi): camdaki yansıma `glassReflection()` (room.ts) ile perdenin üstüne %32 serilir
+  (%55 iken fotoğrafın karanlık odası da gelip perdeyi siliyordu). Gece açık dokular (tül/screen) odayı
+  `seeNight = o / (o + 0.3·dağınık)` kadar gösterir, üstüne yumuşak düz bir parlama (`paneGlow`) gelir; bulanık oda kopyası
+  yalnızca lamba izi için hafifçe. Petek blackout gece kenarlardan ince ışık sızdırır.
+- Dış cephe saatleri: yalnızca 2 cephe fotoğrafı var; saat `facadeLight()` (room.ts) ile verilir: gök ışığı seviyesi/rengi
+  (alçak güneş, altın saat, alacakaranlık), güneş cepheye vuruyorsa duvara soft-light sıcak ışık + saçak gölgesi
+  (≈0,35 m) + pencere kenarı gölgesi, güneş arkadaysa serin gölge. Ölçülen çizgiler: gök <172, saçak 172–205, duvar →1370.
+  `dayOut = sstep(-9, 9, alt)` (yaklaşık bir saatlik alacakaranlık). Stor kumaşının dış yüzü de aynı saate göre aydınlanır;
+  gece arkadan gelen ışık WebGL'de `Glow.tex = 1` ile ipliklerden geçer (kumaş dokusu parlar, açıklıklardan oda görünür).
+- `#intro` (index.html) + `src/ui/intro.ts` (Kasım 2026, 2. sürüm): solda büyük başlık + iki düğme, sağda "pencere kartı":
+  kart stüdyonun GERÇEK sahnesidir: giriş açıkken `#box` (tuval) karta taşınır (`showIntro`), stüdyoya geçerken geri
+  konur (`enterStudio`); kaydırıcı (`#hhour`, 06:00–22:45) doğrudan `state.hour`'u değiştirir, perde kartta da sürüklenir.
+  Hazır kareler (11 render) kaldırıldı: batı cephede sabah–öğleden sonra güneş içeri girmediği için kareler aynı görünüyordu.
+  Açılışta saat bir kez 08:00 → 17:30 kayar (güneş zemine gelir); arkadaki ışık (`--glow`) saate göre renk alır; perde modelleri bento ızgarası; lacivert kapanış paneli.
+  Düğmeler tek aile `.ibtn` (primary / glass / light). Logo yalnızca menüde (kullanıcı açılıştaki logoyu istemedi).
+  Yalnızca ilk ziyarette (`localStorage 'oba-intro'`); paylaşım bağlantısıyla gelene gösterilmez; "Perde bul" geri getirir.
+  Stüdyo `#studio` gizliyken `render()` çizmez (0 px tuval döngüye girerdi). "Kararsızım" kullanıcı isteğiyle kaldırıldı.
+- Kart görselleri `public/intro/*.webp` stüdyonun kendisiyle üretildi (17:00, batı, yaz; Leon 7120, AJ560, 702, Lantana 165).
+- `src/ui/glass.ts`: `.seg` seçicilerde ve menülerde kayan cam mercek (`.lens`, MutationObserver ile aria-pressed/aria-current izler),
+  tema anahtarı (`.themetg`, `data-theme`, `localStorage 'oba-theme'`). Saat topuzu gece `#hour.night` ile ay.
+- Dikkat: `.play` (oynat düğmesi) ve `.knob` (karşılaştırma ayracı) sınıf adları dolu; yeni öğelerde kullanmayın.
+  Bir seçici kutusunun çocuklarını gezerken `querySelectorAll('button')` kullanın (mercek de orada bir öğe).
 
 ## 5. Yeni kumaş/seri ekleme süreci
 
@@ -243,8 +280,12 @@ renkleri katalogda yok — gelince eklenecek.
   açı kontrolü, kumaş/PVC kanat seçenekleri.
 - **Tirajlı perde** — ray üzerinde yana çekilen kumaş, dalgalı/pileli döküm.
 - **Japon (panel) perde** — kayar paneller, panel sayısı ve konumu.
-- **Motorlu sistemler (D'elite)** — zinciri kaldır, motor başlığı, "uzaktan kumandayla in/çık" animasyonu,
-  zamanlayıcı/akıllı ev senaryoları ("güneş batıya geçince otomatik in"). Stor ve diğer tiplerle birleşir.
+- **Motorlu sistemler (D'elite)** — YAPILDI: `state.motor`, panelde "Kullanım: Manuel / Motorlu" (yalnızca stor, jaluzi,
+  dikey: `MOTOR_TYPES`, kullanıcı seçti; Oba hangi tiplerde olduğunu yazmıyor). Motorluda zincir/ip/çekme ipi çizilmez,
+  rayın ucunda motor başlığı (`drawMotorHead`, ≈55 mm genel ölçü, Oba çizimi değil; dikeyde toplanma tarafında),
+  kumanda ▲ ■ ▼ (dikeyde Aç/Dur/Kapat) perdeyi `MOTOR_FULL_S` = 7 sn'de (gösterim hızı, ürün verisi değil) taşır.
+  Akıllı senaryolar (zamanlayıcı, güneşe göre inme) kullanıcı isteğiyle EKLENMEDİ. Oba sitesindeki tek bilgi:
+  "uzaktan kumanda veya akıllı ev entegrasyonu", "yüksek ve geniş cam alanlarda kullanım kolaylığı".
 
 ### 6.3 Veri (Oba'dan gelecek — gelmeden uydurmayın, "tahmini" etiketini koruyun)
 - Laboratuvar ölçümlü ışık geçirgenliği / açıklık oranı (Tül, Düz, bazı Screen serileri şu an tahmini).

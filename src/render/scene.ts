@@ -1,3 +1,4 @@
+import { facadeLight } from './room';
 import { isSlatLike, typeOf } from '../data/catalog';
 /* Draw order: room photo → product (room dimming, sun patch, fabric, rail, headrail, chain).
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
@@ -33,6 +34,7 @@ function drawInside(e: Sun, f: Fabric) {
 function drawOutside(e: Sun, f: Fabric) {
   const day = e.dayOut;
   drawFacade(day);
+  facadeLight(e, day);
   camera(SCENE.outside.night, SCENE.outside.day, day > 0.001 ? day : 0);
   return product().drawOutside(e, f, day);
 }
@@ -41,6 +43,7 @@ export function drawScene(e: Sun, f: Fabric): any { return state.view === 'in' ?
 const cmpC = document.createElement('canvas'), cmpX = cmpC.getContext('2d') as CanvasRenderingContext2D;
 export function render() {
   if (!R.ready) return;
+  if (!R.cv.clientWidth) return; // studio hidden (intro on screen): nothing to draw, and a 0-px canvas would stall the texture scaling
   glState.uses = 0;
   const cv = R.cv;
   let ctx = R.ctx;

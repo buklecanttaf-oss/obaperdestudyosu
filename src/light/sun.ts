@@ -15,7 +15,7 @@ export function sunInfo(): Sun {
   let direct = (alt > 0 && Math.abs(rel) < 88) ? sstep(0, 8, alt) * Math.pow(Math.cos(rel * Math.PI / 180), 0.6) : 0;
   if (state.weather === 'bulutlu') direct = 0;
   const sunCol = mix(hex('#fff0d2'), hex('#ffa452'), clamp(gold * 1.2));
-  return { S, alt, az, rel, gold, direct, sunCol, dayOut: sstep(-6, 7, alt) };
+  return { S, alt, az, rel, gold, direct, sunCol, dayOut: sstep(-9, 9, alt) }; // outside: a dusk of about an hour, not a switch
 }
 
 /* which photos to blend at this hour */

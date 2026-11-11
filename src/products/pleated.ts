@@ -13,7 +13,7 @@ import { R } from '../render/context';
 import { W, H, CAS, FAB, PANES, XPANES, SCENE } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
-import { sunPatch, wallBounce, shadowBand } from '../render/room';
+import { sunPatch, wallBounce, shadowBand, glassReflection } from '../render/room';
 import { layered } from '../render/layer';
 import { mechColor } from '../render/mechanism';
 import type { Fabric } from '../light/fabric';
@@ -147,7 +147,15 @@ export const pleated: ProductRenderer = {
     layered(XPANES[0][0] - 4, X0[1] - 30, XPANES[1][2] + 4, X0[3] + 4, () => {
       for (const g of G) { cloth(f, g, L, true); profile(g.x0, g.x1, g.yt, PROF_MM * MM * 0.8, L, false); profile(g.x0, g.x1, g.yb - PROF_MM * MM * 0.8, PROF_MM * MM * 0.8, L, false); }
     });
-    if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
+    // a blackout fitted on the glass is still a few millimetres short of the frame: thin warm slits down both sides at night
+    if (f.blackout && day < 0.6) {
+      ctx.globalCompositeOperation = 'screen'; const a = (1 - day / 0.6) * 0.5, w = 12;
+      for (const g of G) for (const [xe, dir] of [[g.x0, 1], [g.x1, -1]] as [number, number][]) {
+        const gr = ctx.createLinearGradient(xe, 0, xe + dir * w, 0); gr.addColorStop(0, `rgba(255,205,150,${a})`); gr.addColorStop(1, 'rgba(255,205,150,0)');
+        ctx.fillStyle = gr; ctx.fillRect(Math.min(xe, xe + dir * w), g.yt, w, g.yb - g.yt); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (day > 0.02) glassReflection(day);
     ctx.restore();
     const shut = cov * (f.blackout ? 1 : 0.5); // a closed blackout puts the room's light out
     if (day < 0.9 && shut > 0.05) {

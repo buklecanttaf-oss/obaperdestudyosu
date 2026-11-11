@@ -7,10 +7,10 @@
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
-import { state } from '../state';
+import { state, motorOn } from '../state';
 import { clamp, css, mix, scale, hex, type RGB } from '../util';
 import { TAPE_COLORS } from '../data/options';
-import { sunPatch, sunBands, wallBounce, shadowBand } from '../render/room';
+import { sunPatch, sunBands, wallBounce, shadowBand, glassReflection } from '../render/room';
 import { slatPattern } from '../render/slatTexture';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawMechanism } from '../render/mechanism';
@@ -189,7 +189,7 @@ const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.
 export const venetian: ProductRenderer = {
   id: 'jaluzi',
   // always with a cassette (only its colour is chosen); wood and Truwood also choose the ladder
-  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'blind', 'tilt'],
+  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'motor', ...(state.motor ? ['remote'] : []), 'blind', 'tilt'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;
@@ -220,7 +220,7 @@ export const venetian: ProductRenderer = {
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, top: 1, under: 0.74 + 0.12 * P.lamp, sky: 0.16 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
     supersampled(FAB.x0 - 8, CAS.y0 - 4, FAB.x1 + 8, FAB.bot + 40, (o, kx, ky) => {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
-      drawControls(o, f, G, L, c);
+      if (!motorOn()) drawControls(o, f, G, L, c);
     });
     // A6: the cassette shades the top slats, light through the slats tints the wall, the rail shades the sill
     shadowBand(FAB.x0, FAB.x1, CAS.y1, 20, 0.16 * (1 - dim * 0.5));
@@ -244,7 +244,7 @@ export const venetian: ProductRenderer = {
     supersampled(XPANES[0][0] - 4, X0[1] - 40, XPANES[1][2] + 4, X0[3] + 10, (o, kx, ky) => {
       drawBlind(o, f, G, L, kx, ky, () => rad(4), yMap, true);
     });
-    if (day > 0.02) { ctx.globalAlpha = 0.55 * day; ctx.drawImage(R.photos[SCENE.outside.day], 0, 0, W, H); ctx.globalAlpha = 1; }
+    if (day > 0.02) glassReflection(day);
     ctx.restore();
     // closed at night: the warm light spilling onto the facade and garden goes down with it
     const shut = (1 - (f.open0 ?? 0)) * (f.s.blackout ? 1 : 0.6);
