@@ -35,7 +35,9 @@ for f in sorted(os.listdir(src)):
     a = flat(np.asarray(im).astype(np.float32)); h, w, _ = a.shape
     bw = w // 6; t = np.linspace(0, 1, bw)[None, :, None]
     a2 = a[:, : w - bw].copy(); a2[:, :bw] = a[:, w - bw :] * (1 - t) + a[:, :bw] * t; a = a2; w = a.shape[1]
-    rows = [np.roll(a, int(rng.integers(0, w)), axis=1) for _ in range(4)]
+    # catalogue strips are short: 4 shifted rows hide the repeat. A square scan (Oba's 10 × 10 cm scans) already is
+    # tall enough: 2 rows, so the tile is not 3× taller than it needs to be
+    rows = [np.roll(a, int(rng.integers(0, w)), axis=1) for _ in range(4 if h < w / 2 else 2)]
     ov = h // 4; T = rows[0]
     for r in rows[1:] + [rows[0]]:
         tt = np.linspace(0, 1, ov)[:, None, None]

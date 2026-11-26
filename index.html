@@ -129,6 +129,8 @@
             <input type="range" id="ptop" min="0" max="95" step="1" value="0"></div>
           <div class="field blindfield" data-ctl="blind"><label class="lab" for="blind"><span id="blindLabT" data-i="blindLab">Perde inik</span><span class="val" id="blindVal">%55</span></label>
             <input type="range" id="blind" min="0" max="100" step="1" value="55"></div>
+          <div class="field blindfield" data-ctl="bblind" hidden><label class="lab" for="bblind"><span data-i="bblindLab">Arka perde inik</span><span class="val" id="bblindVal">%0</span></label>
+            <input type="range" id="bblind" min="0" max="100" step="1" value="0"></div>
           <div class="field blindfield" data-ctl="tilt" hidden><label class="lab" for="tilt"><span id="tiltLabT" data-i="tiltLab">Lamel açısı</span><span class="val" id="tiltVal">25°</span></label>
             <input type="range" id="tilt" min="-80" max="80" step="1" value="25"></div>
           <div class="field" data-ctl="remote" hidden><span class="lab" data-i="remoteLab">Kumanda</span>
@@ -149,6 +151,10 @@
         </li>
         <li class="step">
           <h2 id="panelH" data-i="panelH">Kumaş</h2>
+          <div class="sidebox" id="layerBox" hidden>
+          <span class="lab" data-i="layerLab">Düzenlenen perde</span>
+          <div class="seg" id="layer"><button data-v="A" aria-pressed="true" data-i="layer_A">Ön perde (oda tarafı)</button><button data-v="K" aria-pressed="false" data-i="layer_K">Arka perde (cam tarafı)</button></div>
+        </div>
           <div class="seg catseg" id="cat"></div>
           <div class="series" id="series"></div>
           <div class="swatches" id="swatches"></div>
@@ -174,9 +180,17 @@
         </li>
         <li class="step">
           <h2 data-i="stepMech">Mekanizma ve kullanım</h2>
+          <figure class="detail" id="detailBox" hidden>
+            <canvas id="detailCv" data-ia="detailAria" aria-label="Seçili mekanizmanın yakın görünümü"></canvas>
+            <figcaption><b id="detailName"></b><span data-i="detailHint">Döndürmek için sürükleyin</span></figcaption>
+          </figure>
           <div class="fields">
           <div class="field" data-ctl="mech"><span class="lab" data-i="mechLab">Mekanizma</span>
             <div class="seg" id="mech"><button data-v="kaset" aria-pressed="true" data-i="kaset">Kasalı</button><button data-v="acik" aria-pressed="false" data-i="kasasiz">Kasasız</button></div></div>
+          <div class="field" data-ctl="kasa" hidden><span class="lab" data-i="kasaLab">Kasa modeli</span>
+            <div class="seg" id="kasa"><button data-v="5005" aria-pressed="false" data-i="kasa_5005">Küçük kare</button><button data-v="5010" aria-pressed="false" data-i="kasa_5010">Büyük kare</button><button data-v="5002" aria-pressed="false" data-i="kasa_5002">Küçük oval</button><button data-v="5001" aria-pressed="true" data-i="kasa_5001">Büyük oval</button></div></div>
+          <div class="field" data-ctl="kapak" hidden><span class="lab" data-i="kapakLab">Yan kapak</span>
+            <div class="seg" id="kapak"><button data-v="" aria-pressed="true" data-i="kapak_">Standart braket</button><button data-v="oval" aria-pressed="false" data-i="kapak_oval">Oval kapak</button><button data-v="kare" aria-pressed="false" data-i="kapak_kare">Kare kapak</button></div></div>
           <div class="field" data-ctl="mcol"><span class="lab" id="mcolLabT" data-i="mcolLab">Mekanizma rengi</span>
             <div class="mcol" id="mcol"></div></div>
           <div class="field" data-ctl="ladder" hidden><span class="lab" data-i="ladderLab">Merdiven</span>
@@ -185,6 +199,15 @@
             <div class="mcol" id="lcol"></div></div>
           <div class="field" data-ctl="vside" hidden><span class="lab" data-i="vsideLab">Toplanma yönü</span>
             <div class="seg" id="vside"><button data-v="sol" aria-pressed="true" data-i="vside_sol">Sola</button><button data-v="sag" aria-pressed="false" data-i="vside_sag">Sağa</button></div></div>
+          <div class="field" data-ctl="etek" hidden><span class="lab" data-i="etekLab">Etek çıtası</span>
+            <div class="seg" id="etek"><button data-v="2028" aria-pressed="true" data-i="etek_2028">Kare</button><button data-v="2037" aria-pressed="false" data-i="etek_2037">Yuvarlak</button></div></div>
+          <div class="field" data-ctl="dual" hidden><span class="lab" data-i="dualLab">Sistem</span>
+            <div class="seg" id="dual"><button data-v="0" aria-pressed="true" data-i="dual_0">Tek mekanizma</button><button data-v="1" aria-pressed="false" data-i="dual_1">Çift mekanizma</button></div></div>
+          <p class="note" data-ctl="bblind" hidden data-i="dualNote"></p>
+          <div class="field" data-ctl="ada" hidden><span class="lab" data-i="adaLab">Alınlık</span>
+            <div class="seg" id="ada"><button data-v="0" aria-pressed="true" data-i="ada_0">Yok</button><button data-v="1" aria-pressed="false" data-i="ada_1">Ada alınlık</button></div></div>
+          <div class="field" data-ctl="acol" hidden><span class="lab" data-i="acolLab">Alınlık rengi</span>
+            <div class="mcol" id="acol"></div></div>
           <div class="field" data-ctl="motor" hidden><span class="lab" data-i="motorLab">Kullanım</span>
             <div class="seg" id="motor"><button data-v="0" aria-pressed="true" data-i="op_manual">Manuel</button><button data-v="1" aria-pressed="false" data-i="op_motor">Motorlu</button></div></div>
           <div class="field" data-ctl="cord"><span class="lab" data-i="cordLab">Zincir / ip</span>

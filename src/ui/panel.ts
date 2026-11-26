@@ -1,9 +1,12 @@
 /* Right-hand panel: fabric group and series, swatches, spec table, meters. */
-import { state, save } from '../state';
+import { state, save, dualOn, frontCat, backCat } from '../state';
 import { $, pressGroup, clamp } from '../util';
 import { i18n, I18N, t, pct, tv, mname, sname } from '../i18n';
 import { SERIES, CATEGORIES, CAT, typeOf } from '../data/catalog';
-import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, cordColOk } from '../data/options';
+import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, VALANCE_COLORS, SIDE_CAPS, cordColOk } from '../data/options';
+import { valanceFor, valanceOn } from '../render/valance3d';
+import { updateDetail } from './detail3d';
+import { activeCassette, activeBar, mechChoices, fitMcol } from '../render/mechanism';
 import { hasLadderChoice } from '../products/venetian';
 import { fabric } from '../light/fabric';
 import { drawLoupe } from '../render/backlit';
@@ -21,10 +24,13 @@ export function buildCats() {
 function buildType() {
   const type = typeOf(SERIES[state.series]);
   pressGroup($('ptype'), type);
-  for (const b of $('cat').querySelectorAll('button')) b.hidden = CAT[b.dataset.v].type !== type; // buttons only (the glass lens lives here too)
+  // buttons only (the glass lens lives here too); a double roller blind: only the groups the edited layer takes
+  const fits = !dualOn() ? null : state.side === 'K' ? backCat : frontCat;
+  for (const b of $('cat').querySelectorAll('button')) b.hidden = CAT[b.dataset.v].type !== type || (!!fits && !fits(b.dataset.v));
   // texts that name the product: use the "<key>_<type>" variant when there is one
   for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab'], ['rmUpT', 'rm_up'], ['rmDownT', 'rm_down']]) {
-    const k = I18N.tr[key + '_' + type] !== undefined ? key + '_' + type : key; $(id).dataset.i = k; $(id).textContent = t(k); }
+    const v = dualOn() && I18N.tr[key + '_dual'] !== undefined ? 'dual' : type; // the double roller blind names its front layer
+    const k = I18N.tr[key + '_' + v] !== undefined ? key + '_' + v : key; $(id).dataset.i = k; $(id).textContent = t(k); }
   setHint();
 }
 /* controls of the product(s) on screen; the others are hidden */
@@ -38,7 +44,7 @@ function buildSeries() {
 }
 function buildSwatches() {
   const s = SERIES[state.series];
-  $('swatches').innerHTML = s.colors.map((c, i) => `<button class="sw" data-i="${i}" aria-pressed="${i === state.color}" aria-label="${sname(s)} ${c.code}"><i style="background-image:url('${c.file}');background-color:rgb(${c.rgb})"></i><small>${c.code}</small></button>`).join('');
+  $('swatches').innerHTML = s.colors.map((c, i) => `<button class="sw" data-i="${i}" aria-pressed="${i === state.color}" aria-label="${sname(s)} ${c.code}"><i style="background-image:url('${c.thumb}');background-color:rgb(${c.rgb})"></i><small>${c.code}</small></button>`).join('');
 }
 export function buildCord() {
   pressGroup($('cord'), state.cord);
@@ -64,9 +70,16 @@ export function buildWall() {
 /* the wall colour shown on the closed "Wall colour" button above the scene */
 export function wallChip() { const ch = $('wallChip'); ch.className = 'wallchip' + (state.wall ? '' : ' orig'); ch.style.background = state.wall || ''; }
 export function buildMech() {
-  $('mcol').innerHTML = MECH_COLORS.map((m, i) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
-  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0');
+  fitMcol(); // only the colours the catalogue offers for this model / product
+  const ok = mechChoices();
+  $('mcol').innerHTML = ok.map(i => [MECH_COLORS[i], i] as const).map(([m, i]) => `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
+  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('ada'), state.ada ? '1' : '0'); pressGroup($('kapak'), state.mech === 'kaset' ? '' : state.kapak); // a cassette has no side caps
+  // Ada valance colours (s.4): the wood finishes show their grain on the button
+  const ac = VALANCE_COLORS.map(id => MECH_COLORS.findIndex(m => m.id === id));
+  $('acol').innerHTML = ac.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.acol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.tex ? `url('${m.tex.replace('tex/', 'thumb/')}') center/cover` : m.hex}"></button>`; }).join('')
+    + `<span class="mname">${mname(MECH_COLORS[state.acol])}</span>`;
   buildCord(); buildLadder(); buildWall(); pressGroup($('vside'), state.vside);
+  updateDetail(); // the close-up follows every mechanism setting
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), c.name ? `${c.name} · ${c.code}` : c.code], [t('sp_slat'), `${s.slat} mm`]];
@@ -108,16 +121,30 @@ export function buildSpec() {
       if (s.wash) rows.push([t('sp_wash'), s.wash]);
       rows.push([t('sp_mech'), `${t('pl_mount')} · ${mname(MECH_COLORS[state.mcol])}`]);
     } else {
-      rows.push([t('sp_mech'), `${t(state.mech === 'kaset' ? 'kaset' : 'kasasiz')} · ${mname(MECH_COLORS[state.mcol])}`]);
+      const K = activeCassette(), nm = (x: { name: string; en: string }) => i18n.lang === 'en' ? x.en : x.name;
+      rows.push([t('sp_mech'), `${state.mech === 'kaset' ? `${nm(K)} (${t('sp_code')} ${K.id})` : t('kasasiz')} · ${mname(MECH_COLORS[state.mcol])}`]);
+      rows.push([t('sp_bar'), `${nm(activeBar())} (${t('sp_code')} ${activeBar().id})`]);
+      if (state.mech !== 'kaset' && state.kapak) { const C = SIDE_CAPS.find(c => c.id === state.kapak);
+        rows.push([t('sp_kapak'), t('kapakSpec', { name: nm(C), kind: t(dualOn() ? 'kapakCift' : 'kapakTek'), col: mname(MECH_COLORS[state.mcol]) }) + `<span class="est">${t('est')}</span>`]); }
+      if (dualOn()) { const nm = (side: 'A' | 'K') => { const x = state.sel[side], ss = SERIES[x.series]; return `${sname(ss)} ${ss.colors[x.color].code}`; };
+        rows.push([t('sp_dual'), t('dualSpec', { f: nm('A'), b: nm('K') }) + `<span class="est">${t('est')}</span>`]); }
       rows.push(state.motor ? [t('motorLab'), opText()] : [t('cordLab'), cordText()]);
     }
   }
+  const V = valanceFor(); if (V && valanceOn()) rows.push([t('sp_ada'), t('adaSpec', { name: V.name, col: mname(MECH_COLORS[state.acol]) })]);
   $('spec').innerHTML = rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
   $('selName').innerHTML = `${sname(s)}<em>${f.c.code}</em>`;
-  const tag = $('sideTag'); tag.hidden = !state.cmp; tag.className = 'sidetag ' + state.side.toLowerCase(); tag.textContent = t(state.side === 'A' ? 'sideA' : 'sideB');
+  updateDetail(); // the close-up shows the chosen fabric / slat too
+  const tag = $('sideTag'); tag.hidden = !state.cmp && !dualOn();
+  if (dualOn()) { tag.className = 'sidetag layer'; tag.textContent = t('layer_' + state.side); }
+  else { tag.className = 'sidetag ' + state.side.toLowerCase(); tag.textContent = t(state.side === 'A' ? 'sideA' : 'sideB'); }
   const M: [string, number, string | null][] = [['m_view', f.view, null], ['m_light', clamp(f.Tv / 0.36), lightPct(f)], ['m_glare', f.glare, null], ['m_pday', f.privDay, null], ['m_pnight', f.privNight, null]];
   $('meters').innerHTML = M.map(m => `<div class="meter"><span>${t(m[0])}</span><b>${m[2] || word(m[1])}</b><div class="bar"><i style="width:${Math.round(m[1] * 100)}%"></i></div></div>`).join('');
 }
 
-export function buildPanel() { pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildLife(); buildSize(); drawLoupe(); }
+export function buildPanel() {
+  if (state.side === 'K' && !dualOn()) state.side = 'A'; // the back layer is edited only while the double blind is on
+  pressGroup($('side'), state.side); $('sideBox').hidden = !state.cmp;
+  $('layerBox').hidden = !dualOn(); pressGroup($('layer'), state.side);
+  const cmp = $('cmpBtn') as HTMLButtonElement; cmp.disabled = dualOn(); cmp.title = dualOn() ? t('cmpOffDual') : ''; buildType(); showControls(); buildSeries(); buildSwatches(); buildSpec(); buildMech(); buildLife(); buildSize(); drawLoupe(); }
 export function selectAll() { buildPanel(); render(); save(); }

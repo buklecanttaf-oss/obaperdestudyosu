@@ -16,6 +16,7 @@ import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawMechanism } from '../render/mechanism';
 import { layered, putLayer } from '../render/layer';
 import { SERIES } from '../data/catalog';
+import { drawBlind3D } from './venetian3d';
 
 /* drawMechanism follows state.mech (a roller setting); for the venetian blind it is always the cassette */
 function withCassette(fn: () => void) { const keep = state.mech; state.mech = 'kaset'; try { fn(); } finally { state.mech = keep; } }
@@ -24,6 +25,7 @@ import type { Series, Color } from '../data/catalog';
 
 const PXM = SCENE.floor.pxPerM, MM = PXM / 1000; // scene px per metre / per mm at the window wall
 const TAPE_MM = 38; // ASSUMPTION: fabric ladder tape width
+const RAIL_WOOD_MM = 28, RAIL_ALU_MM = 12; // ASSUMPTION: bottom rail height
 
 /* wooden and Truwood blinds can hang on thin cords or on fabric tapes; aluminium always on cords */
 export const hasLadderChoice = (s: Series) => s.cat === 'ahsap' || s.cat === 'truwood';
@@ -50,7 +52,7 @@ function geom(s: Series, c: number): Geo {
   const wood = s.cat === 'ahsap' || s.cat === 'truwood'; // thick slats (wood, PVC wood look)
   // a venetian blind always comes with a cassette (Oba): the slats hang from the same box as the roller blind
   const head = CAS.y1 - CAS.y0;
-  const rail = (wood ? 28 : 12) * MM;   // ASSUMPTION: bottom rail height
+  const rail = (wood ? RAIL_WOOD_MM : RAIL_ALU_MM) * MM;   // ASSUMPTION: bottom rail height
   const th = (wood ? 2.6 : 0.6) * MM;   // ASSUMPTION: visible slat edge (wood ≈ 2.6 mm; aluminium drawn at 0.6 mm)
   const top = CAS.y0 + head, w = s.slat * MM, p = w * PITCH_RATIO;
   const n = Math.max(1, Math.floor((FAB.bot - rail - top) / p));
@@ -96,6 +98,27 @@ function material(o: CanvasRenderingContext2D, f: Fabric, pat: ReturnType<typeof
   o.globalCompositeOperation = 'source-over';
 }
 
+/* front strand of a fabric ladder tape: it lies on each slat's camera-facing edge and hangs free in the gaps, so it takes the
+   light of the slat face behind it, falls into shade in the gaps (a little light through the weave by day) and shows a fine
+   crease where it wraps the slat edge. The stack and the bottom rail it covers at the slats' light. */
+function frontTape(o: CanvasRenderingContext2D, G: Geo, L: Look, ladders: number[], faces: [number, number, number][], y0: number, yStack: number, yEnd: number) {
+  const col = hex(TAPE_COLORS[state.lcol].hex), tw = TAPE_MM * MM;
+  const c = (k: number) => css([col[0] * L.mul[0] * k, col[1] * L.mul[1] * k, col[2] * L.mul[2] * k]);
+  const gapK = 0.56 + L.sky * 0.8; // in the gaps: shade, a little glow through the weave by day
+  for (const lx of ladders) {
+    const xa = lx - tw / 2;
+    o.fillStyle = c(gapK); o.fillRect(xa, y0, tw, yStack - y0);
+    for (const [a, hh, k] of faces) {
+      o.fillStyle = c(k * 0.97); o.fillRect(xa, a, tw, hh);
+      o.fillStyle = 'rgba(0,0,0,.18)'; o.fillRect(xa, a + hh, tw, Math.max(0.35, G.th * 0.6)); // crease round the edge
+    }
+    o.fillStyle = c(L.top * 0.92); o.fillRect(xa, yStack, tw, yEnd - yStack); // over the stack and the bottom rail
+    // a woven tape is soft at its edges and a touch darker there (it curls a little)
+    const g = o.createLinearGradient(xa, 0, xa + tw, 0); g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(0.12, 'rgba(0,0,0,0)'); g.addColorStop(0.88, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)');
+    o.fillStyle = g; o.fillRect(xa, y0, tw, yEnd - y0);
+  }
+}
+
 /* ---------- the blind ---------- */
 interface Look { mul: RGB; under: number; top: number; sky: number; edge: number; night: boolean }
 function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: number, ky: number, phiOf: (y: number) => number, yMap: (y: number) => number, outside: boolean) {
@@ -114,13 +137,14 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
       o.fillStyle = g; o.fillRect(lx - tw / 2, y0, tw, yEnd - y0);
     }
   };
-  if (taped) tape(0.72, yMap(G.stackTop));
+  if (taped) tape(0.62, yMap(G.stackTop)); // back strand: behind the slats, in their shade
   else {
     o.fillStyle = css(scale(mix(f.c.rgb, [235, 232, 226], 0.35), 0.8 * L.mul[1]), 0.75);
     for (const lx of ladders) { o.fillRect(lx - 0.8, yMap(G.top), 1.6, yMap(G.stackTop) - yMap(G.top)); o.fillRect(lx + 2.6, yMap(G.top), 0.9, yMap(G.stackTop) - yMap(G.top)); }
   }
   // hanging slats, back to front where they overlap
   const order = G.ys.map((_, i) => i); if (tt > 0) order.reverse();
+  const faces: [number, number, number][] = []; // per slat: top, height, light on its face (for the front tape)
   const closed = G.ys.length > 1 && G.w * Math.abs(Math.sin(phiOf(G.ys[0]) - tt)) >= G.pe * 0.98;
   for (const i of order) {
     const yc = yMap(G.ys[i]), phi = phiOf(G.ys[i]);
@@ -128,7 +152,13 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     const a = Math.min(yc - h / 2, yc + h / 2), hh = Math.abs(h);
     const under = h > 0;
     const k = under ? L.under : L.top;
-    material(o, f, pat, x0, a, wd, hh, hh / (G.w * sk), lit(k), [f.c.rgb, under ? L.sky * 0.25 : L.sky]);
+    // no two slats are quite alike (grain, paint, a hair of twist): ±2.5 % in tone, fixed per slat
+    const kv = k * (1 + 0.025 * Math.sin(i * 12.9898 + 78.233 * Math.sin(i * 4.1414)));
+    faces.push([a, hh, kv]);
+    material(o, f, pat, x0, a, wd, hh, hh / (G.w * sk), lit(kv), [f.c.rgb, under ? L.sky * 0.25 : L.sky]);
+    // the slat above shades the part of this face next to it (contact shadow, soft)
+    if (hh > 0.6 && i > 0) { const og = o.createLinearGradient(0, a, 0, a + hh * 0.45);
+      og.addColorStop(0, `rgba(0,0,0,${G.wood ? 0.16 : 0.12})`); og.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = og; o.fillRect(x0, a, wd, hh * 0.45); }
     // the slat is curved (aluminium) or eased at the edges (wood): lighter towards one edge, darker towards the other
     if (hh > 0.4) { const cg = o.createLinearGradient(0, a, 0, a + hh), m = G.wood ? 0.5 : 1;
       cg.addColorStop(0, `rgba(255,255,255,${0.10 * m})`); cg.addColorStop(0.45, 'rgba(255,255,255,0)'); cg.addColorStop(1, `rgba(0,0,0,${0.18 * m})`);
@@ -136,6 +166,7 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     // the slat's edge facing the camera catches a little more light
     const ey = outside ? (under ? a : a + hh - G.th) : (under ? a + hh - G.th : a);
     o.fillStyle = css(scale(f.c.rgb, Math.min(1.1, L.edge)), 0.85); o.fillRect(x0, ey, wd, Math.max(G.th, 0.35));
+    o.fillStyle = `rgba(0,0,0,${G.wood ? 0.22 : 0.15})`; o.fillRect(x0, ey + Math.max(G.th, 0.35), wd, Math.max(G.th * 0.5, 0.3));
   }
   // closed but not blackout: thin lines of light where neighbouring slats meet
   if (closed && !f.s.blackout && L.sky > 0.01) {
@@ -149,10 +180,18 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
   // stack of raised slats resting on the bottom rail
   const sh = yMap(G.railY) - yMap(G.stackTop);
   if (sh > 0.2) {
-    material(o, f, pat, x0, yMap(G.stackTop), wd, sh, 0.15, lit(L.top * 0.9));
-    o.fillStyle = 'rgba(0,0,0,.22)';
-    const step = Math.max(G.t * sk, 0.25);
-    for (let y = yMap(G.stackTop) + step * 0.7; y < yMap(G.railY); y += step) o.fillRect(x0, y, wd, step * 0.3);
+    // the raised slats lie on each other: we see their front edges, each a lit line over a dark seam. Real slats never
+    // stack perfectly (warp, paint, the ladder rungs between them), so each edge differs a little in tone and height
+    material(o, f, pat, x0, yMap(G.stackTop), wd, sh, 0.15, lit(L.top * 0.86));
+    const step = Math.max(G.t * sk, 0.25), y0s = yMap(G.stackTop), y1s = yMap(G.railY);
+    for (let y = y0s, j = 0; y < y1s; y += step, j++) {
+      const r = Math.sin(j * 12.9898) * 43758.5453, v = r - Math.floor(r); // fixed pseudo-random per slat
+      o.fillStyle = `rgba(0,0,0,${0.16 + 0.22 * v})`; o.fillRect(x0, y + step * (0.62 + 0.1 * v), wd, step * 0.38);
+      if (v > 0.7) { o.fillStyle = `rgba(255,255,255,${0.10 * (v - 0.7) / 0.3})`; o.fillRect(x0, y, wd, step * 0.4); }
+    }
+    // the slats lower in the stack sit in the shade of those above and of the room
+    const sg = o.createLinearGradient(0, y0s, 0, y1s); sg.addColorStop(0, 'rgba(255,255,255,.06)'); sg.addColorStop(0.35, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.14)');
+    o.fillStyle = sg; o.fillRect(x0, y0s, wd, sh);
   }
   // bottom rail: same material as the slats, rounded front (the cassette is drawn by drawMechanism)
   const rail = (y: number, hgt: number, k: number) => {
@@ -161,7 +200,12 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
     o.fillStyle = g; o.fillRect(x0 - 2, y, wd + 4, hgt);
   };
   rail(yMap(G.railY), G.rail * sk, L.top);
-  if (taped) tape(1, yMap(G.railY) + G.rail * sk);
+  if (taped) frontTape(o, G, L, ladders, faces, yMap(G.top), yMap(G.stackTop), yMap(G.railY) + G.rail * sk);
+  // light from the window falls off towards the ends of the slats (on the blind only: the gaps stay the photo)
+  o.globalCompositeOperation = 'source-atop';
+  const eg = o.createLinearGradient(x0, 0, x1, 0); eg.addColorStop(0, 'rgba(0,0,0,.14)'); eg.addColorStop(0.22, 'rgba(0,0,0,0)'); eg.addColorStop(0.78, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(0,0,0,.14)');
+  o.fillStyle = eg; o.fillRect(x0 - 4, yMap(G.top), wd + 8, yMap(G.railY) + G.rail * sk - yMap(G.top));
+  o.globalCompositeOperation = 'source-over';
   if (!outside) {
     const sg = o.createLinearGradient(0, yMap(G.railY) + G.rail * sk, 0, yMap(G.railY) + G.rail * sk + 12); sg.addColorStop(0, 'rgba(0,0,0,.18)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
     o.fillStyle = sg; o.fillRect(x0 + 4, yMap(G.railY) + G.rail * sk, wd - 8, 12);
@@ -218,7 +262,11 @@ export const venetian: ProductRenderer = {
     const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
     const skyN = clamp(P.sky / 0.68);
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, top: 1, under: 0.74 + 0.12 * P.lamp, sky: 0.16 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
-    supersampled(FAB.x0 - 8, CAS.y0 - 4, FAB.x1 + 8, FAB.bot + 40, (o, kx, ky) => {
+    // the 3D stage when there is WebGL (real slats, tapes and cassette with their shadows), else the 2D drawing
+    const in3D = drawBlind3D(f, { wood: G.wood, n: G.n, nh: G.nh, ys: G.ys, top: G.top, stackTop: G.stackTop, railY: G.railY, t: G.t, rail: G.wood ? RAIL_WOOD_MM : RAIL_ALU_MM },
+      { mul: L.mul, under: L.under }, dim);
+    if (in3D) { if (!motorOn()) layered(FAB.x1 - 40, G.top, FAB.x1 + 10, FAB.bot + 60, () => drawControls(R.ctx, f, G, L, c)); }
+    else supersampled(FAB.x0 - 8, CAS.y0 - 4, FAB.x1 + 8, FAB.bot + 40, (o, kx, ky) => {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
       if (!motorOn()) drawControls(o, f, G, L, c);
     });
@@ -226,7 +274,7 @@ export const venetian: ProductRenderer = {
     shadowBand(FAB.x0, FAB.x1, CAS.y1, 20, 0.16 * (1 - dim * 0.5));
     wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * c);
     if (yBot > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yBot + 4, 26, 0.14 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 14 * e.direct);
-    layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c))); // the roller's cassette
+    if (!in3D) layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c))); // the roller's cassette
     return { P, pb };
   },
 

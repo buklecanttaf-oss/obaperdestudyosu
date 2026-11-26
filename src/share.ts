@@ -1,10 +1,10 @@
 /* Share link: the whole view as one #token.
-   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}
-   A and B are fabric or slat-colour ids. New fields go at the END so old links keep opening. */
-import { state } from './state';
+   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}
+   A and B are fabric or slat-colour ids; d1 = double roller blind, then its back layer's fabric id and drop. New fields go at the END so old links keep opening. */
+import { state, dualOn, backCat } from './state';
 import { clamp } from './util';
-import { ID2, idOf } from './data/catalog';
-import { MECH_COLORS, TAPE_COLORS, cordColOk } from './data/options';
+import { ID2, idOf, SERIES } from './data/catalog';
+import { MECH_COLORS, TAPE_COLORS, CASSETTES, BOTTOM_BARS, VALANCE_COLORS, cordColOk } from './data/options';
 import { i18n } from './i18n';
 
 /* links point at wherever the site is open now (local, a preview host or the live domain) */
@@ -13,7 +13,7 @@ export const SHARE_BASE = () => location.origin + location.pathname;
 export function token() {
   const m = Math.round(state.hour * 60);
   return ['v1', idOf(state.sel.A), state.cmp ? idOf(state.sel.B) : 'x', String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'),
-    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0)].join('-');
+    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0), ...(dualOn() ? ['d1', idOf(state.sel.K), 'b' + Math.round(state.bblind * 100)] : ['d0']), 'k' + state.kasa, 'e' + state.etek, 'a' + (state.ada ? state.acol : 'x'), 'y' + (state.kapak || 'x')].join('-');
 }
 export function applyToken(tok: string) {
   const p = String(tok || '').replace(/^#/, '').split('-'); if (p[0] !== 'v1') return false;
@@ -38,6 +38,15 @@ export function applyToken(tok: string) {
   const cm2 = /^c([0-9a-f]{6}|x)$/i.exec(wc); if (cm2) state.wall = cm2[1] === 'x' ? '' : '#' + cm2[1].toLowerCase();
   const pm = /^p(\d{1,2})$/.exec(pt); if (pm) state.ptop = +pm[1] / 100;
   if (mo === 'm0' || mo === 'm1') state.motor = mo === 'm1';
+  const du = take() || '';
+  if (du === 'd1') { const K = fab(), bb = /^b(\d{1,3})$/.exec(take() || '');
+    if (K && backCat(SERIES[K.series].cat)) { state.sel.K = K; state.dual = true; if (bb && +bb[1] <= 100) state.bblind = +bb[1] / 100; } }
+  else state.dual = false; // older links have no double blind
+  const km = /^k(\d{4})$/.exec(take() || ''); if (km && CASSETTES.some(k => k.id === km[1])) state.kasa = km[1];
+  const em = /^e(\d{4})$/.exec(take() || ''); if (em && BOTTOM_BARS.some(b => b.id === em[1])) state.etek = em[1];
+  const am = /^a(\d{1,2}|x)$/.exec(take() || ''); state.ada = !!am && am[1] !== 'x' && VALANCE_COLORS.includes(MECH_COLORS[+am[1]]?.id);
+  if (state.ada) state.acol = +am[1];
+  const ym = /^y(oval|kare|x)$/.exec(take() || ''); state.kapak = ym && ym[1] !== 'x' ? ym[1] : '';
   const wm = /^w(\d{1,4})x(\d{1,4})([di])$/.exec(wi); if (wm) state.win = { w: +wm[1] <= 1000 ? +wm[1] : 0, h: +wm[2] <= 600 ? +wm[2] : 0, mount: wm[3] === 'i' ? 'ic' : 'dis' };
   return true;
 }

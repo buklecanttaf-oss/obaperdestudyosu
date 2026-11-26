@@ -13,8 +13,23 @@ import { setHint } from '../ui/text';
 
 const lensC = document.getElementById('lens') as HTMLCanvasElement, lensX = lensC.getContext('2d') as CanvasRenderingContext2D;
 export const lens = { on: false, pos: null as null | { x: number; y: number; touch: boolean }, zoom: 4, queued: false };
-const lensPat: Record<string, { p: CanvasPattern | null; w?: number }> = {};
+/* the 3D slats and hardware are real geometry: their grain only shows when the lens comes really close (×20–40) */
+export const LENS_MIN = 2, LENS_MAX = 40;
+/* roller fabric: the weave is laid on at macro scale. Oba's scans are 300 dpi; past ×6 that scale would only enlarge (blur) them,
+   so the fabric keeps the ×6 scale while the lens goes on closing in on everything else */
+const FABRIC_ZOOM_MAX = 6;
+const lensPat: Record<string, { p: CanvasPattern | null; dp?: CanvasPattern | null; w?: number }> = {}; // p: the fabric, dp: its weave as detail
 
+/* the weave as detail only, centred on mid grey, with the same strength for every colour: laid on with 'overlay' it shows the yarns
+   without changing the fabric's tone (the raw scan of a dark fabric would turn it black, of a light one wash it out) */
+function detail(c: HTMLCanvasElement) {
+  const x = c.getContext('2d'), D = x.getImageData(0, 0, c.width, c.height), d = D.data, n = d.length / 4;
+  let m = 0; for (let i = 0; i < d.length; i += 4) m += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; m /= n;
+  let v = 0; for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] - m; v += l * l; }
+  const g = Math.min(5, 34 / Math.max(2, Math.sqrt(v / n))); // contrast of the yarns brought to a fixed strength (at most ×5)
+  for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], q = Math.max(0, Math.min(255, 128 + (l - m) * g)); d[i] = d[i + 1] = d[i + 2] = q; }
+  x.putImageData(D, 0, 0); return c;
+}
 /* seamless tile from the whole catalogue swatch: blend it with a half-offset copy under a cosine window
    so it repeats without seams or mirror symmetry */
 function seamless(im: HTMLImageElement) {
@@ -42,10 +57,11 @@ export function renderLens() {
   withSide(side, () => {
     const f = fabric(), e = sunInfo(), id = f.c.id;
     if (!lensPat[id]) { lensPat[id] = { p: null };
-      loadTex(f.c).then(im => { lensPat[id] = { p: lensX.createPattern(f.s.pat ? mirrorTile(im, 1) : seamless(im), 'repeat'), w: f.s.pat ? im.width : 0 }; renderLens(); }).catch(() => { delete lensPat[id]; }); }
+      loadTex(f.c).then(im => { const t = f.s.pat ? mirrorTile(im, 1) : seamless(im), dc = document.createElement('canvas'); dc.width = t.width; dc.height = t.height; dc.getContext('2d').drawImage(t, 0, 0);
+        lensPat[id] = { p: lensX.createPattern(t, 'repeat'), dp: lensX.createPattern(detail(dc), 'repeat'), w: f.s.pat ? im.width : 0 }; renderLens(); }).catch(() => { delete lensPat[id]; }); }
     const LP = lensPat[id], keepCtx = R.ctx, keepPat = R.pattern;
     R.ctx = lensX; R.pattern = typeOf(f.s) !== 'stor' ? null : patFor(f);
-    if (LP.p && typeOf(f.s) === 'stor') { const tz = 0.42 * lens.zoom * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; try { LP.p.setTransform(new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17])); } catch (err) { } R.pattern = LP.p; }
+    if (LP.p && typeOf(f.s) === 'stor') { const tz = 0.42 * Math.min(lens.zoom, FABRIC_ZOOM_MAX) * d, ps = tz / s, off = (LP.w || 0) * 0.5 * ps; const M = new DOMMatrix([ps, 0, 0, ps, cx - off, cy - off * 0.17]); try { LP.p.setTransform(M); LP.dp?.setTransform(M); } catch (err) { } R.pattern = LP.p; }
     const ctx = R.ctx;
     try {
       ctx.setTransform(s, 0, 0, s, px / 2 - cx * s, px / 2 - cy * s);
@@ -54,11 +70,11 @@ export function renderLens() {
       if (LP.p && state.view === 'in') { // bring the yarn relief forward
         const a = product().fabricArea();
         if (a && a.bot - a.top > 2) { ctx.save(); ctx.beginPath(); ctx.rect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top - 16); ctx.clip();
-          ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55; ctx.fillStyle = LP.p; ctx.fillRect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top); ctx.restore(); }
+          ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55; ctx.fillStyle = LP.dp || LP.p; ctx.fillRect(a.x0, a.top, a.x1 - a.x0, a.bot - a.top); ctx.restore(); }
       }
     } finally { R.ctx = keepCtx; R.pattern = keepPat; R.ctx.globalAlpha = 1; R.ctx.globalCompositeOperation = 'source-over'; }
   });
-  $('lensZoom').textContent = '×' + lens.zoom;
+  $('lensZoom').textContent = '×' + (lens.zoom < 10 ? Math.round(lens.zoom * 10) / 10 : Math.round(lens.zoom));
 }
 export function queueLens() { if (lens.queued) return; lens.queued = true; requestAnimationFrame(() => { lens.queued = false; renderLens(); }); }
 export function setLens(on: boolean) {

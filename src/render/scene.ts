@@ -7,6 +7,8 @@ import { glState } from './gl';
 import { W, H, SCENE } from '../data/scene';
 import { measure, setCam, camOff } from './camera';
 import { paintWalls } from './wall';
+import { mechLight } from './mechanism';
+import { drawValance } from './valance3d';
 import { state, withSide } from '../state';
 import { sunInfo, photoBlend, blendStats, type Sun } from '../light/sun';
 import { fabric, type Fabric } from '../light/fabric';
@@ -29,7 +31,10 @@ function drawInside(e: Sun, f: Fabric) {
   drawRoom(pb);
   paintWalls(state.wall || null, pb.a, pb.b, pb.t);
   camera(pb.a, pb.b, pb.t);
-  return product().drawInside(e, f, pb, P);
+  mechLight.win = Math.min(1, P.sky / 0.68) * P.day; // daylight on the hardware's lower edge
+  const r = product().drawInside(e, f, pb, P);
+  drawValance(P); // the Ada valance, when chosen, in front of everything
+  return r;
 }
 function drawOutside(e: Sun, f: Fabric) {
   const day = e.dayOut;

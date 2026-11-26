@@ -1,10 +1,10 @@
 /* Caption under the scene, HUD, static texts. */
-import { state } from '../state';
+import { state, dualOn, withSide } from '../state';
 import { $, fmtH, pressGroup } from '../util';
 import { i18n, t, pct, sname } from '../i18n';
 import { CAT, SERIES, typeOf } from '../data/catalog';
 import { product } from '../products';
-import type { Fabric } from '../light/fabric';
+import { fabric, type Fabric } from '../light/fabric';
 import type { Sun } from '../light/sun';
 import { lens } from '../render/lens';
 
@@ -63,9 +63,38 @@ function louverCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boo
            : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için ${nm} kanatlarının arasından içerisi zor seçiliyor.`;
 }
 
+/* double roller blind: what the two layers do together */
+function dualCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boolean, time: string) {
+  const b = withSide('K', fabric), nb = `${sname(b.s)} ${b.c.code}`, cF = state.blind, cB = state.bblind, bn = CAT[b.s.cat].noun;
+  const backDown = cB > 0.9, bo = b.blackout;
+  if (state.view === 'in') {
+    if (r.P.day < 0.12) return backDown
+      ? (EN ? `<b>Night.</b> The ${bn.en} ${nb} behind is down: ${bo ? 'no street light gets in and the room is fully private' : 'the room cannot be seen from outside'}. In front, the sheer ${nm} is lit by the lamp as a soft layer.`
+            : `<b>Gece.</b> Arkadaki ${bn.tr} ${nb} inik: ${bo ? 'sokak ışığı girmez, mahremiyet tam' : 'içerisi dışarıdan görünmez'}. Önde ${nm} lambanın ışığıyla yumuşak bir katman gibi duruyor.`)
+      : (EN ? `<b>Night.</b> Only the sheer ${nm} is down. Lower the ${bn.en} ${nb} behind it for privacy at night, then check the “Outside” view.`
+            : `<b>Gece.</b> Yalnızca önde ${nm} inik. Gece mahremiyeti için arkadaki ${bn.tr} ${nb} perdeyi indirin, sonra “Dışarıdan” bakışa geçin.`);
+    let s = EN ? `<b>${time}.</b> Double roller blind: ${nm} in front, ${nb} behind. About <b>${p}</b> of the daylight enters the room. `
+               : `<b>${time}.</b> Çift mekanizma: önde ${nm}, arkada ${nb}. Gün ışığının yaklaşık <b>${p}</b>'i odaya giriyor. `;
+    if (backDown) s += bo ? (EN ? 'The blackout behind is down: the room goes dark and the sheer stays in front as a decorative layer.' : 'Arkadaki blackout inik: oda kararıyor, tül önde dekoratif bir katman olarak kalıyor.')
+                          : (EN ? 'The plain blind behind is down: the view is closed and the light comes in soft.' : 'Arkadaki düz perde inik: görüş kapalı, ışık yumuşayarak giriyor.');
+    else if (cB < 0.1) s += EN ? 'By day the sheer alone keeps the light soft and the view open; lower the back blind for sleep, a film or strong sun.'
+                                : 'Gündüz yalnızca tül: ışık yumuşar, manzara açık kalır. Uyku, film ya da sert güneş için arkadaki perdeyi indirin.';
+    else s += EN ? 'Each blind moves on its own: the drag on the scene moves the one selected in the panel.' : 'İki perde ayrı ayrı iner: sahnede sürükleyince paneldeki seçili perde (ön/arka) hareket eder.';
+    return s;
+  }
+  if (r.Iin > 0.45) return backDown
+    ? (EN ? `<b>Evening, lights on.</b> The ${bn.en} ${nb} is down behind the sheer: the room cannot be seen from outside${bo ? '; only a thin line of light shows at the edges.' : ', it only glows warmly.'}`
+          : `<b>Akşam, ışıklar açık.</b> Tülün arkasındaki ${bn.tr} ${nb} inik: içerisi dışarıdan görünmüyor${bo ? ', yalnızca kenarlarda ince bir ışık çizgisi seçiliyor.' : ', perde yalnızca sıcak bir ışıkla parlıyor.'}`)
+    : (EN ? `<b>Evening, lights on.</b> With only the sheer ${nm} down, the person inside can be made out. Lower the ${bn.en} behind it for privacy at night.`
+          : `<b>Akşam, ışıklar açık.</b> Yalnızca ${nm} inikken içerideki kişi seçilebiliyor. Gece mahremiyeti için arkadaki ${bn.tr} perdeyi indirin.`);
+  return EN ? `<b>Daytime.</b> Outside is brighter than inside, so the room cannot be made out behind the blinds.`
+           : `<b>Gündüz.</b> Dışarısı içeriden aydınlık olduğu için perdelerin ardında içerisi seçilmiyor.`;
+}
+
 function caption(e: Sun, f: Fabric, r: any) {
   const nm = `${sname(f.s)} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
   const p = pct(Math.round(product().lightThrough(f) * 100));
+  if (dualOn()) return dualCaption(e, f, r, nm, p, EN, time);
   if (f.model === 'slat') return slatCaption(e, f, r, nm, p, EN, time, dir);
   if (f.model === 'louver') return louverCaption(e, f, r, nm, p, EN, time, dir);
   if (f.blackout) {
@@ -112,6 +141,7 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('ptopVal').textContent = pct(Math.round(state.ptop * 100));
   // filled part of the slider tracks (CSS --fill), from the state so a drag on the scene or the remote moves it too
   $('blind').style.setProperty('--fill', state.blind * 100 + '%');
+  $('bblindVal').textContent = pct(Math.round(state.bblind * 100)); $('bblind').style.setProperty('--fill', state.bblind * 100 + '%');
   $('ptop').style.setProperty('--fill', state.ptop / 0.95 * 100 + '%');
   $('tilt').style.setProperty('--fill', (state.tilt + 80) / 160 * 100 + '%');
   let s = caption(e, fA, rA);
@@ -124,7 +154,7 @@ export function updateText(e: Sun, fA: Fabric, rA: any, fB?: Fabric | null) {
   $('caption').innerHTML = s;
 }
 
-export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : t({ dikey: 'hint_dikey', plise: 'hint_plise' }[typeOf(SERIES[state.series])] || 'dragHint'); }
+export function setHint() { const h = $('dragHint'); h.textContent = lens.on ? t('lensHint') : state.cmp ? t('cmpHint') : dualOn() ? t('hint_dual') : t({ dikey: 'hint_dikey', plise: 'hint_plise' }[typeOf(SERIES[state.series])] || 'dragHint'); }
 export function applyStatic() {
   document.documentElement.lang = i18n.lang;
   document.querySelectorAll<HTMLElement>('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });

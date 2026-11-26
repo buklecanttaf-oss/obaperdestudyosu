@@ -1,4 +1,5 @@
-/* Operating chain / cord: a closed loop hanging from the right end of the headrail. */
+/* Operating chain / cord: a closed loop hanging from the right end of the headrail (a double blind's back layer:
+   from the left end, ASSUMPTION; `dy` lowers it to the front roll on a double bracket). */
 import { R } from './context';
 import { state } from '../state';
 import { CAS, FAB, SCENE } from '../data/scene';
@@ -10,10 +11,10 @@ import { mixTint } from './mechanism';
 const MM = SCENE.floor.pxPerM / 1000;
 const BEAD_MM = { pz: 4.5, mz: 3.2 }, PITCH_MM = { pz: 6, mz: 4 }, CORD_MM = 3.5;
 
-export function drawChain(_top: number, tint: RGB, k: number) {
+export function drawChain(_top: number, tint: RGB, k: number, left = false, dy = 0) {
   const ctx = R.ctx;
   const type = state.cord, base = hex(CORD_COLORS[state.ccol].hex), col = mixTint(base, tint, k), metal = type === 'mz' || CORD_COLORS[state.ccol].metalOnly;
-  const top = state.mech === 'kaset' ? CAS.y1 - 4 : CAS.y0 + 22, x1 = FAB.x1 + 4, x2 = FAB.x1 + 17, bot = SCENE.chainBottom, cx = (x1 + x2) / 2, rr = (x2 - x1) / 2;
+  const top = state.mech === 'kaset' ? CAS.y1 - 4 : CAS.y0 + 22 + dy, x1 = left ? FAB.x0 - 17 : FAB.x1 + 4, x2 = x1 + 13, bot = SCENE.chainBottom, cx = (x1 + x2) / 2, rr = (x2 - x1) / 2;
   // a soft shadow on the wall behind the loop
   ctx.save(); ctx.globalAlpha = 0.12 * k; ctx.strokeStyle = '#000'; ctx.lineWidth = BEAD_MM.pz * MM * 1.3; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x1 + 2, top + 3); ctx.lineTo(x1 + 2, bot + 2); ctx.arc(cx + 2, bot + 2, rr, Math.PI, 0, true); ctx.lineTo(x2 + 2, top + 3); ctx.stroke(); ctx.restore();

@@ -75,7 +75,9 @@ catalogs/                  katalog PDF'leri (git'e girmez): ahsap-jaluzi.pdf, al
 src/products/index.ts      ürün tipi kaydı
 src/ui/                    text.ts (altyazı, statik metin), panel.ts, compare.ts, events.ts
 public/photo/*.jpg         8 sahne fotoğrafı, 2000 px (orijinal koordinatlar 2528×1696 üzerinden ölçeklenir)
-public/tex/<kod>.jpg       Katalog numunesi kırpımı (300 dpi'ın %80'i). Panel küçük resmi, loupe, büyüteç, desenli tüller.
+public/tex/<kod>.jpg       Doku (300 dpi'ın %80'i): yakın çekim (loupe), büyüteç, desenli tüller, lameller. Stor (screen/düz/blackout), jaluzi ve
+                           dikey: Oba'nın numune taramalarından (Kasım 2026, §5.1); tül, plise, petek: katalog kırpımı.
+public/thumb/<kod>.jpg     Paneldeki renk düğmesi önizlemesi (≤300 px, `tools/make_thumbs.mjs`); büyük doku yalnızca seçilince iner.
 public/tilehi/<kod>.jpg    Sahnede kullanılan dikişsiz karo (tam numune genişliği, 4 sıra istif).
 public/logo-oba.png        Oba logosu, katalog sayfasındaki vektörden çıkarılmış saydam maske; CSS'te vurgu rengiyle boyanır (açık/koyu tema)
 reference/index.html       taşıma öncesi tek dosyalık prototip (karşılaştırma için; değiştirmeyin)
@@ -146,6 +148,29 @@ Stor perde (`roller.ts`), içeriden: fotoğraf karışımı (`drawRoom`) → oda
 → kasa/rulo (`drawMechanism`) → zincir (`drawChain`). Dışarıdan: `drawFacade` → `roller.drawOutside`.
 Tüm çizim `R.ctx` üzerinden yapılır; karşılaştırma ve büyüteç `R.ctx`'i geçici olarak kendi canvas'larına çevirir.
 
+### 4.5.1 3D aşaması (Kasım 2026) — `src/render/three3d.ts` (three.js 0.180)
+Kullanıcı "kumaş ve mekanizmalar sahte duruyor" dedi ve en gerçekçi yolu istedi: donanım ve lameller 3D'ye taşınıyor.
+Kamera fotoğrafın kendisi (`floor`: camH 1,3 m, Z0 5,5 m, odak pxPerM·Z0, ana nokta cx/cy); `wx/wy` fotoğraf pikselini o düzlemdeki
+metreye çevirir, bu yüzden 3D çizim 2D çizimle piksel piksel hizalı. `renderRegion` bölgeyi 2× çizer, 2×2 ortalayarak küçültür
+(moiré yok), `putLayer` ile fotoğrafın netlik/greni eklenir. Işık birimi: three.js'te 1 birim beyazı 1/π gösterir (ölçüldü) →
+`lightColor` + `UNIT = π`; 2D'deki önden ışık (renk × seviye, bir kez) doğrusal ışıkta aynen verilir. WebGL yoksa ürün 2D çizer.
+- YAPILDI: jaluzi içeriden (`products/venetian3d.ts`): lameller (InstancedMesh, Oba tarama dokusu, katalog genişliği), paket
+  (lameller hafif eğik üst üste), alt çubuk, kasa (`BLIND_CASSETTE`), bantlar/ipler lamellerin ön ve arka kenarlarından geçen
+  şeritler, duvara ve birbirine gölge (yarım küre ışık 0,64 / alt yüz `under` + yukarıdan-önden anahtar ışık 0,45; VARSAYIM).
+  Lamel merkezi duvardan 45 mm, kalınlık 2,6/0,8 mm, bant 38 mm: VARSAYIM. Kare başına ≈12 ms (masaüstü).
+- Büyüteç (Kasım 2026): ×2–×40, tekerlek ×1,25 adım (`LENS_MIN/MAX`); 3D lameller gerçek ölçekte olduğu için damar ×15+ görünür.
+  Stor kumaşı makro ölçekte döşenir ama en fazla ×6 ölçeğinde (`FABRIC_ZOOM_MAX`; 300 dpi tarama ötesini taşımaz). Kabartma artık
+  dokunun yalnızca ayrıntısı (`detail()`: ortalama griye ortalanmış, sabit kontrast) ile 'overlay' yapılır; ham doku koyu kumaşı
+  karartıyordu. Oba taramalı lamellerde (`texPxPerMm` ≥ 9) boyuna bulanıklaştırma 0,3 mm (katalog dikişleri yok); doku ≤20 px/mm, ≤4000 px.
+- YAPILDI (Kasım 2026): stor donanımı içeriden 3D (`products/roller3d.ts`): kasa = katalog kesiti (`profiles.ts`) + uç kapaklar,
+  kasasızda kumaşın kendi sahne karosuyla sarılı rulo(lar) + braketler, etek çıtası (2028 kare / 2037 yuvarlak). Kumaş 2D/GL'de kalır.
+  Çift mekanizmada arka perdenin etek çıtası 2D (ön tülün arkasında kalmalı). Motor başlığı hâlâ 2D, 3D kasanın üstüne. Kare ≈20 ms.
+- Metal yüzey: `three3d.ts` `roomEnv` (fotoğrafın ışığından tavan/duvar/zemin/pencere + tavan lambaları, VARSAYIM) ve `finish`:
+  yalnızca Bronz metalik (Oba showroom fotoğrafları: şampanya-bronz, güçlü parlama; `BRONZE`), diğerleri saten toz boya ve
+  yansımasız (ışık bir kez). Ada seçiliyken etek çıtası alınlık renginde. Kullanıcıya soruldu: showroom fotoğraflarındaki renklerin
+  Oba adları ve fotoğrafların sitede kullanım izni (henüz cevap yok).
+- SIRADA: dikey kanatlar 3D; jaluzi dışarıdan bakış hâlâ 2D.
+
 ### 4.6 Gerçekçilik kuralları (bunlar zor kazanıldı — bozmayın)
 1. **Işık bir kez uygulanır.** Önden ışık = ışık rengi (kromatiklik, %45 korunur) × ışık seviyesi
    (`(room/0.655)^0.6`). Oda rengini ve parlaklığı iki kez çarpmak akşamları kumaşı katalog renginin
@@ -200,7 +225,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   `state.series/color` getter'ları aktif tarafa yönlendirir. `withSide('B', fn)` geçici taraf değiştirir.
 - `src/i18n/{tr,en}.json` + `t(key, vars)`; dil `i18n.lang`; statik metinler `data-i` / `data-ia` öznitelikleriyle.
   Katalog değerleri `tv()` ile çevrilir (Opsiyonel→Optional, ondalık virgül→nokta). **Her yeni metin iki dilde.**
-- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}-w{en}x{boy}{d|i}-c{duvar}-p{üst%}-m{0|1}` (merdiven; dikey perde toplanma yönü; pencere ölçüsü cm + montaj duvar/iç; duvar rengi; plise üst kenar; motorlu).
+- Paylaşım token'ı: `v1-{A}-{B|x}-{hhmm}-{yön}-{mevsim}-{hava}-{inik%}-{mekanizma+renk}-{bakış}-{dil}-{ayraç%}-{zincir+renk}-t{açı+90}-{i|b}{bant rengi}-v{l|r}-w{en}x{boy}{d|i}-c{duvar}-p{üst%}-m{0|1}-d{0|1}[-{arka kumaş}-b{arka inik%}]-k{kasa}-e{etek çıtası}` (merdiven; dikey perde toplanma yönü; pencere ölçüsü cm + montaj duvar/iç; duvar rengi; plise üst kenar; motorlu; çift mekanizma — `d` alanı olmayan eski bağlantılar tek mekanizma açılır).
   Bir tarafın ürün tipi seçili kumaş/lamel renginden çıkar (karşılaştırmada stor ile jaluzi yan yana olabilir).
   Yeni alanları **sona** ekleyin, eski bağlantılar açılmaya devam etsin. `SHARE_BASE()` sitenin açık olduğu adresi kullanır.
 
@@ -232,6 +257,8 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
   Açılışta saat bir kez 08:00 → 17:30 kayar (güneş zemine gelir); arkadaki ışık (`--glow`) saate göre renk alır; perde modelleri bento ızgarası; lacivert kapanış paneli.
   Düğmeler tek aile `.ibtn` (primary / glass / light). Logo yalnızca menüde (kullanıcı açılıştaki logoyu istemedi).
   Yalnızca ilk ziyarette (`localStorage 'oba-intro'`); paylaşım bağlantısıyla gelene gösterilmez; "Perde bul" geri getirir.
+  Kart kaydırıcısı stüdyonun saatini yalnızca giriş açılırken ayarlar (Kasım 2026 düzeltmesi: önceden her açılışta saati 17:30'a
+  çekiyor, paylaşılan bağlantının saatini eziyordu).
   Stüdyo `#studio` gizliyken `render()` çizmez (0 px tuval döngüye girerdi). "Kararsızım" kullanıcı isteğiyle kaldırıldı.
 - Kart görselleri `public/intro/*.webp` stüdyonun kendisiyle üretildi (17:00, batı, yaz; Leon 7120, AJ560, 702, Lantana 165).
 - `src/ui/glass.ts`: `.seg` seçicilerde ve menülerde kayan cam mercek (`.lens`, MutationObserver ile aria-pressed/aria-current izler),
@@ -252,6 +279,52 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
    kumaşı koduyla bulur ama localStorage seçimi sıra numarasıyla tutar — yeni serileri grubunun sonuna ekleyin.
 6. Kırpımları kontak sayfasıyla kontrol edin (etiket/çerçeve kalıntısı olmamalı), sonra sahnede kontrol edin.
 
+### 5.1 Oba'nın numune görselleri (Kasım 2026)
+Oba "Perde Uygulama Ürünler" klasörü gönderdi (444 dosya; Windows'tan düz klasör olarak geldi, dosya adlarında `\` ile klasör yolu var).
+`node tools/match_scans.mjs "<klasör>" work/scans [id …]` klasörden seriyi, dosya adından renk kodunu bulur (tahmin yok; eşleşmeyeni listeler):
+381 eşleşti. Eşleşmeyen 7 dosya Oba'ya soruldu: dikey `3310` (30310 mu?), `10707` (sitede yok), petek blackout `16OHCB1023/1028`,
+`25OHCB1015/1023/1028` (sitede 023/028/015). Tül taraması gelmedi; Cosmo 6450, BM 7095/7100/7035/7130 görseli yok.
+- Stor: 10 × 10 cm düz tarama, 1181 px → **300 dpi VARSAYIMI** (örgü ölçümüyle uyumlu, Oba doğrulamadı). `work/venv/bin/python
+  tools/make_textures.py work/scans <çıktı>` (kare taramada 2 sıra istif). Renk değerleri (`rgb`) DEĞİŞTİRİLMEDİ: taramalar ortalama ΔE 4,4
+  (koyularda tarama daha açık); ışık/mahremiyet tahminleri katalog rengine göre kalır, sahnede taramanın rengi görünür.
+- Jaluzi/dikey: tek lamel fotoğrafı; `tools/import_slat_scans.py` ortadaki %60 şerit + uçlardan %6 kırpar, `texPxPerMm` yazar (≤20 px/mm, ≤4000 px).
+  Dikkat: `tools/crop_slats.mjs` yeniden çalıştırılırsa katalog kırpımları geri gelir; ardından bu araç tekrar çalıştırılmalı.
+- Plise/petek görselleri katlı ürün fotoğrafı (düz numune değil): sahnede KULLANILMADI.
+- Merdiven bandı renkleri `TAPE_COLORS` artık Oba'nın listesi (`Kurdelalar.pdf`, 9 renk, renkler PDF fotoğrafından ölçüldü). Sıra değişti:
+  eski bağlantılardaki bant rengi numarası farklı renge denk gelebilir.
+
+### 5.2 Alüminyum ray kataloğu (Kasım 2026) — kasa, etek çıtası, renkler
+`Aluminyum Ray Katalogu Dergi.pdf` (proje klasörünün üstünde; 18 sayfa). Verisi `src/data/options.ts`:
+- `CASSETTES` (stor, kasalı): 5005 küçük kare 70×75 mm, 5010 büyük kare 80×90, 5002 küçük oval 70×80, 5001 büyük oval 85×90 (s.13–14).
+  Çift mekanizma kasalıda her zaman `DUAL_CASSETTE` 3071 çiftli kare 55×120. Sahnede yükseklik = katalog ölçüsü, alt kenar `CAS.y1`'de
+  sabit (kumaş oradan çıkar), kasa yukarı doğru büyür. Çizim `profile()` (`render/mechanism.ts`): kesit biçimine göre (`kare`, `oval`,
+  `tube`, `bar`) gölgelenir; gündüz alt kenar pencere ışığını alır (`mechLight.win`, `render/scene.ts` verir).
+- `BOTTOM_BARS` (stor etek çıtası): 2028 kare 45×10 mm, 2037 yuvarlak Ø20 (s.15). Panelde "Etek çıtası: Kare / Yuvarlak".
+- `MECH_COLORS`: kataloğun renk daireleri (RAL kodu yok): Beyaz, Siyah, Krem, Vizon, Bronz, Gri, Antrasit (kare kasa, etek), Kahve
+  (yalnızca oval kasa). Dikey ray: Beyaz, Siyah, Gri (s.3). `mechChoices()` ekrandaki ürüne/modele göre listeyi verir, `fitMcol()` model
+  değişince rengi koruyamazsa en yakınını seçer. İndeks sırası korunuyor (0 beyaz, 1 antrasit, 2 gri): eski bağlantılar için.
+- Jaluzi ve plisenin kasası bu katalogda YOK: `BLIND_CASSETTE` = 5010 görünümü (VARSAYIM).
+- Bağlantıda `-k{kasa}-e{çıta}` (sona eklendi). Katalogda ayrıca yan dikme (3049, blackout kenar profili), zebra, tirajlı ve dikey ray,
+  Ada alınlık sistemleri var: henüz kullanılmadı.
+
+### 5.3 Ada Collection kataloğu (Kasım 2026) — dekoratif alınlık
+`oba/Ada Collection Katalog-convert.pdf` (16 sayfa, yalnız görüntü). `VALANCES` (`options.ts`): Ada 15 stor, Ada 10 ahşap/Truwood jaluzi
+(alüminyumda yok), Ada 20 dikey. Kesit (s.5): 92 mm ön panel, üst dudak 16,8, alt 5,5, et 1,3 mm; perdeden 5 cm geniş; ayak 13/18 cm
+(13 cm çizilir). 3D: `render/valance3d.ts` (panel + dudaklar + uç tıpalar, kutularla), `render/scene.ts` ürün çiziminden sonra çağırır;
+alınlık açıkken stor mekanizması çizilmez (arkasında kalır). Renkler (s.2/s.4, `VALANCE_COLORS`): Beyaz, Krem, Gri, Antrasit, Siyah, Bronz,
+Vizon, Açık Meşe, Koyu Meşe; ahşaplar `public/tex/ada-*.jpg` (katalog kutusundan kırpım; ölçek VARSAYIM ≈ 60 mm). Bağlantıda `-a{renk|x}`.
+Renk düzeltmesi: ray kataloğunun küçük dairelerinde Vizon/Bronz karışık; `MECH_COLORS` Ada'nın büyük kutularındaki değerleri kullanır
+(Bronz kahverengi #7f5538, Vizon bej-kahve #b29a78).
+Açık Meşe / Koyu Meşe kullanıcı isteğiyle ÇIKARILDI (katalog kutusu sahte duruyordu; Oba'nın gerçek yüzey fotoğrafı beklenecek).
+Stor dekoratif yan kapaklar (s.10–11) YAPILDI: kasasızda "Yan kapak: Standart braket / Oval / Kare" (`state.kapak`, bağlantıda `-y`),
+renkler Beyaz/Siyah/Bej/Bronz; tek/çiftli kapak çift mekanizmaya göre; 3D `valance3d.ts` (rulonun iki ucunda). Ölçüler katalogda yok:
+`profiles.ts` `CAP` 80 (çiftli 125) × 85 mm VARSAYIM, kalınlık 50 mm (katalog: her yanda "kapak dışı ile kumaş arası 5 cm"). Yan kapak seçimi storda hep görünür; kapak seçmek mekanizmayı Kasasız yapar.
+Kesitler tek yerde: `render/profiles.ts` (kasa 5001/5002/5005/5010/3071, Ada, kapaklar; `extrudeX`).
+Yakın görünüm: `src/ui/detail3d.ts` (Mekanizma adımında, kendi WebGL'i, OrbitControls + RoomEnvironment): seçili parçanın ucu, duvar
+parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar okunmadığı için kullanıcı "anlaşılmıyor" dedi; çözüm bu.
+Henüz kullanılmayan: orta kapaklar, 2104/2105 etek çıtaları, renkli metal zincir, kare/oval elçek, 35 mm metal blackout jaluzi, honeycomb redüktörlü/cordless, şarjlı
+motorlar + güneş paneli (s.13–15).
+
 ## 6. Yol haritası
 
 ### 6.1 Önce: kod tabanını düzenle (görünüm değişmeden)
@@ -265,7 +338,7 @@ olduğunu kontrol edin. Durum eklemek için `STATES` listesine bir satır yeter.
 - Refaktörden önce ve sonra aynı durumlardan ekran görüntüsü alıp karşılaştırın (Playwright).
 
 ### 6.2 Yeni ürün modelleri (Oba ürün gamı; zebra satış hedefinde değil, eklenmeyecek)
-Yapıldı: **honeycomb/petek** (16 mm blackout, 25 mm blackout, 25 mm ışık geçirgen; 27 renk; `specs/honeycomb.json` → `src/data/cells.json`; gruplar `petekbo` opaque, `petek` diffuse, ürün tipi `plise`; `s.cell` hücre görünümü). Katalogda içerik 'NON WOMEN' (non-woven alındı); 25 mm ışık geçirgen seride bazı kodlar OHCB ile basılmış — Oba'ya sorulacak. Yapıldı: **plise** (Lantana, Alia, Bella, Vega; 41 renk, 15 mm kat; `specs/plise.json` → `src/data/pleats.json`, `products/pleated.ts`): her cam bölmesine ayrı, ipsiz/tutamaklı, iki yönlü (üst kenar `state.ptop`, alt kenar `state.blind`, bağlantıda `-p{%}`); katalogda ışık değeri yok, `diff` ağırlıktan TAHMİN. Yapıldı: **dikey perde** (PVC, 89 mm; açık ray, tek tarafa toplanma, kanat açısı). Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Ahşap ve Truwood'da merdiven seçimi var: ince ip / kumaş bant (bant renkleri `TAPE_COLORS`, ÖRNEK — Oba listesi gelince değişecek). Çekme ipi ve açı çubuğu sahnede okunsun diye gerçeğinden biraz kalın çizilir (stor zinciri gibi). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
+Yapıldı: **honeycomb/petek** (16 mm blackout, 25 mm blackout, 25 mm ışık geçirgen; 27 renk; `specs/honeycomb.json` → `src/data/cells.json`; gruplar `petekbo` opaque, `petek` diffuse, ürün tipi `plise`; `s.cell` hücre görünümü). Katalogda içerik 'NON WOMEN' (non-woven alındı); 25 mm ışık geçirgen seride bazı kodlar OHCB ile basılmış — Oba'ya sorulacak. Yapıldı: **plise** (Lantana, Alia, Bella, Vega; 41 renk, 15 mm kat; `specs/plise.json` → `src/data/pleats.json`, `products/pleated.ts`): her cam bölmesine ayrı, ipsiz/tutamaklı, iki yönlü (üst kenar `state.ptop`, alt kenar `state.blind`, bağlantıda `-p{%}`); katalogda ışık değeri yok, `diff` ağırlıktan TAHMİN. Yapıldı: **dikey perde** (PVC, 89 mm; açık ray, tek tarafa toplanma, kanat açısı). Yapıldı: **jaluzi** (ahşap AJ 50/25 mm, alüminyum 16/25/35 mm, Truwood PVC ahşap görünümlü 50/25 mm; 145 renk). Ahşap ve Truwood'da merdiven seçimi var: ince ip / kumaş bant (bant renkleri `TAPE_COLORS`: Oba'nın 9 kurdelası, §5.1). Çekme ipi ve açı çubuğu sahnede okunsun diye gerçeğinden biraz kalın çizilir (stor zinciri gibi). Jaluzi **her zaman kasalıdır** (stor perdeyle aynı kasa; yalnızca kasa rengi seçilir, kasasız seçeneği yok). `controls` bir fonksiyon da olabilir (ayara göre kontrol göster/gizle). Merdiven bandı seçeneği ve kutu/ip
 renkleri katalogda yok — gelince eklenecek.
 Öncelik sırasını kullanıcıya sorun. Her biri için çizim yaklaşımı:
 - **Plise perde** — akordeon katlı kumaş; ~2 cm aralıklı yatay katlar, ışık katların yüzlerinde dönüşümlü
@@ -287,11 +360,21 @@ renkleri katalogda yok — gelince eklenecek.
   Akıllı senaryolar (zamanlayıcı, güneşe göre inme) kullanıcı isteğiyle EKLENMEDİ. Oba sitesindeki tek bilgi:
   "uzaktan kumanda veya akıllı ev entegrasyonu", "yüksek ve geniş cam alanlarda kullanım kolaylığı".
 
+- **Çift mekanizmalı stor** — YAPILDI (Kasım 2026): `state.dual`, panelde "Sistem: Tek / Çift mekanizma" (yalnızca stor;
+  açıkken karşılaştırma kapalı — kullanıcı seçti). Ön perde (oda tarafı) = `sel.A`, yalnızca tül/screen (`frontCat`); arka perde
+  (cam tarafı) = `sel.K`, yalnızca blackout/düz (`backCat`) — kullanıcı seçti. Kumaş adımında "Düzenlenen perde: Ön / Arka"
+  (`state.side = 'A' | 'K'`; `dualOn()` değilse K'ye geçilmez). İki ayrı iniklik: `state.blind` (ön), `state.bblind` (arka);
+  sahnede sürükleme ve kumanda paneldeki seçili perdeyi taşır. Çizim (`roller.ts`): önce arka katman (`asBack` → `fabricIn`),
+  sonra ön katman; ön katmana cam ışığı yalnızca arka perdenin inmediği yerden gelir. Oda kararması ve zemin güneşi iki katmanın
+  örtüşmesinden hesaplanır. Dışarıdan: önce ön, üstüne arka (cama yakın olan). Mekanizma: kasalıda çift kasa `DUAL_CAS_UP`
+  (yukarı uzar), kasasızda ön rulo `DUAL_DY` aşağıda, çift braket; arka perdenin zinciri solda. Bu ölçüler ve zincir yeri
+  VARSAYIM (Oba çizimi yok), arayüzde notla/"tahmini" ile belirtilir.
+
 ### 6.3 Veri (Oba'dan gelecek — gelmeden uydurmayın, "tahmini" etiketini koruyun)
 - Laboratuvar ölçümlü ışık geçirgenliği / açıklık oranı (Tül, Düz, bazı Screen serileri şu an tahmini).
-- Gerçek mekanizma renk listesi (RAL kodları), zincir/ip seçenek listesi.
+- Mekanizma renklerinin RAL kodları (renkler katalog dairelerinden, §5.2), zincir/ip seçenek listesi, jaluzi/plise kasa çizimleri.
 - Eksik katalog alanları: Vera BO kalınlık, TR 27000 ağırlık.
-- Kumaşların düz tarayıcıda/makro çekilmiş yüksek çözünürlüklü görüntüleri (şu an katalog sayfasından ~150 dpi).
+- Tüllerin yüksek çözünürlüklü taramaları (stor, jaluzi, dikey geldi: §5.1).
 
 ### 6.4 Canlıya alma
 - Numune talebi formu + back-end (e-posta/CRM), bayi yönlendirme (ülkeye göre).

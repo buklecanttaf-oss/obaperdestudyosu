@@ -52,7 +52,10 @@ function slatImage(s: Series, c: Color) {
   if (v && v !== 'loading') return v;
   if (!v) { texImg[c.id] = 'loading';
     loadTex(c).then(im => { const r = document.createElement('canvas'); r.width = im.height; r.height = im.width; const x = r.getContext('2d');
-      x.translate(r.width, 0); x.rotate(Math.PI / 2); x.drawImage(im, 0, 0); texImg[c.id] = smoothX(seamlessX(flattenX(r)), Math.round((c.texPxPerMm || 6) * (grained(s) ? 1.5 : 8))); render(); }).catch(() => { delete texImg[c.id]; }); }
+      x.translate(r.width, 0); x.rotate(Math.PI / 2); x.drawImage(im, 0, 0); // the catalogue crops (≤ 8 px/mm) carry stitching seams that need a strong blur along the slat; Oba's scans (≥ 9 px/mm) have none,
+      // so only a hair of it (0.3 mm), else the grain smears in the magnifier
+      const ppm = c.texPxPerMm || 6, scan = ppm >= 9;
+      texImg[c.id] = smoothX(seamlessX(flattenX(r)), Math.round(ppm * (scan ? 0.3 : grained(s) ? 1.5 : 8))); render(); }).catch(() => { delete texImg[c.id]; }); }
   return null;
 }
 /* halve each axis separately until just above the target, then one last smooth step: no moiré (CLAUDE.md §4.6) */
@@ -66,6 +69,8 @@ function stepDown2(src: HTMLCanvasElement, tw: number, th: number) {
   const o = document.createElement('canvas'); o.width = Math.max(2, Math.round(tw)); o.height = Math.max(2, Math.round(th));
   const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); return o;
 }
+/* the prepared slat image (length along x, across the slat along y), or null while it loads: for the 3D stage */
+export const slatSource = (s: Series, c: Color) => slatImage(s, c);
 const patCache = new Map<string, { q: CanvasPattern; base: DOMMatrix }>();
 export function slatPattern(s: Series, c: Color, kx: number, ky: number) {
   const src = slatImage(s, c); if (!src) return null;

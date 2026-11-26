@@ -104,7 +104,8 @@ export function initIntro(show: boolean) {
   const stop = () => { touched = true; };
   hh.addEventListener('pointerdown', stop); hh.addEventListener('keydown', stop);
   hh.addEventListener('input', () => { touched = true; setTime(+hh.value); });
-  setTime(+hh.value);
+  // the card's clock is the studio's: set it from the card only when the intro opens, never over a shared link's hour
+  if (show) setTime(+hh.value); else hh.value = String(state.hour);
   $('ilang').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (b) ($('lang').querySelector(`[data-v="${b.dataset.v}"]`) as HTMLElement).click(); });
   $('snav').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (b && b.dataset.v === 'intro') showIntro(); });
   // nav lens follows the section in view

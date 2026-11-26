@@ -1,9 +1,51 @@
-/* Mechanism and operating-chain options. Colours are examples until Oba's RAL list arrives (CLAUDE.md §6.3). */
-export interface MechColor { id: string; name: string; hex: string; metal?: boolean }
+/* Mechanism colours and profiles: Oba aluminium rail catalogue ("Alüminyum Ray Kataloğu", 2026, s.3 and s.13–16) and the Ada Collection
+   catalogue (s.2: large flat colour squares; the rail catalogue's small dots have Vizon and Bronz swapped, so Ada's values are used for
+   the shared names). No RAL codes are given. Order matters: saved views and links keep the index (0–2 kept the earlier meaning).
+   `tex`: a wood-look finish, drawn with that texture (none at present). Bronz: the catalogue square (#7f5538) looked nothing like the real
+   part; Oba's showroom photos show a satin champagne-bronze metal (the 3D stage draws it as metal, render/three3d.ts BRONZE), this is
+   its mid tone under room light. */
+export interface MechColor { id: string; name: string; hex: string; metal?: boolean; tex?: string }
 export const MECH_COLORS: MechColor[] = [
-  { id: 'beyaz', name: 'Beyaz', hex: '#ebebe7' }, { id: 'antrasit', name: 'Antrasit', hex: '#3b3f44' },
-  { id: 'gri', name: 'Gri eloksal', hex: '#b4b7ba', metal: true }, { id: 'bej', name: 'Bej', hex: '#d5cbb8' }];
-export const MECH_EN: Record<string, string> = { beyaz: 'White', antrasit: 'Anthracite', gri: 'Grey anodised', bej: 'Beige' };
+  { id: 'beyaz', name: 'Beyaz', hex: '#ffffff' }, { id: 'antrasit', name: 'Antrasit', hex: '#383e42' }, { id: 'gri', name: 'Gri', hex: '#aeafad' },
+  { id: 'krem', name: 'Krem', hex: '#e2d9c6' }, { id: 'siyah', name: 'Siyah', hex: '#0a0a0a' }, { id: 'vizon', name: 'Vizon', hex: '#b29a78' },
+  { id: 'bronz', name: 'Bronz', hex: '#9c8a68' }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];
+// Ada's wood finishes (Açık Meşe, Koyu Meşe) are left out until Oba sends a photo of the real finish (the catalogue swatch looked fake)
+export const MECH_EN: Record<string, string> = { beyaz: 'White', antrasit: 'Anthracite', gri: 'Grey', krem: 'Cream', siyah: 'Black', vizon: 'Mink', bronz: 'Bronze', kahve: 'Brown', bej: 'Beige' };
+const SQUARE = ['beyaz', 'siyah', 'krem', 'vizon', 'bronz', 'gri', 'antrasit'], ROUNDED = ['beyaz', 'siyah', 'krem', 'kahve', 'gri', 'antrasit'];
+
+/* closed cassettes for the roller blind: size of the cross-section in mm (w: depth from the wall, h: height) from the drawings */
+export interface Cassette { id: string; name: string; en: string; shape: 'kare' | 'oval'; w: number; h: number; colors: string[] }
+export const CASSETTES: Cassette[] = [
+  { id: '5005', name: 'Küçük kare kapalı kasa', en: 'Small square cassette', shape: 'kare', w: 70, h: 75, colors: SQUARE },
+  { id: '5010', name: 'Büyük kare kapalı kasa', en: 'Large square cassette', shape: 'kare', w: 80, h: 90, colors: SQUARE },
+  { id: '5002', name: 'Küçük kapalı kasa', en: 'Small rounded cassette', shape: 'oval', w: 70, h: 80, colors: ROUNDED },
+  { id: '5001', name: 'Büyük kapalı kasa', en: 'Large rounded cassette', shape: 'oval', w: 85, h: 90, colors: ROUNDED }];
+/* the double roller blind (two rolls) sits in the double square cassette */
+export const DUAL_CASSETTE: Cassette = { id: '3071', name: 'Çiftli kare kapalı kasa', en: 'Double square cassette', shape: 'kare', w: 55, h: 120, colors: SQUARE };
+/* ASSUMPTION: the venetian and pleated blinds' headrails are not in this catalogue; drawn as the large square cassette */
+export const BLIND_CASSETTE = CASSETTES[1];
+
+/* bottom bars of the roller blind (etek çıtası): h = height seen from the room, d = depth, mm */
+export interface BottomBar { id: string; name: string; en: string; shape: 'kare' | 'yuvarlak'; h: number; d: number; colors: string[] }
+export const BOTTOM_BARS: BottomBar[] = [
+  { id: '2028', name: 'Kare etek çıtası', en: 'Flat bottom bar', shape: 'kare', h: 45, d: 10, colors: SQUARE },
+  { id: '2037', name: 'Yuvarlak etek çıtası', en: 'Round bottom bar', shape: 'yuvarlak', h: 20, d: 20, colors: SQUARE }];
+/* Ada Collection decorative valance (alınlık): a 92 mm aluminium front panel on brackets, 5 cm wider than the blind, in front of its
+   mechanism (Ada Collection catalogue s.4–9; profile drawing s.5: 92 mm high, top lip 16.8 mm, bottom lip 5.5 mm, wall 1.3 mm).
+   Brackets 13 or 18 cm; 13 cm is drawn (the 18 cm one is for an S-fold curtain behind it). */
+export interface Valance { id: string; name: string; type: string; cats?: string[] }
+export const VALANCES: Valance[] = [
+  { id: 'ada15', name: 'Ada 15', type: 'stor' }, { id: 'ada10', name: 'Ada 10', type: 'jaluzi', cats: ['ahsap', 'truwood'] }, { id: 'ada20', name: 'Ada 20', type: 'dikey' }];
+export const VALANCE_COLORS = ['beyaz', 'krem', 'gri', 'antrasit', 'siyah', 'bronz', 'vizon']; // s.4 (the two oak finishes left out for now)
+export const VALANCE = { h: 92, topLip: 16.8, botLip: 5.5, wall: 1.3, bracket: 130, wider: 50 }; // mm
+
+/* decorative side caps for the roller blind without cassette (Ada Collection s.10–11, "tekli / çiftli yan kapak"): the roll's ends sit
+   in two aluminium blocks; the fabric is rolled the other way round (it leaves the roll on the room side). Sizes: render/profiles.ts CAP */
+export const SIDE_CAPS = [{ id: 'oval', name: 'Oval yan kapak', en: 'Rounded side caps' }, { id: 'kare', name: 'Kare yan kapak', en: 'Square side caps' }];
+export const SIDE_CAP_COLORS = ['beyaz', 'siyah', 'bej', 'bronz'];
+
+/* vertical blind rail (s.3) */
+export const VERTICAL_RAIL_COLORS = ['beyaz', 'siyah', 'gri'];
 
 /* operating chain / cord: pz plastic bead chain, mz metal bead chain, ip braided fabric cord */
 export interface CordColor { id: string; name: string; en: string; hex: string; metalOnly?: boolean }
@@ -14,11 +56,12 @@ export const CORD_COLORS: CordColor[] = [
 export const cordColOk = (type: string, i: number) => CORD_COLORS[i] && (!CORD_COLORS[i].metalOnly || type === 'mz');
 
 /* venetian ladder: thin cord, or fabric tape (wood and Truwood blinds). Tape colours are EXAMPLES until Oba's list arrives */
-export const TAPE_COLORS: CordColor[] = [
-  { id: 'beyaz', name: 'Beyaz', en: 'White', hex: '#efece6' }, { id: 'krem', name: 'Krem', en: 'Cream', hex: '#e6dcc6' },
-  { id: 'bej', name: 'Bej', en: 'Beige', hex: '#cdb999' }, { id: 'akahve', name: 'Açık kahve', en: 'Light brown', hex: '#9c7650' },
-  { id: 'kkahve', name: 'Koyu kahve', en: 'Dark brown', hex: '#5a3d2b' }, { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#3b3c3e' },
-  { id: 'siyah', name: 'Siyah', en: 'Black', hex: '#1d1d1f' }];
+export const TAPE_COLORS: CordColor[] = [ // Oba's ladder tapes (Kurdelalar.pdf, Kasım 2026); hex measured on its photos
+  { id: 'beyaz', name: 'Beyaz', en: 'White', hex: '#efecea' }, { id: 'krem', name: 'Krem', en: 'Cream', hex: '#bbb6a8' },
+  { id: 'bej', name: 'Bej', en: 'Beige', hex: '#a39c8a' }, { id: 'gri', name: 'Gri', en: 'Grey', hex: '#848581' },
+  { id: 'zebrano', name: 'Zebrano', en: 'Zebrano', hex: '#908c82' }, { id: 'acikmese', name: 'Açık Meşe', en: 'Light Oak', hex: '#78583b' },
+  { id: 'ceviz', name: 'Ceviz', en: 'Walnut', hex: '#694b3e' }, { id: 'siyah', name: 'Siyah', en: 'Black', hex: '#121311' },
+  { id: 'antrasit', name: 'Antrasit', en: 'Anthracite', hex: '#262725' }];
 
 /* wall colours: '' keeps the photo's own wall; the rest are generic paint shades (no brand), plus a free picker */
 export interface WallColor { id: string; name: string; en: string; hex: string }
