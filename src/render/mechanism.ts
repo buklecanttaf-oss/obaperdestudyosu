@@ -28,7 +28,7 @@ export function fitMcol() {
   const c = hex(MECH_COLORS[state.mcol].hex), d = (i: number) => { const h = hex(MECH_COLORS[i].hex); return (h[0] - c[0]) ** 2 + (h[1] - c[1]) ** 2 + (h[2] - c[2]) ** 2; };
   state.mcol = ok.reduce((a, b) => d(b) < d(a) ? b : a, ok[0]);
 }
-function mechMat() { const m = MECH_COLORS[state.mcol], c = hex(m.hex); return { col: c, metal: !!m.metal, light: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 190 }; }
+function mechMat(col = state.mcol) { const c = hex(MECH_COLORS[col].hex); return { col: c, light: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 190 }; }
 /* a material reads at the brightness the white wall shows in the photo (white wall ≈ white profile). The eye adapts
    to dim and warm light just as for the fabric (CLAUDE.md §4.6 rule 1): the level is compressed (power 0.6) and only
    45 % of the colour cast is kept, so a white cassette stays a white cassette at night instead of taking the lamp's
@@ -52,8 +52,8 @@ const SHADE: Record<Shape, [number, number][]> = {
   tube: [[0, 0.7], [0.25, 1.06], [0.5, 0.98], [0.85, 0.76], [1, 0.6]],
   bar: [[0, 1.02], [0.5, 0.98], [1, 0.9]],
 };
-function profile(x0: number, y0: number, w: number, h: number, tint: RGB, k: number, shape: Shape) {
-  const ctx = R.ctx, M = mechMat(), mc = mixTint(M.col, tint, k), big = shape === 'kare' || shape === 'oval';
+function profile(x0: number, y0: number, w: number, h: number, tint: RGB, k: number, shape: Shape, col = state.mcol) {
+  const ctx = R.ctx, M = mechMat(col), mc = mixTint(M.col, tint, k), big = shape === 'kare' || shape === 'oval';
   // it stands off the wall: a soft shadow under it and, for a cassette, a faint one above (ambient occlusion)
   const sd = big ? 30 : 14, sh = ctx.createLinearGradient(0, y0 + h, 0, y0 + h + sd); sh.addColorStop(0, `rgba(0,0,0,${big ? 0.24 : 0.2})`); sh.addColorStop(0.3, `rgba(0,0,0,${big ? 0.09 : 0.07})`); sh.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = sh; ctx.fillRect(x0 + 2, y0 + h, w - 4, sd);
@@ -104,16 +104,24 @@ function roll(x0: number, x1: number, cy: number, r: number, pattern: CanvasPatt
   ctx.fillStyle = css(tint, 0.25); ctx.globalCompositeOperation = 'multiply'; ctx.fillRect(x0, cy - r, x1 - x0, 2 * r); ctx.globalCompositeOperation = 'source-over';
 }
 
+/* the closed cassette (roller and venetian blinds): the catalogue height of the model; the fabric leaves its lower edge at CAS.y1, so the
+   box grows upwards */
+export function drawCassette(tint: RGB, lightK: number) {
+  const K = activeCassette(), h = K.h * MM;
+  profile(CAS.x0, CAS.y1 - h, CAS.x1 - CAS.x0, h, tint, lightK, K.shape);
+  if (motorOn()) drawMotor(tint, lightK);
+}
+/* the motor head at the right end: of the cassette, or in the right bracket of an open roll (a double bracket's covers both motors) */
+export function drawMotor(tint: RGB, lightK: number) {
+  const mc = mixTint(mechMat().col, tint, lightK);
+  if (state.mech === 'kaset' || typeOf(SERIES[state.series]) !== 'stor') { const h = activeCassette().h * MM; drawMotorHead(CAS.x1, CAS.y1 - h, h, mc); } // a venetian blind always has its cassette
+  else drawMotorHead(CAS.x1, CAS.y0 - 8, 62 + (dualOn() ? DUAL_DY : 0), mc);
+}
 /* `back`: the back layer of a double blind (its drop and its fabric); the front layer is the current side */
 export function drawMechanism(tint: RGB, lightK: number, c: number, back?: { c: number; pattern: CanvasPattern | null; rgb: number[] }) {
   const ctx = R.ctx;
-  if (state.mech === 'kaset') {
-    // the catalogue height of the model; the fabric leaves its lower edge at CAS.y1, so the box grows upwards
-    const K = activeCassette(), h = K.h * MM;
-    profile(CAS.x0, CAS.y1 - h, CAS.x1 - CAS.x0, h, tint, lightK, K.shape);
-    if (motorOn()) drawMotorHead(CAS.x1, CAS.y1 - h, h, mixTint(mechMat().col, tint, lightK));
-    return CAS.y1;
-  } else {
+  if (state.mech === 'kaset') { drawCassette(tint, lightK); return CAS.y1; }
+  else {
     // the roll runs between the brackets, or right up to the decorative side caps at the fabric's edges
     const r = 13 + 16 * (1 - c), cy = CAS.y0 + 22, x0 = state.kapak ? FAB.x0 : CAS.x0 + 22, x1 = state.kapak ? FAB.x1 : CAS.x1 - 22, dy = back ? DUAL_DY : 0;
     // back roll first, the front roll hangs in front of it and of the back fabric
@@ -130,7 +138,7 @@ export function drawMechanism(tint: RGB, lightK: number, c: number, back?: { c: 
       ctx.fillStyle = css(scale(mc, 0.5)); ctx.beginPath(); ctx.arc(bx + 11, cy, 4, 0, Math.PI * 2); ctx.fill();
       if (back) { ctx.beginPath(); ctx.arc(bx + 11, cy + dy, 4, 0, Math.PI * 2); ctx.fill(); }
     }
-    if (motorOn()) drawMotorHead(CAS.x1, CAS.y0 - 8, 62 + dy, mc); // the motor head sits in the right bracket (on a double bracket it covers both rolls' motors)
+    if (motorOn()) drawMotor(tint, lightK);
     return cy + dy + r * 0.55;
   }
 }
@@ -158,7 +166,7 @@ export function drawMotorHead(xEnd: number, y0: number, h: number, mc: RGB, left
 
 /* bottom bar (etek çıtası) of a roller blind whose fabric ends at y: the flat bar (2028) stands 4.5 cm tall, the round one (2037)
    is a 2 cm tube; the fabric's hem pocket holds it, so the bar's centre sits a little above the hem line */
-export function drawRail(y: number, tint: RGB, k: number) {
+export function drawRail(y: number, tint: RGB, k: number, col = state.mcol) {
   const B = activeBar(), h = B.h * MM;
-  profile(FAB.x0 - 3, y + 6 - h, FAB.x1 - FAB.x0 + 6, h, tint, k, B.shape === 'kare' ? 'bar' : 'tube');
+  profile(FAB.x0 - 3, y + 6 - h, FAB.x1 - FAB.x0 + 6, h, tint, k, B.shape === 'kare' ? 'bar' : 'tube', col);
 }

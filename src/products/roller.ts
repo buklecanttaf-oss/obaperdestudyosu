@@ -1,6 +1,6 @@
 /* Roller blind (stor perde): fabric unrolls from a cassette or an open roll down to a bottom rail. */
 import type { ProductRenderer } from './types';
-import type { Sun, Light } from '../light/sun';
+import { frontLight, type Sun, type Light } from '../light/sun';
 import type { Fabric } from '../light/fabric';
 import { R, glowC, glowX, blurC } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
@@ -9,7 +9,7 @@ import { fabric } from '../light/fabric';
 import { clamp, css, mix, scale, sstep, type RGB } from '../util';
 import { fabricLayer, clothGeo, patFor } from '../render/fabric';
 import { sunPatch, paneGlow, paneGlowStops, lightLeak, wallBounce, shadowBand, glassReflection } from '../render/room';
-import { drawMechanism, drawRail, mechColor, fabricTop, DUAL_DY, drawMotorHead, mixTint, activeCassette } from '../render/mechanism';
+import { drawMechanism, drawRail, drawMotor, mechColor, fabricTop, DUAL_DY } from '../render/mechanism';
 import { drawRoller3D } from './roller3d';
 import { drawChain } from '../render/cord';
 import { layered } from '../render/layer';
@@ -18,16 +18,12 @@ import { valanceOn } from '../render/valance3d';
 /* one fabric layer seen from the room, over the room already dimmed by `dim`. `panes`: the glass whose light comes
    through this layer (a double blind's front layer gets none where the back layer hangs behind it) */
 function fabricIn(e: Sun, f: Fabric, P: Light, c: number, topY: number, yb: number, dim: number, panes: number[][]) {
-  const ctx = R.ctx, tint = P.roomRGB;
+  const ctx = R.ctx;
   // fabric: seen = see·(scene behind) + (1-see)·(front-lit yarn) + diffuse light transmitted through the yarn
   const see = f.blackout ? 0 : clamp(f.o * (5.6 - 4 * f.L)) * (0.35 + 0.65 * P.day);
   const hemTop = yb - 14 - 30;
-  // front light from the room: colour and level of the photo (lower when the blind darkens the room)
-  // light colour and light level are applied once each. The eye adapts to dim and warm light, so the
-  // level is compressed (power 0.6) and only part of the colour cast is kept (45 %).
-  const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
-  const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
-  const front = [255 * ch[0] * lvl, 255 * ch[1] * lvl, 255 * ch[2] * lvl].map(v => Math.round(clamp(v, 0, 255))); // the integers css() gives
+  // front light from the room, applied once (light/sun.ts frontLight), as the integers css() gives
+  const front = frontLight(P, dim).map(v => Math.round(clamp(255 * v, 0, 255)));
   // light transmitted through the yarn in front of the glass takes the fabric's colour; on the WebGL stage it is
   // added in the same pass (linear light), otherwise screened on below
   const skyN = clamp(P.sky / 0.68), glowA = f.blackout ? 0 : clamp(clamp(0.62 * skyN + e.direct * 0.3 * P.day) * f.gk);
@@ -126,14 +122,6 @@ function fabricOut(e: Sun, f: Fabric, day: number, frac: number) {
   return { Iin, seeIn };
 }
 
-/* the motor head over the 3D hardware (still drawn in 2D): at the right end of the cassette, or in the right bracket */
-function drawMotorHead3DStandIn(tint: RGB, k: number) {
-  const mc = mixTint(mechColor(), tint, k);
-  if (state.mech === 'kaset') { const h = activeCassette().h * 0.426; drawMotorHead(CAS.x1, CAS.y1 - h, h, mc); }
-  else drawMotorHead(CAS.x1, CAS.y0 - 8, 62 + (dualOn() ? DUAL_DY : 0), mc);
-}
-/* with the Ada valance the bottom bar comes in the valance's colour (as in Oba's showroom) */
-function inValanceColour(fn: () => void) { if (!valanceOn()) return fn(); const keep = state.mcol; state.mcol = state.acol; try { fn(); } finally { state.mcol = keep; } }
 /* back (window-side) layer of a double roller blind: its light model and texture, its drop, where it hangs */
 function backLayer() {
   return withSide('K', () => { const f = fabric(), c = state.bblind, top = fabricTop(c); return { f, pattern: patFor(f), c, top, yb: top + c * (FAB.bot - top) }; });
@@ -184,12 +172,12 @@ export const roller: ProductRenderer = {
     }
 
     // a double blind's back layer first, with its rail; the front layer hangs in front of it
-    const hk = k * (1 - dim * 0.8);
+    const hk = k * (1 - dim * 0.8), railColour = valanceOn() ? state.acol : state.mcol; // with the Ada valance the bar takes its colour (Oba showroom)
     if (B) {
       const lb = asBack(B, () => fabricIn(e, B.f, P, B.c, B.top, B.yb, dim, PANES));
       if (lb && !B.f.blackout) wallBounce(B.f.c.rgb, e.direct * P.day * clamp(B.f.Tv * 2.2) * Math.max(0, B.c - c));
       if (lb && B.yb > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, B.yb + 6, 30, 0.16 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 16 * e.direct);
-      if (lb) layered(FAB.x0 - 10, B.yb - 20, FAB.x1 + 10, B.yb + 30, () => inValanceColour(() => drawRail(B.yb, tint, hk)));
+      if (lb) layered(FAB.x0 - 10, B.yb - 20, FAB.x1 + 10, B.yb + 30, () => drawRail(B.yb, tint, hk, railColour));
     }
     // the back layer keeps the window's light off the front layer where it hangs
     const panes = B ? PANES.map(r => [r[0], Math.max(r[1], B.yb), r[2], r[3]]).filter(r => r[3] - r[1] > 1) : PANES;
@@ -200,13 +188,13 @@ export const roller: ProductRenderer = {
     if (layer && yb > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yb + 6, 30, 0.16 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 16 * e.direct);
     // hardware as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
     // cassette / roll and bottom bar on the 3D stage (real profiles, shadows, metal); without WebGL the 2D drawing below
-    const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
-    const in3D = drawRoller3D({ c, yb, pattern: R.pattern, rgb: f.c.rgb, back: B ? { c: B.c, pattern: B.pattern, rgb: B.f.c.rgb } : undefined,
-      mech: !valanceOn(), rail: !!layer, railColour: valanceOn() ? state.acol : state.mcol, P, mul: tint.map(v => (1 + (v / tl - 1) * 0.45) * lvl), under: 0.74 + 0.12 * P.lamp });
+    const back = B ? { c: B.c, pattern: B.pattern, rgb: B.f.c.rgb } : undefined;
+    const in3D = drawRoller3D({ front: { c, pattern: R.pattern, rgb: f.c.rgb }, back, yb, mech: !valanceOn(), rail: !!layer, railColour,
+      P, mul: frontLight(P, dim), under: 0.74 + 0.12 * P.lamp });
     layered(CAS.x0 - 30, CAS.y0 - (B ? 50 : 20), FAB.x1 + 40, Math.max(yb + 30, SCENE.chainBottom + 30), () => {
-      if (!in3D && layer) inValanceColour(() => drawRail(yb, tint, hk));
-      if (!in3D && !valanceOn()) drawMechanism(tint, hk, c, B ? { c: B.c, pattern: B.pattern, rgb: B.f.c.rgb } : undefined); // behind the Ada valance it is hidden
-      if (in3D && motorOn() && !valanceOn()) drawMotorHead3DStandIn(tint, hk);
+      if (!in3D && layer) drawRail(yb, tint, hk, railColour);
+      if (!in3D && !valanceOn()) drawMechanism(tint, hk, c, back); // behind the Ada valance it is hidden
+      if (in3D && motorOn() && !valanceOn()) drawMotor(tint, hk); // the motor head is still drawn in 2D, over the 3D headrail
       if (!motorOn()) {
         drawChain(topY, tint, hk, false, B && state.mech !== 'kaset' ? DUAL_DY : 0);
         if (B) drawChain(B.top, tint, hk, true); // the back layer's chain on the other side (ASSUMPTION)

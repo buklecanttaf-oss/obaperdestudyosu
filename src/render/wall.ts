@@ -6,12 +6,13 @@
 import { R } from './context';
 import { SCENE, W, H } from '../data/scene';
 import { glWall } from './gl';
+import { srgbToLin } from '../util';
 
 const MW = 2528, MH = 1696; // mask resolution: the full scene (half resolution left a halo round the leaves)
 const masks = new Map<string, HTMLCanvasElement>();
 let paint: number[] | null = null; // the wall's own paint colour, linear 0..1 (measured once, daylight photo)
 
-const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const lin = (v: number) => srgbToLin(v / 255);
 
 function polygons(x: CanvasRenderingContext2D, list: number[][], fill: string) {
   x.fillStyle = fill;

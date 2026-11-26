@@ -11,7 +11,7 @@ const DATA = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../s
 const all = ['fabrics', 'blinds', 'verticals', 'pleats', 'cells'].flatMap(f => JSON.parse(fs.readFileSync(`${DATA}/${f}.json`, 'utf8')));
 const fold = s => String(s).normalize('NFC').replace(/[İIı]/g, 'I').replace(/[Şş]/g, 'S').replace(/[Çç]/g, 'C').replace(/[Ğğ]/g, 'G').replace(/[Üü]/g, 'U').replace(/[Öö]/g, 'O').replace(/̇/g, '');
 const norm = s => fold(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
-const idOf = (k, code) => k + '-' + String(code).toLowerCase().replace(/[^a-z0-9]/g, '');
+const colorId = (k, code) => /* the rule of src/data/catalog.ts */ k + '-' + String(code).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // last two folder names → series key (stor fabrics are found by series name)
 const FOLDER = Object.fromEntries(Object.entries({
@@ -48,14 +48,14 @@ for (const f of fs.readdirSync(dir)) {
   if (!file || file.startsWith('.') || !/\.(jpe?g|png)$/i.test(file)) continue;
   const stem = norm(file.replace(/\.[a-z]+$/i, ''));
   let hit = null;
-  for (const s of seriesFor(parts)) { const c = codeMatch(s, stem); if (c) { hit = idOf(s.k, c.code); break; } }
+  for (const s of seriesFor(parts)) { const c = codeMatch(s, stem); if (c) { hit = colorId(s.k, c.code); break; } }
   if (!hit) { unmatched.push(f); continue; }
   if (index[hit]) throw new Error(`two images for ${hit}: ${index[hit]} and ${f}`);
   index[hit] = f;
 }
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(`${out}/index.json`, JSON.stringify(index, null, 1) + '\n');
-const missing = all.flatMap(s => s.colors.map(c => idOf(s.k, c.code)).filter(id => !index[id]).map(id => `${s.name} ${id}`));
+const missing = all.flatMap(s => s.colors.map(c => colorId(s.k, c.code)).filter(id => !index[id]).map(id => `${s.name} ${id}`));
 console.log(`${Object.keys(index).length} eşleşti · ${unmatched.length} eşleşmedi · sitede görseli olmayan ${missing.length} renk`);
 for (const f of unmatched) console.log('  eşleşmedi:', f);
 for (const id of want) {

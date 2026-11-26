@@ -5,12 +5,14 @@
    on the scene with the photo's softness and grain (putLayer). If WebGL is missing, the products keep their 2D drawing. */
 import * as THREE from 'three';
 import { R } from './context';
-import { SCENE } from '../data/scene';
+import { SCENE, CAS, FAB, PANES } from '../data/scene';
 import { putLayer } from './layer';
+import { srgbToLin as lin } from '../util';
+import type { MechColor } from '../data/options';
 
 const F = SCENE.floor, FOCAL = F.pxPerM * F.Z0;
-/* photo pixel (u, v) on the plane z metres in front of the wall → world point */
-export const toWorld = (u: number, v: number, z: number) => { const k = (F.Z0 - z) / FOCAL; return new THREE.Vector3((u - F.cx) * k, F.camH - (v - F.cy) * k, z); };
+/* photo pixel (u, v) on the plane z metres in front of the wall → world x / y; photo px per mm at the wall */
+export const PX_PER_MM = F.pxPerM / 1000;
 export const wx = (u: number, z: number) => (u - F.cx) * (F.Z0 - z) / FOCAL;
 export const wy = (v: number, z: number) => F.camH - (v - F.cy) * (F.Z0 - z) / FOCAL;
 
@@ -21,7 +23,7 @@ export const T3 = { get ok() { return !failed && !!getRenderer(); } };
 function getRenderer() {
   if (renderer || failed) return renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
+    renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true, antialias: true, premultipliedAlpha: false }); // read back in the same task: no preserveDrawingBuffer
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x000000, 0);
@@ -31,12 +33,10 @@ function getRenderer() {
 
 /* light units: a white surface lit by intensity 1 shows 1/π (three.js is physical). `level` is the share of white the 2D drawing
    would give (sRGB, per channel): in linear light that is level^2.2, so the intensity for it is π·lin(level). */
-const lin = (v: number) => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-export function lightColor(rgb01: number[], k = 1) { return new THREE.Color(lin(Math.min(1, rgb01[0] * k)), lin(Math.min(1, rgb01[1] * k)), lin(Math.min(1, rgb01[2] * k))); }
+export function lightColor(rgb01: number[]) { return new THREE.Color(lin(Math.min(1, rgb01[0])), lin(Math.min(1, rgb01[1])), lin(Math.min(1, rgb01[2]))); }
 export const UNIT = Math.PI;
 
 const SS = 2; // supersampling per axis before the 2×2 averaging steps
-const out = document.createElement('canvas'), outX = out.getContext('2d') as CanvasRenderingContext2D;
 const half = document.createElement('canvas'), halfX = half.getContext('2d') as CanvasRenderingContext2D;
 /* render `scene` for the photo rectangle x0..x1, y0..y1 (photo px) at the device resolution R.ctx draws it, then put it on R.ctx */
 export function renderRegion(scene: THREE.Scene, x0: number, y0: number, x1: number, y1: number): boolean {
@@ -56,9 +56,7 @@ export function renderRegion(scene: THREE.Scene, x0: number, y0: number, x1: num
   // 2×2 averaging down to the device size (no moiré from the slat pitch against the pixel grid)
   if (half.width !== w || half.height !== h) { half.width = w; half.height = h; } else halfX.clearRect(0, 0, w, h);
   halfX.imageSmoothingEnabled = true; halfX.imageSmoothingQuality = 'high'; halfX.drawImage(rd.domElement, 0, 0, W2, H2, 0, 0, w, h);
-  if (out.width !== w || out.height !== h) { out.width = w; out.height = h; } else outX.clearRect(0, 0, w, h);
-  outX.drawImage(half, 0, 0);
-  putLayer(ctx, out, dx0, dy0);
+  putLayer(ctx, half, dx0, dy0);
   return true;
 }
 /* What a shiny (anodised, satin) part reflects: the room around it, built from the photo's light. Ceiling above, the walls (the room's
@@ -68,7 +66,8 @@ const envCache = new Map<string, THREE.Texture>();
 let pmrem: THREE.PMREMGenerator | null = null;
 export function roomEnv(roomRGB: number[], level: number, sky: number): THREE.Texture | null {
   const rd = getRenderer(); if (!rd) return null;
-  const q = (v: number) => Math.round(v * 20) / 20, key = [...roomRGB.map(v => q(v / 255)), q(level), q(sky)].join('|');
+  const q = (v: number) => Math.round(v * 10) / 10, // coarse: a drag of the hour slider must not rebuild it every frame
+    key = [...roomRGB.map(v => q(v / 255)), q(level), q(sky)].join('|');
   let t = envCache.get(key); if (t) return t;
   if (!pmrem) pmrem = new THREE.PMREMGenerator(rd);
   const env = new THREE.Scene(), g = new THREE.SphereGeometry(10, 48, 24), col: number[] = [], p = g.attributes.position;
@@ -91,14 +90,41 @@ export function roomEnv(roomRGB: number[], level: number, sky: number): THREE.Te
   if (envCache.size > 24) { const k0 = envCache.keys().next().value!; envCache.get(k0)!.dispose(); envCache.delete(k0); }
   g.dispose(); return t;
 }
-/* the finish of a powder-coated or anodised part. Bronz is a satin metallic (Oba showroom photos: champagne-bronze, strong highlights);
-   the others are satin powder coat */
-export function finish(m: THREE.MeshStandardMaterial, id: string, hex: string, env: THREE.Texture | null) {
-  const metal = id === 'bronz';
-  m.color.set(metal ? BRONZE : hex); m.metalness = metal ? 0.9 : 0.0; m.roughness = metal ? 0.27 : 0.4;
-  // only the metal gets the room's reflection: on powder coat it would light the part a second time (light once, CLAUDE.md §4.6)
-  m.envMap = metal ? env : null; m.envMapIntensity = 1; m.needsUpdate = true;
+/* the finish of a powder-coated or anodised part: a `metal` colour (bronze) is a satin metal reflecting the room (`env`, asked for
+   only then), the others satin powder coat without it (it would light them a second time: light once, CLAUDE.md §4.6). The material
+   is recompiled only when the finish really changes */
+export function finish(m: THREE.MeshStandardMaterial, C: MechColor, env: () => THREE.Texture | null) {
+  const metal = !!C.metal, e = metal ? env() : null;
+  m.color.set(metal ? BRONZE : C.hex); m.metalness = metal ? 0.9 : 0; m.roughness = metal ? 0.27 : 0.4;
+  if (m.envMap !== e) { m.envMap = e; m.needsUpdate = true; }
 }
 /* measured on Oba's showroom photos of the Ada valance (highlights #f4eedf … shade #71675d): the metal's own colour */
 export const BRONZE = '#b8a37e';
+
+/* the room's light on a 3D stage: hemisphere + key light from above in front (casts the shadows) + the window's light from below
+   behind (faces turned down towards the glass), and the wall round the window taking the shadows (not the glass: the light behind
+   it is far brighter). One rig for every product so "light once" lives in one place. */
+export interface Stage { scene: THREE.Scene; hemi: THREE.HemisphereLight; key: THREE.DirectionalLight; win: THREE.DirectionalLight; wall: THREE.Mesh }
+export function makeStage(shadow: { size: [number, number]; box: [number, number] }): Stage {
+  const scene = new THREE.Scene(), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, UNIT), key = new THREE.DirectionalLight(0xffffff, UNIT), win = new THREE.DirectionalLight(0xffffff, UNIT);
+  key.castShadow = true; key.shadow.mapSize.set(...shadow.size); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.002; key.shadow.radius = 4;
+  Object.assign(key.shadow.camera, { left: -shadow.box[0], right: shadow.box[0], top: shadow.box[1], bottom: -shadow.box[1], near: 0.5, far: 8 });
+  const z = 0.0015, P = [PANES[0][0], PANES[0][1], PANES[1][2], PANES[0][3]], sh = new THREE.Shape();
+  sh.moveTo(wx(FAB.x0 - 300, z), wy(CAS.y0 - 220, z)); sh.lineTo(wx(FAB.x1 + 300, z), wy(CAS.y0 - 220, z));
+  sh.lineTo(wx(FAB.x1 + 300, z), wy(FAB.bot + 220, z)); sh.lineTo(wx(FAB.x0 - 300, z), wy(FAB.bot + 220, z));
+  const hole = new THREE.Path(); hole.moveTo(wx(P[0], z), wy(P[1], z)); hole.lineTo(wx(P[0], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[1], z));
+  sh.holes.push(hole);
+  const wall = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.ShadowMaterial({ opacity: 0.3 })); wall.position.z = z; wall.receiveShadow = true;
+  scene.add(hemi, key, key.target, win, win.target, wall);
+  return { scene, hemi, key, win, wall };
+}
+/* mul: the front light (frontLight(), 0..1 per channel) as hemisphere sky 0.64 / ground `under` + key light 0.45, so in linear light a
+   face turned up gets 1, one turned down `under`, one facing the room ≈ the 2D level; win: daylight reaching the hardware (0 at night).
+   (xc, yc, zc): the middle of what is lit */
+export function lightStage(st: Stage, mul: number[], under: number, win: number, xc: number, yc: number, zc: number) {
+  const L = lightColor(mul);
+  st.hemi.color.copy(L).multiplyScalar(0.64); st.hemi.groundColor.copy(L).multiplyScalar(Math.pow(under, 2.2));
+  st.key.color.copy(L).multiplyScalar(0.45); st.key.position.set(xc + 0.4, wy(CAS.y1, zc) + 2.2, 2.4); st.key.target.position.set(xc, yc, zc); st.key.target.updateMatrixWorld();
+  st.win.color.copy(lightColor([1, 0.99, 0.97])).multiplyScalar(0.35 * win); st.win.position.set(xc, yc - 1.2, -1.5); st.win.target.position.set(xc, yc, zc); st.win.target.updateMatrixWorld();
+}
 export { THREE };

@@ -9,17 +9,26 @@ const mm = 0.001;
 /* a closed polyline outline (u, v in mm) → shape in metres */
 function outline(pts: number[][]) { const s = new THREE.Shape(); pts.forEach(([u, v], i) => i ? s.lineTo(u * mm, v * mm) : s.moveTo(u * mm, v * mm)); s.closePath(); return s; }
 
+/* rounded cassette front as shares of its depth: where the top ends, the curve's control point, where it meets the bottom */
+const ROUND = { top: 0.6, bulge: 1.18, foot: 0.72 };
 /* closed cassette: square (top plate + flat front, small lip turned in at the bottom) or rounded (top plate + front bulging out) */
 export function cassetteShape(K: Cassette): THREE.Shape {
   const d = K.w, h = K.h, t = 1.5;
   if (K.shape === 'kare') return outline([[0, h], [d, h], [d, 0], [d - 9, 0], [d - 9, t], [d - t, t], [d - t, h - t], [0, h - t]]);
   // rounded front (5001, 5002): the top runs ≈ 60 % out, then the face curves out to the full depth half way down and back in
-  const s = new THREE.Shape(), a = d * 0.6;
+  const s = new THREE.Shape(), a = d * ROUND.top;
   s.moveTo(0, h * mm); s.lineTo(a * mm, h * mm);
-  s.quadraticCurveTo(d * 1.18 * mm, h * 0.5 * mm, d * 0.72 * mm, 0);
-  s.lineTo((d * 0.72 - t) * mm, 0);
-  s.quadraticCurveTo((d * 1.18 - 2 * t) * mm, h * 0.5 * mm, (a - t) * mm, (h - t) * mm);
+  s.quadraticCurveTo(d * ROUND.bulge * mm, h * 0.5 * mm, d * ROUND.foot * mm, 0);
+  s.lineTo((d * ROUND.foot - t) * mm, 0);
+  s.quadraticCurveTo((d * ROUND.bulge - 2 * t) * mm, h * 0.5 * mm, (a - t) * mm, (h - t) * mm);
   s.lineTo(0, (h - t) * mm); s.closePath(); return s;
+}
+
+/* the cassette's outer outline, filled: its end cap */
+export function cassetteOuter(K: Cassette): THREE.Shape {
+  const d = K.w * mm, h = K.h * mm, s = new THREE.Shape();
+  if (K.shape === 'kare') { s.moveTo(0, 0); s.lineTo(d, 0); s.lineTo(d, h); s.lineTo(0, h); s.closePath(); return s; }
+  s.moveTo(0, h); s.lineTo(d * ROUND.top, h); s.quadraticCurveTo(d * ROUND.bulge, h * 0.5, d * ROUND.foot, 0); s.lineTo(0, 0); s.closePath(); return s;
 }
 
 /* Ada valance (catalogue s.5): front panel, top lip 16.8 mm and bottom lip 5.5 mm turned towards the wall; u = 0 is its front face */

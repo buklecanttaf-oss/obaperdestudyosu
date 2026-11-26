@@ -24,9 +24,8 @@ const lensPat: Record<string, { p: CanvasPattern | null; dp?: CanvasPattern | nu
    without changing the fabric's tone (the raw scan of a dark fabric would turn it black, of a light one wash it out) */
 function detail(c: HTMLCanvasElement) {
   const x = c.getContext('2d'), D = x.getImageData(0, 0, c.width, c.height), d = D.data, n = d.length / 4;
-  let m = 0; for (let i = 0; i < d.length; i += 4) m += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; m /= n;
-  let v = 0; for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] - m; v += l * l; }
-  const g = Math.min(5, 34 / Math.max(2, Math.sqrt(v / n))); // contrast of the yarns brought to a fixed strength (at most ×5)
+  let sum = 0, sq = 0; for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; sum += l; sq += l * l; }
+  const m = sum / n, g = Math.min(5, 34 / Math.max(2, Math.sqrt(Math.max(0, sq / n - m * m)))); // contrast of the yarns brought to a fixed strength (at most ×5)
   for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], q = Math.max(0, Math.min(255, 128 + (l - m) * g)); d[i] = d[i + 1] = d[i + 2] = q; }
   x.putImageData(D, 0, 0); return c;
 }

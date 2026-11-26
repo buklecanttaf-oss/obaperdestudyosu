@@ -1,14 +1,14 @@
 /* Mechanism colours and profiles: Oba aluminium rail catalogue ("Alüminyum Ray Kataloğu", 2026, s.3 and s.13–16) and the Ada Collection
    catalogue (s.2: large flat colour squares; the rail catalogue's small dots have Vizon and Bronz swapped, so Ada's values are used for
    the shared names). No RAL codes are given. Order matters: saved views and links keep the index (0–2 kept the earlier meaning).
-   `tex`: a wood-look finish, drawn with that texture (none at present). Bronz: the catalogue square (#7f5538) looked nothing like the real
+   `metal`: drawn as a satin metal on the 3D stage (render/three3d.ts finish). Bronz: the catalogue square (#7f5538) looked nothing like the real
    part; Oba's showroom photos show a satin champagne-bronze metal (the 3D stage draws it as metal, render/three3d.ts BRONZE), this is
    its mid tone under room light. */
-export interface MechColor { id: string; name: string; hex: string; metal?: boolean; tex?: string }
+export interface MechColor { id: string; name: string; hex: string; metal?: boolean }
 export const MECH_COLORS: MechColor[] = [
   { id: 'beyaz', name: 'Beyaz', hex: '#ffffff' }, { id: 'antrasit', name: 'Antrasit', hex: '#383e42' }, { id: 'gri', name: 'Gri', hex: '#aeafad' },
   { id: 'krem', name: 'Krem', hex: '#e2d9c6' }, { id: 'siyah', name: 'Siyah', hex: '#0a0a0a' }, { id: 'vizon', name: 'Vizon', hex: '#b29a78' },
-  { id: 'bronz', name: 'Bronz', hex: '#9c8a68' }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];
+  { id: 'bronz', name: 'Bronz', hex: '#9c8a68', metal: true }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];
 // Ada's wood finishes (Açık Meşe, Koyu Meşe) are left out until Oba sends a photo of the real finish (the catalogue swatch looked fake)
 export const MECH_EN: Record<string, string> = { beyaz: 'White', antrasit: 'Anthracite', gri: 'Grey', krem: 'Cream', siyah: 'Black', vizon: 'Mink', bronz: 'Bronze', kahve: 'Brown', bej: 'Beige' };
 const SQUARE = ['beyaz', 'siyah', 'krem', 'vizon', 'bronz', 'gri', 'antrasit'], ROUNDED = ['beyaz', 'siyah', 'krem', 'kahve', 'gri', 'antrasit'];

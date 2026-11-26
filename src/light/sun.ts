@@ -37,3 +37,12 @@ export function blendStats(pb: Blend): Light {
   const A = PH[pb.a], B = PH[pb.b], t = pb.t;
   return { sky: lerp(A.sky, B.sky, t), room: lerp(A.room, B.room, t), roomRGB: mix(A.roomRGB, B.roomRGB, t), day: lerp(A.day, B.day, t), lamp: lerp(A.lamp, B.lamp, t) };
 }
+
+/* the room's front light on a product, 0..1 per channel (× 255 for the 2D drawing), applied once (CLAUDE.md §4.6 rule 1): the photo's
+   light colour with 45 % of its cast kept, its level compressed (power 0.6, the eye adapts to dim light); `dim`: how much the product
+   itself darkens the room */
+export const frontLevel = (P: Light, dim = 0) => clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
+export function frontLight(P: Light, dim = 0): number[] {
+  const t = P.roomRGB, tl = 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2], lvl = frontLevel(P, dim);
+  return t.map(v => (1 + (v / tl - 1) * 0.45) * lvl);
+}

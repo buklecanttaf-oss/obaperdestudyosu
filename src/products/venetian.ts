@@ -13,14 +13,13 @@ import { TAPE_COLORS } from '../data/options';
 import { sunPatch, sunBands, wallBounce, shadowBand, glassReflection } from '../render/room';
 import { slatPattern } from '../render/slatTexture';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
-import { drawMechanism } from '../render/mechanism';
+import { drawCassette } from '../render/mechanism';
 import { layered, putLayer } from '../render/layer';
 import { SERIES } from '../data/catalog';
 import { drawBlind3D } from './venetian3d';
 
-/* drawMechanism follows state.mech (a roller setting); for the venetian blind it is always the cassette */
-function withCassette(fn: () => void) { const keep = state.mech; state.mech = 'kaset'; try { fn(); } finally { state.mech = keep; } }
 import type { Fabric } from '../light/fabric';
+import { frontLight, frontLevel } from '../light/sun';
 import type { Series, Color } from '../data/catalog';
 
 const PXM = SCENE.floor.pxPerM, MM = PXM / 1000; // scene px per metre / per mm at the window wall
@@ -258,12 +257,11 @@ export const venetian: ProductRenderer = {
       sunBands(e, bands, mix(e.sunCol, f.c.rgb, 0.12), 0.85 * e.direct * P.day);
     }
     // front light from the room, applied once (CLAUDE.md §4.6 rule 1), as for the roller fabric
-    const tl = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2], ch = tint.map(v => 1 + (v / tl - 1) * 0.45);
-    const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88;
+    const lvl = frontLevel(P, dim);
     const skyN = clamp(P.sky / 0.68);
-    const L: Look = { mul: ch.map(v => v * lvl) as RGB, top: 1, under: 0.74 + 0.12 * P.lamp, sky: 0.16 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
+    const L: Look = { mul: frontLight(P, dim) as RGB, top: 1, under: 0.74 + 0.12 * P.lamp, sky: 0.16 * skyN * P.day, edge: lvl * 1.05, night: P.day < 0.12 };
     // the 3D stage when there is WebGL (real slats, tapes and cassette with their shadows), else the 2D drawing
-    const in3D = drawBlind3D(f, { wood: G.wood, n: G.n, nh: G.nh, ys: G.ys, top: G.top, stackTop: G.stackTop, railY: G.railY, t: G.t, rail: G.wood ? RAIL_WOOD_MM : RAIL_ALU_MM },
+    const in3D = drawBlind3D(f, { ...G, rail: G.rail / MM },
       { mul: L.mul, under: L.under }, dim);
     if (in3D) { if (!motorOn()) layered(FAB.x1 - 40, G.top, FAB.x1 + 10, FAB.bot + 60, () => drawControls(R.ctx, f, G, L, c)); }
     else supersampled(FAB.x0 - 8, CAS.y0 - 4, FAB.x1 + 8, FAB.bot + 40, (o, kx, ky) => {
@@ -274,7 +272,7 @@ export const venetian: ProductRenderer = {
     shadowBand(FAB.x0, FAB.x1, CAS.y1, 20, 0.16 * (1 - dim * 0.5));
     wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * c);
     if (yBot > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yBot + 4, 26, 0.14 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 14 * e.direct);
-    if (!in3D) layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => withCassette(() => drawMechanism(tint, 1 - dim * 0.8, c))); // the roller's cassette
+    if (!in3D) layered(CAS.x0 - 30, CAS.y0 - 20, CAS.x1 + 30, CAS.y1 + 30, () => drawCassette(tint, 1 - dim * 0.8)); // always with a cassette
     return { P, pb };
   },
 

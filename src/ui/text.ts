@@ -64,8 +64,8 @@ function louverCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boo
 }
 
 /* double roller blind: what the two layers do together */
-function dualCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boolean, time: string) {
-  const b = withSide('K', fabric), nb = `${sname(b.s)} ${b.c.code}`, cF = state.blind, cB = state.bblind, bn = CAT[b.s.cat].noun;
+function dualCaption(r: any, nm: string, p: string, EN: boolean, time: string) {
+  const b = withSide('K', fabric), nb = `${sname(b.s)} ${b.c.code}`, cB = state.bblind, bn = CAT[b.s.cat].noun;
   const backDown = cB > 0.9, bo = b.blackout;
   if (state.view === 'in') {
     if (r.P.day < 0.12) return backDown
@@ -94,7 +94,7 @@ function dualCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boole
 function caption(e: Sun, f: Fabric, r: any) {
   const nm = `${sname(f.s)} ${f.c.code}`, EN = i18n.lang === 'en', time = fmtH(state.hour), dir = t('d' + state.facade);
   const p = pct(Math.round(product().lightThrough(f) * 100));
-  if (dualOn()) return dualCaption(e, f, r, nm, p, EN, time);
+  if (dualOn()) return dualCaption(r, nm, p, EN, time);
   if (f.model === 'slat') return slatCaption(e, f, r, nm, p, EN, time, dir);
   if (f.model === 'louver') return louverCaption(e, f, r, nm, p, EN, time, dir);
   if (f.blackout) {

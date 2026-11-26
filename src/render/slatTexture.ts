@@ -47,7 +47,8 @@ const texImg: Record<string, HTMLCanvasElement | 'loading'> = {};
 /* grain runs along a wooden (or wood-printed) slat; aluminium is uniform along its length */
 /* grain or print runs along a wooden, wood-printed or patterned slat; plain aluminium and PVC are uniform along it */
 const grained = (s: Series) => s.cat === 'ahsap' || !!s.woodgrain || !!s.patterned; // Truwood: woodgrain in the spec
-function slatImage(s: Series, c: Color) {
+/* the prepared slat image (length along x, across the slat along y), or null while it loads (also used by the 3D stage) */
+export function slatImage(s: Series, c: Color) {
   const v = texImg[c.id];
   if (v && v !== 'loading') return v;
   if (!v) { texImg[c.id] = 'loading';
@@ -69,8 +70,6 @@ function stepDown2(src: HTMLCanvasElement, tw: number, th: number) {
   const o = document.createElement('canvas'); o.width = Math.max(2, Math.round(tw)); o.height = Math.max(2, Math.round(th));
   const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); return o;
 }
-/* the prepared slat image (length along x, across the slat along y), or null while it loads: for the 3D stage */
-export const slatSource = (s: Series, c: Color) => slatImage(s, c);
 const patCache = new Map<string, { q: CanvasPattern; base: DOMMatrix }>();
 export function slatPattern(s: Series, c: Color, kx: number, ky: number) {
   const src = slatImage(s, c); if (!src) return null;

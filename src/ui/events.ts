@@ -84,7 +84,7 @@ export function bindEvents() {
   $('ptype').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
     if (typeOf(SERIES[state.series]) === b.dataset.v) return;
     const cat = CATEGORIES.find(c => c.type === b.dataset.v); if (!cat) return;
-    state.side = state.cmp ? state.side : 'A'; // never put another product on the double blind's back layer
+    if (!state.cmp) state.side = 'A'; // never put another product on the double blind's back layer
     state.series = SERIES.findIndex(s => s.cat === cat.id); state.color = 0; selectAll(); });
   $('ptop').addEventListener('input', ev => { state.ptop = ev.target.value / 100;
     if (state.blind < state.ptop + 0.04) { state.blind = Math.min(1, state.ptop + 0.04); $('blind').value = Math.round(state.blind * 100); }
@@ -98,8 +98,7 @@ export function bindEvents() {
   $('hour').addEventListener('input', ev => { state.hour = +ev.target.value; render(); });
   $('blind').addEventListener('input', ev => { motorStop(); state.blind = ev.target.value / 100; render(); });
   // roller blind: cassette model and bottom bar (Oba aluminium rail catalogue); the colour list follows the model
-  $('kasa').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.kasa = b.dataset.v; buildMech(); buildSpec(); render(); save(); });
-  $('etek').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.etek = b.dataset.v; buildMech(); buildSpec(); render(); save(); });
+  for (const k of ['kasa', 'etek'] as const) $(k).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[k] = b.dataset.v; buildMech(); buildSpec(); render(); save(); });
   // roller without cassette: decorative side caps (their colour list replaces the brackets' one)
   // (always offered for the roller: choosing a cap takes the blind off its cassette, as the caps hold an open roll)
   $('kapak').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.kapak = b.dataset.v;
@@ -121,7 +120,7 @@ export function bindEvents() {
     if (b.dataset.v === 'stop') motorStop(); else motorGo(+b.dataset.v); });
   for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false], ['mech', 'mech', false]] as [string, string, boolean][]) {
     $(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[key] = num ? +b.dataset.v : b.dataset.v; pressGroup($(id), b.dataset.v);
-      if (key === 'lit') drawLoupe(); else { if (key === 'mech') { buildMech(); buildSpec(); showControls(); save(); } render(); } });
+      if (key === 'lit') drawLoupe(); else { if (key === 'mech') { if (state.mech === 'kaset') state.kapak = ''; buildMech(); buildSpec(); showControls(); save(); } render(); } });
   }
   $('cord').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.cord = b.dataset.v;
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;

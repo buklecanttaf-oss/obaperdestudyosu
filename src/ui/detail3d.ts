@@ -14,13 +14,17 @@ import { valanceFor, valanceOn } from '../render/valance3d';
 import { cassetteShape, valanceShape, capShape, extrudeX, CAP } from '../render/profiles';
 import { fabric } from '../light/fabric';
 import { BRONZE } from '../render/three3d';
-import { slatSource } from '../render/slatTexture';
+import { slatImage } from '../render/slatTexture';
+import { loadTex } from '../render/fabric';
+import { css } from '../util';
+import type { Color } from '../data/catalog';
+import type { MechColor } from '../data/options';
 
 const L = 0.34; // length of the piece shown, m
 let renderer: THREE.WebGLRenderer | null = null, camera: THREE.PerspectiveCamera, controls: OrbitControls, failed = false;
 const scene = new THREE.Scene(), group = new THREE.Group(); scene.add(group);
-const texLoader = new THREE.TextureLoader(), texCache: Record<string, THREE.Texture> = {};
-let lastKey = '';
+const texCache: Record<string, THREE.Texture> = {}; // one texture per image (the fabric's own, loaded once by render/fabric.ts)
+let lastKey = '', retry = 0;
 
 function init(cv: HTMLCanvasElement) {
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { failed = true; return; }
@@ -47,17 +51,21 @@ let raf = 0;
 /* render on demand; while the drag's damping is still moving the camera, keep drawing */
 function draw() { if (!renderer) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const moving = controls.update(); renderer!.render(scene, camera); if (moving) draw(); }); }
 
-/* the part's finish by its colour: bronze is a satin metal (Oba showroom photos), the rest satin powder coat */
-const satin = (hex: string) => { const id = MECH_COLORS.find(m => m.hex === hex)?.id; return id === 'bronz'
-  ? new THREE.MeshStandardMaterial({ color: BRONZE, roughness: 0.27, metalness: 0.9, envMapIntensity: 2.2 }) : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.38, metalness: 0.05 }); };
-function tex(file: string, mmPerTile: number, rx: number, ry: number) {
-  let tx = texCache[file]; if (!tx) { tx = texLoader.load(file, draw); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8; texCache[file] = tx; }
-  const c = tx.clone(); c.repeat.set(rx * 1000 / mmPerTile, ry * 1000 / mmPerTile); c.needsUpdate = true; return c;
+/* the part's finish by its colour: a metal one (bronze, Oba showroom photos) is a satin metal, the rest satin powder coat (the studio's
+   environment lights both here: this is a close-up, not the room) */
+const satin = (C: MechColor) => C.metal
+  ? new THREE.MeshStandardMaterial({ color: BRONZE, roughness: 0.27, metalness: 0.9, envMapIntensity: 2.2 }) : new THREE.MeshStandardMaterial({ color: C.hex, roughness: 0.38, metalness: 0.05 });
+/* the fabric's texture, repeated for a piece rx × ry metres (one image per colour; a clone per use for its own repeat) */
+function tex(c: Color, mmPerTile: number, rx: number, ry: number) {
+  let tx = texCache[c.id];
+  if (!tx) { tx = texCache[c.id] = new THREE.Texture(); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8;
+    const t = tx; loadTex(c).then(im => { t.image = im; t.needsUpdate = true; lastKey = ''; updateDetail(); }).catch(() => { }); }
+  const k = tx.clone(); k.repeat.set(rx * 1000 / mmPerTile, ry * 1000 / mmPerTile); return k;
 }
 function add(m: THREE.Mesh) { m.castShadow = m.receiveShadow = true; group.add(m); return m; }
 /* a piece of fabric hanging from y0 down, h tall, at depth z */
 function cloth(f: ReturnType<typeof fabric>, x0: number, w: number, y0: number, h: number, z: number) {
-  const m = new THREE.MeshStandardMaterial({ map: tex(f.c.file, 100, w, h), roughness: 0.9, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ map: tex(f.c, 100, w, h), roughness: 0.9, side: THREE.DoubleSide });
   const p = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m)); p.position.set(x0 + w / 2, y0 - h / 2, z); return p;
 }
 
@@ -68,24 +76,25 @@ function spec() {
 }
 
 function build() {
-  for (const c of [...group.children]) { group.remove(c); const m = c as THREE.Mesh; m.geometry?.dispose(); }
-  const { type, V } = spec(), mc = MECH_COLORS[state.mcol].hex, f = fabric(), mm = 0.001;
+  for (const c of [...group.children]) { // free what the last build made: geometry, material, the material's texture clone
+    group.remove(c); const m = c as THREE.Mesh, mt = m.material as THREE.MeshStandardMaterial; m.geometry?.dispose(); mt?.map?.dispose(); mt?.dispose(); }
+  const { type, V } = spec(), mc = MECH_COLORS[state.mcol], f = fabric(), mm = 0.001;
   let label = '', focus = new THREE.Vector3(L, -0.06, 0.05);
   if (type === 'stor') {
     if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at the end by a cap of the same shape
       const K = activeCassette(), h = K.h * mm;
       add(new THREE.Mesh(extrudeX(cassetteShape(K), L), satin(mc))).position.set(0, -h, 0);
-      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), new THREE.MeshStandardMaterial({ color: new THREE.Color(mc).multiplyScalar(0.92), roughness: 0.6 }))).position.set(L, -h, 0);
+      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), new THREE.MeshStandardMaterial({ color: new THREE.Color(mc.metal ? BRONZE : mc.hex).multiplyScalar(0.92), roughness: 0.6 }))).position.set(L, -h, 0);
       const zc = K.w * mm * 0.55;
       if (dualOn()) { const b = withSide('K', fabric); cloth(b, 0.004, L - 0.008, -h, 0.2, zc * 0.55); cloth(f, 0.004, L - 0.008, -h, 0.2, zc * 1.15); }
       else cloth(f, 0.004, L - 0.008, -h, 0.2, zc);
       label = `${i18n.lang === 'en' ? K.en : K.name} · ${K.id}`; focus.set(L, -h * 0.6, K.w * mm * 0.5);
-      bottomBar(L, -h - 0.2, zc * (dualOn() ? 1.15 : 1), V ? MECH_COLORS[state.acol].hex : mc);
+      bottomBar(L, -h - 0.2, zc * (dualOn() ? 1.15 : 1), V ? MECH_COLORS[state.acol] : mc);
     } else { // open roll: a tube of rolled fabric, on plain brackets or in the decorative side caps (fabric then leaves it in front)
       const dual = dualOn(), r = 0.021, zr = 0.045, rollY = -0.05;
       const rolls = dual ? [[rollY + 0.032, zr - 0.012, withSide('K', fabric)], [rollY - 0.016, zr + 0.01, f]] as const : [[rollY, zr, f]] as const;
       for (const [y, z, ff] of rolls) {
-        const tube = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L - 0.004, 40), new THREE.MeshStandardMaterial({ map: tex(ff.c.file, 100, 2 * Math.PI * r, L), roughness: 0.9 })));
+        const tube = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L - 0.004, 40), new THREE.MeshStandardMaterial({ map: tex(ff.c, 100, 2 * Math.PI * r, L), roughness: 0.9 })));
         tube.rotation.z = Math.PI / 2; tube.position.set(L / 2, y, z);
         cloth(ff, 0.002, L - 0.004, y, 0.2, z + (state.kapak ? r : -r) * 0.98);
       }
@@ -97,12 +106,12 @@ function build() {
         label = t('kapak_');
       }
       focus.set(L, rollY, 0.04);
-      bottomBar(L, rollY - 0.2, zr + (state.kapak ? r : -r), V ? MECH_COLORS[state.acol].hex : mc);
+      bottomBar(L, rollY - 0.2, zr + (state.kapak ? r : -r), V ? MECH_COLORS[state.acol] : mc);
     }
   } else if (type === 'jaluzi') {
     const K = BLIND_CASSETTE, h = K.h * mm, w = SERIES[state.series].slat! * mm;
     add(new THREE.Mesh(new THREE.BoxGeometry(L, h, K.w * mm), satin(mc))).position.set(L / 2, -h / 2, K.w * mm / 2);
-    const sm = new THREE.MeshStandardMaterial({ map: slatMap(f, L, false), color: slatMap(f, L, false) ? 0xffffff : `rgb(${f.c.rgb.join(',')})`, roughness: 0.6 });
+    const st = slatMap(f, L, false), sm = new THREE.MeshStandardMaterial({ map: st, color: st ? 0xffffff : css(f.c.rgb), roughness: 0.6 });
     for (let i = 0; i < 6; i++) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(L - 0.01, 0.0026, w), sm)); s.position.set(L / 2, -h - 0.02 - i * w * 0.86, 0.045); s.rotation.x = 0.45; }
     const taped = state.ladder === 'bant' && (f.s.cat === 'ahsap' || f.s.cat === 'truwood'), tc = taped ? TAPE_COLORS[state.lcol].hex : '#e8e4dc';
     const tape = add(new THREE.Mesh(new THREE.PlaneGeometry(taped ? 0.038 : 0.002, 6 * w * 0.86 + 0.02), new THREE.MeshStandardMaterial({ color: tc, roughness: 0.95, side: THREE.DoubleSide })));
@@ -110,32 +119,32 @@ function build() {
     label = `${mname(MECH_COLORS[state.mcol])} ${t('kaset').toLowerCase()}`; focus.set(L, -h, 0.05);
   } else if (type === 'dikey') {
     const rail = add(new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, 0.045), satin(mc))); rail.position.set(L / 2, -0.015, 0.035);
-    const lm = new THREE.MeshStandardMaterial({ map: slatMap(f, 0.3, true), color: slatMap(f, 0.3, true) ? 0xffffff : `rgb(${f.c.rgb.join(',')})`, roughness: 0.55, side: THREE.DoubleSide });
+    const lt = slatMap(f, 0.3, true), lm = new THREE.MeshStandardMaterial({ map: lt, color: lt ? 0xffffff : css(f.c.rgb), roughness: 0.55, side: THREE.DoubleSide });
     for (let i = 0; i < 3; i++) { const l = add(new THREE.Mesh(new THREE.PlaneGeometry(0.089, 0.3), lm)); l.position.set(L - 0.06 - i * 0.08, -0.18, 0.04); l.rotation.y = 0.9; }
     label = t('rail_open'); focus.set(L - 0.1, -0.05, 0.04);
   }
   if (V) { // Ada valance in front, 13 cm off the wall on its bracket
     const zf = VALANCE.bracket * mm, h = VALANCE.h * mm, yb = -0.075;
-    add(new THREE.Mesh(extrudeX(valanceShape(), L + 0.025), satin(MECH_COLORS[state.acol].hex))).position.set(0, yb, zf);
-    const arm = add(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, zf), satin(MECH_COLORS[state.acol].hex))); arm.position.set(L - 0.03, yb + h - 0.006, zf / 2);
+    add(new THREE.Mesh(extrudeX(valanceShape(), L + 0.025), satin(MECH_COLORS[state.acol]))).position.set(0, yb, zf);
+    const arm = add(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, zf), satin(MECH_COLORS[state.acol]))); arm.position.set(L - 0.03, yb + h - 0.006, zf / 2);
     label = `${V.name} · ${mname(MECH_COLORS[state.acol])} · 92 mm`; focus.set(L, yb + h / 2, zf);
   }
-  if (!V && type !== 'dikey' && !(type === 'stor' && state.mech !== 'kaset' && state.kapak)) label += ` · ${mname(MECH_COLORS[state.mcol])}`;
-  else if (type === 'stor' && state.kapak && !V) label += ` · ${mname(MECH_COLORS[state.mcol])}`;
+  if (!V && type !== 'dikey') label += ` · ${mname(mc)}`;
   $('detailName').textContent = label;
   controls.target.copy(focus); camera.position.copy(focus).add(new THREE.Vector3(0.24, -0.06, 0.36)); controls.update();
 }
 /* slat / louver texture: the prepared image (length along x, 60 % of the slat's width across); null while it loads (the room
    scene's render then calls the panel again). `upright`: a vertical louver (length along the plane's v) */
 function slatMap(f: ReturnType<typeof fabric>, len: number, upright: boolean) {
-  const img = slatSource(f.s, f.c); if (!img) { setTimeout(() => { lastKey = ''; updateDetail(); }, 400); return null; }
+  const img = slatImage(f.s, f.c);
+  if (!img) { clearTimeout(retry); retry = window.setTimeout(() => { lastKey = ''; updateDetail(); }, 400); return null; } // one pending retry while it loads
   const tx = new THREE.CanvasTexture(img); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 8;
   tx.repeat.set(len * 1000 * (f.c.texPxPerMm || 6) / img.width, 1 / 0.6);
   if (upright) { tx.center.set(0.5, 0.5); tx.rotation = Math.PI / 2; }
   return tx;
 }
 /* the roller's bottom bar (etek çıtası) under the fabric piece */
-function bottomBar(len: number, y: number, z: number, mc: string) {
+function bottomBar(len: number, y: number, z: number, mc: MechColor) {
   const B = activeBar(), mm = 0.001;
   const g = B.shape === 'kare' ? new THREE.BoxGeometry(len, B.h * mm, B.d * mm) : new THREE.CylinderGeometry(B.h * mm / 2, B.h * mm / 2, len, 32);
   const m = add(new THREE.Mesh(g, satin(mc))); if (B.shape !== 'kare') m.rotation.z = Math.PI / 2;
@@ -147,6 +156,6 @@ export function updateDetail() {
   const box = $('detailBox'), type = typeOf(SERIES[state.series]), show = type === 'stor' || type === 'jaluzi' || type === 'dikey';
   box.hidden = !show; if (!show || failed) return;
   if (!renderer) { init($('detailCv') as HTMLCanvasElement); if (failed) { box.hidden = true; return; } }
-  const k = spec().key + i18n.lang; if (k !== lastKey) { lastKey = k; build(); }
-  size();
+  // rebuilt and redrawn only when something shown changed (a tilt or hour drag calls this too); resizes come from the ResizeObserver
+  const k = spec().key + i18n.lang; if (k !== lastKey) { lastKey = k; build(); size(); }
 }
