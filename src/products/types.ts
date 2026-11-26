@@ -19,6 +19,8 @@ export interface ProductRenderer {
   fabricArea(): { x0: number; x1: number; top: number; bot: number } | null;
   /** pointer drag at scene y (and x) → product setting (blind height; for a vertical blind, how far it is drawn) */
   dragTo(y: number, x?: number): void;
+  /** a double blind: on pointer-down, switch to the layer under the pointer; true when it switched */
+  pickLayer?(y: number): boolean;
   /** ids of the control groups this product uses (may depend on the current settings) */
   controls: string[] | (() => string[]);
 }

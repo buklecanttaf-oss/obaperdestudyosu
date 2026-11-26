@@ -227,8 +227,15 @@ export const roller: ProductRenderer = {
     return { x0: FAB.x0, x1: FAB.x1, top, bot: top + c * (FAB.bot - top) };
   },
 
+  /* a double blind: a drag in the room moves the layer whose hem is nearer the pointer (the panel follows); true when it switched */
+  pickLayer(y) {
+    if (!dualOn() || state.view !== 'in') return false;
+    const top = fabricTop(state.blind, true), front = top + state.blind * (FAB.bot - top), side = Math.abs(y - backLayer().yb) < Math.abs(y - front) ? 'K' : 'A';
+    if (side === state.side) return false; state.side = side; return true;
+  },
+
   dragTo(y) {
-    // a double blind: the scene drag moves the layer chosen in the panel (front / back)
+    // a double blind: the scene drag moves the layer picked on pointer-down (pickLayer) or in the panel
     const back = dualOn() && state.side === 'K';
     const top = state.mech === 'kaset' ? CAS.y1 : CAS.y0 + 30 + (dualOn() && !back ? DUAL_DY : 0);
     const bot = state.view === 'in' ? FAB.bot : XPANES[0][3], t0 = state.view === 'in' ? top : XPANES[0][1];

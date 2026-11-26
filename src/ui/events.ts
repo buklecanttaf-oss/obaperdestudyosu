@@ -141,6 +141,8 @@ export function bindEvents() {
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;
     if (lens.on) { lensFromEvent(ev); return; }
+    const r = cv.getBoundingClientRect(), y = R.view.y + (ev.clientY - r.top) / r.height * R.view.h;
+    if (product().pickLayer?.(y)) buildPanel(); // a double blind: grab the layer whose hem is nearest
     blindFromEvent(ev); $('dragHint').hidden = true; });
   cv.addEventListener('pointermove', ev => {
     if (lens.on) { if (ev.pointerType !== 'touch' || dragging) lensFromEvent(ev); return; }

@@ -62,18 +62,20 @@ export function drawRoller3D(o: RollerHw): boolean {
   if (showRoll) {
     const zr = 0.045, toCap = CAP.out / 1000 - 0.004; // with side caps the roll runs out to their bodies, else between the brackets
     const x0 = state.kapak ? wx(FAB.x0, zr) - toCap : wx(CAS.x0 + 22, zr), x1 = state.kapak ? wx(FAB.x1, zr) + toCap : wx(CAS.x1 - 22, zr);
-    const list = [...(o.back ? [{ ...o.back, dy: 0 }] : []), { ...o.front, dy: dual ? DUAL_DY : 0 }];
+    // a double bracket holds the back roll high against the wall and the front roll lower and further out, so it is seen in front
+    // (ASSUMPTION: 4 cm between the tubes' axes in depth, as in Oba's double-bracket photos; the drop between them is DUAL_DY)
+    const list = [...(o.back ? [{ ...o.back, dy: 0, z: zr - 0.015 }] : []), { ...o.front, dy: dual ? DUAL_DY : 0, z: dual ? zr + 0.025 : zr }];
     list.forEach((L, i) => {
-      const R0 = rolls[i], r = (13 + 16 * (1 - L.c)) / PX_PER_MM * mm, cy = wy(CAS.y0 + 22 + L.dy, zr);
+      const R0 = rolls[i], r = (13 + 16 * (1 - L.c)) / PX_PER_MM * mm, cy = wy(CAS.y0 + 22 + L.dy, L.z);
       once('roll' + i, `${r.toFixed(4)}|${x1 - x0}`, () => { R0.geometry.dispose(); R0.geometry = new THREE.CylinderGeometry(r, r, x1 - x0, 48, 1, false); R0.geometry.rotateZ(Math.PI / 2); });
       const m = R0.material as THREE.MeshStandardMaterial, tx = rollMap(i, L.pattern, x1 - x0, r);
       if (m.map !== tx) { m.map = tx; m.needsUpdate = true; }
       m.color.set(tx ? '#ffffff' : css(L.rgb));
-      R0.position.set((x0 + x1) / 2, cy, zr); R0.visible = true;
+      R0.position.set((x0 + x1) / 2, cy, L.z); R0.visible = true;
     });
     if (!state.kapak) { // brackets: die-cast plates on the wall carrying the roll's pins (a double bracket is taller)
-      const bh = (62 + (dual ? DUAL_DY : 0)) / PX_PER_MM * mm, bw = 22 / PX_PER_MM * mm, bd = 0.07, yTop = wy(CAS.y0 - 8, bd);
-      once('br', `${bh}`, () => { brackets[0].geometry.dispose(); const g = new THREE.BoxGeometry(bw, bh, bd); brackets.forEach(b => { b.geometry = g; }); });
+      const bh = (62 + (dual ? DUAL_DY : 0)) / PX_PER_MM * mm, bw = 22 / PX_PER_MM * mm, bd = dual ? 0.1 : 0.07, yTop = wy(CAS.y0 - 8, bd);
+      once('br', `${bh}|${bd}`, () => { brackets[0].geometry.dispose(); const g = new THREE.BoxGeometry(bw, bh, bd); brackets.forEach(b => { b.geometry = g; }); });
       brackets[0].position.set(wx(CAS.x0, bd) + bw / 2, yTop - bh / 2, bd / 2); brackets[1].position.set(wx(CAS.x1, bd) - bw / 2, yTop - bh / 2, bd / 2);
       brackets.forEach(b => { b.visible = true; });
     }

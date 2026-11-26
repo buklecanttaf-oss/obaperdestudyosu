@@ -79,7 +79,7 @@ function dualCaption(r: any, nm: string, p: string, EN: boolean, time: string) {
                           : (EN ? 'The plain blind behind is down: the view is closed and the light comes in soft.' : 'Arkadaki düz perde inik: görüş kapalı, ışık yumuşayarak giriyor.');
     else if (cB < 0.1) s += EN ? 'By day the sheer alone keeps the light soft and the view open; lower the back blind for sleep, a film or strong sun.'
                                 : 'Gündüz yalnızca tül: ışık yumuşar, manzara açık kalır. Uyku, film ya da sert güneş için arkadaki perdeyi indirin.';
-    else s += EN ? 'Each blind moves on its own: the drag on the scene moves the one selected in the panel.' : 'İki perde ayrı ayrı iner: sahnede sürükleyince paneldeki seçili perde (ön/arka) hareket eder.';
+    else s += EN ? 'Each blind moves on its own: grab either one by its hem in the scene.' : 'İki perde ayrı ayrı iner: sahnede hangisini alt kenarından tutarsanız o hareket eder.';
     return s;
   }
   if (r.Iin > 0.45) return backDown
