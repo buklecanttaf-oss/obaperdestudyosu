@@ -10,7 +10,7 @@ import { state, dualOn } from '../state';
 import { MECH_COLORS, VALANCES, VALANCE, type Valance } from '../data/options';
 import { SERIES, typeOf } from '../data/catalog';
 import { mechLight, DUAL_DY } from './mechanism';
-import { valanceShape, capShape, extrudeX, CAP } from './profiles';
+import { valanceShape, capGeometry, extrudeX, CAP } from './profiles';
 import { shadowBand } from './room';
 import { frontLight, frontLevel, type Light } from '../light/sun';
 
@@ -45,11 +45,13 @@ function placeValance(): [number, number] | null {
 }
 function placeCaps(): [number, number] | null {
   const on = capsOn() && state.view === 'in'; caps.forEach(c => { c.visible = on; }); if (!on) return null;
-  const dual = dualOn(), oval = state.kapak === 'oval', h = (dual ? CAP.hDual : CAP.h) / 1000, t = CAP.t / 1000, zr = 0.045;
-  const k = `${oval}|${dual}`; if (keys.caps !== k) { const g = extrudeX(capShape(oval, dual), t, 0.0006); caps.forEach(c => { c.geometry.dispose(); c.geometry = g; }); keys.caps = k; }
-  // centred on the roll (between the two rolls of a double blind); outside the fabric, as the catalogue's 5 cm allowance says
+  const dual = dualOn(), oval = state.kapak === 'oval', h = (dual ? CAP.hDual : CAP.h) / 1000, zr = 0.045, over = CAP.over / 1000;
+  const k = `${oval}|${dual}`;
+  if (keys.caps !== k) { caps.forEach((c, i) => { c.geometry.dispose(); c.geometry = capGeometry(oval, dual, i ? 1 : -1); }); keys.caps = k; }
+  // seen from the room a "D" at each end, centred on the roll (between the two rolls of a double blind), its flat side over the
+  // fabric's top corner and reaching 5 cm beyond its edge (catalogue)
   const rollPx = CAS.y0 + 22 + (dual ? DUAL_DY / 2 : 0), y0 = wy(rollPx, zr) - h / 2;
-  caps[0].position.set(wx(FAB.x0, zr) - t, y0, 0.001); caps[1].position.set(wx(FAB.x1, zr), y0, 0.001);
+  caps[0].position.set(wx(FAB.x0, zr) + over, y0, 0.0015); caps[1].position.set(wx(FAB.x1, zr) - over, y0, 0.0015);
   finish(capMat, MECH_COLORS[state.mcol], env);
   const hp = h * 1000 * PX_PER_MM; return [rollPx - hp / 2 - 16, rollPx + hp / 2 + 50];
 }

@@ -37,15 +37,20 @@ export function valanceShape(): THREE.Shape {
   return outline([[0, 0], [0, h], [-a, h], [-a, h - t], [-t, h - t], [-t, t], [-b, t], [-b, 0]]);
 }
 
-/* decorative side cap seen from the side (catalogue s.10–11): a block, its front end rounded (oval) or square. 50 mm thick: the
-   catalogue's 5 cm between each cap's outside and the fabric (its large photo agrees). ASSUMPTION from the photos: 80 mm high
-   (125 mm for the double cap), 85 mm deep */
-export const CAP = { h: 80, hDual: 125, d: 85, t: 50 };
-export function capShape(oval: boolean, dual: boolean): THREE.Shape {
-  const h = (dual ? CAP.hDual : CAP.h) * mm, d = CAP.d * mm, r = h / 2, s = new THREE.Shape();
-  if (oval) { s.moveTo(0, 0); s.lineTo(d - r, 0); s.absarc(d - r, r, r, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0, h); s.closePath(); return s; }
-  const c = 0.003; // square cap: eased corners
-  s.moveTo(0, 0); s.lineTo(d - c, 0); s.quadraticCurveTo(d, 0, d, c); s.lineTo(d, h - c); s.quadraticCurveTo(d, h, d - c, h); s.lineTo(0, h); s.closePath(); return s;
+/* decorative side cap (Ada catalogue s.10–11, Oba showroom photos): seen from the room it is a "D" — flat side over the fabric's top corner,
+   rounded side outwards (oval) or a square with eased corners (kare); it stands `d` deep off the wall and holds the roll's end.
+   The catalogue's "5 cm between the cap's outside and the fabric": `out` = 50 mm beyond the fabric's edge, `over` = 30 mm over it.
+   ASSUMPTION from the photos: 75 mm high (125 mm for the double cap), 85 mm deep */
+export const CAP = { h: 75, hDual: 125, out: 50, over: 30, d: 85 };
+/* the cap's front outline in metres: x from 0 (its inner, flat side) to ±(over + out) (dir = +1 for the right cap, −1 for the left) */
+export function capShape(oval: boolean, dual: boolean, dir: 1 | -1): THREE.Shape {
+  const h = (dual ? CAP.hDual : CAP.h) * mm, w = (CAP.over + CAP.out) * mm, r = Math.min(h / 2, w), c = 0.006, s = new THREE.Shape();
+  if (oval) { s.moveTo(0, 0); s.lineTo(dir * (w - r), 0); s.absarc(dir * (w - r), h / 2, h / 2, -Math.PI / 2, Math.PI / 2, dir < 0); s.lineTo(0, h); s.closePath(); return s; }
+  s.moveTo(0, 0); s.lineTo(dir * (w - c), 0); s.quadraticCurveTo(dir * w, 0, dir * w, c); s.lineTo(dir * w, h - c); s.quadraticCurveTo(dir * w, h, dir * (w - c), h); s.lineTo(0, h); s.closePath(); return s;
+}
+/* the cap as a solid: the outline extruded from the wall (z = 0) to its depth, edges eased */
+export function capGeometry(oval: boolean, dual: boolean, dir: 1 | -1) {
+  return new THREE.ExtrudeGeometry(capShape(oval, dual, dir), { depth: CAP.d * mm, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 3, curveSegments: 32 });
 }
 
 /* extrude a cross-section along x (length L, starting at x = 0): the shape's u becomes z (off the wall), v becomes y */

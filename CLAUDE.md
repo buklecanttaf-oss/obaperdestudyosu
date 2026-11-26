@@ -318,7 +318,7 @@ Renk düzeltmesi: ray kataloğunun küçük dairelerinde Vizon/Bronz karışık;
 Açık Meşe / Koyu Meşe kullanıcı isteğiyle ÇIKARILDI (katalog kutusu sahte duruyordu; Oba'nın gerçek yüzey fotoğrafı beklenecek).
 Stor dekoratif yan kapaklar (s.10–11) YAPILDI: kasasızda "Yan kapak: Standart braket / Oval / Kare" (`state.kapak`, bağlantıda `-y`),
 renkler Beyaz/Siyah/Bej/Bronz; tek/çiftli kapak çift mekanizmaya göre; 3D `valance3d.ts` (rulonun iki ucunda). Ölçüler katalogda yok:
-`profiles.ts` `CAP` 80 (çiftli 125) × 85 mm VARSAYIM, kalınlık 50 mm (katalog: her yanda "kapak dışı ile kumaş arası 5 cm"). Yan kapak seçimi storda hep görünür; kapak seçmek mekanizmayı Kasasız yapar.
+`profiles.ts` `CAP`: önden "D" (oval) / yuvarlatılmış kare, düz kenarı kumaşın üst köşesinde; 30 mm kumaşın üstünde + 50 mm dışarıda (katalog: "kapak dışı ile kumaş arası 5 cm"), 75 (çiftli 125) mm yükseklik ve 85 mm derinlik VARSAYIM (Oba showroom fotoğrafları, Kasım 2026: ilk sürümde D yan profildeydi, yanlıştı). Yan kapak seçimi storda hep görünür; kapak seçmek Kasasız yapar, Kasalı seçmek kapağı kaldırır.
 Kesitler tek yerde: `render/profiles.ts` (kasa 5001/5002/5005/5010/3071, Ada, kapaklar; `extrudeX`).
 Yakın görünüm: `src/ui/detail3d.ts` (Mekanizma adımında, kendi WebGL'i, OrbitControls + RoomEnvironment): seçili parçanın ucu, duvar
 parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar okunmadığı için kullanıcı "anlaşılmıyor" dedi; çözüm bu.

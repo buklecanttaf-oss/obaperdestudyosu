@@ -11,7 +11,7 @@ import { SERIES, typeOf } from '../data/catalog';
 import { MECH_COLORS, SIDE_CAPS, BLIND_CASSETTE, TAPE_COLORS, VALANCE } from '../data/options';
 import { activeCassette, activeBar } from '../render/mechanism';
 import { valanceFor, valanceOn } from '../render/valance3d';
-import { cassetteShape, valanceShape, capShape, extrudeX, CAP } from '../render/profiles';
+import { cassetteShape, valanceShape, capGeometry, extrudeX, CAP } from '../render/profiles';
 import { fabric } from '../light/fabric';
 import { BRONZE } from '../render/three3d';
 import { slatImage } from '../render/slatTexture';
@@ -99,7 +99,7 @@ function build() {
         cloth(ff, 0.002, L - 0.004, y, 0.2, z + (state.kapak ? r : -r) * 0.98);
       }
       if (state.kapak) { const oval = state.kapak === 'oval', ch = (dual ? CAP.hDual : CAP.h) * mm;
-        add(new THREE.Mesh(extrudeX(capShape(oval, dual), CAP.t * mm, 0.0006), satin(mc))).position.set(L, (dual ? rollY + 0.008 : rollY) - ch / 2, 0);
+        add(new THREE.Mesh(capGeometry(oval, dual, 1), satin(mc))).position.set(L - CAP.over * mm, (dual ? rollY + 0.008 : rollY) - ch / 2, 0);
         const C = SIDE_CAPS.find(c => c.id === state.kapak)!; label = (i18n.lang === 'en' ? C.en : C.name) + ` (${t(dual ? 'kapakCift' : 'kapakTek')})`;
       } else { // plain bracket: an L plate screwed to the wall, the roll's pin in it
         const br = add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.07, 0.07), satin(mc))); br.position.set(L + 0.002, rollY, 0.035);
