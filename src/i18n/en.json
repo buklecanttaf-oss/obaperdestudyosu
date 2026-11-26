@@ -270,5 +270,7 @@
  "pre_kaset": "Screen roller in cassette",
  "preSub_kaset": "Small oval cassette, white",
  "pre_ahsapAda": "Wooden blind + Ada",
- "preSub_ahsapAda": "50 mm wood with valance"
+ "preSub_ahsapAda": "50 mm wood with valance",
+ "sumLab": "Your choice",
+ "sumSize": "Enter size"
 }
