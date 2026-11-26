@@ -319,6 +319,9 @@ Açık Meşe / Koyu Meşe kullanıcı isteğiyle ÇIKARILDI (katalog kutusu saht
 Stor dekoratif yan kapaklar (s.10–11) YAPILDI: kasasızda "Yan kapak: Standart braket / Oval / Kare" (`state.kapak`, bağlantıda `-y`),
 renkler Beyaz/Siyah/Bej/Bronz; tek/çiftli kapak çift mekanizmaya göre; 3D `valance3d.ts` (rulonun iki ucunda). Ölçüler katalogda yok:
 `profiles.ts` `CAP`: odaya bakan İNCE "D" PLAKA (8 mm) rulonun ucunun önünde: düz kenarı DIŞARIDA, kumaş kenarından 50 mm dışarıda (katalog notu), yuvarlak kenarı İÇERİDE rulonun ucunun önüne biner (kare: yuvarlatılmış kare); arkasında duvara giden 40 mm'lik gövde (katalog ürün fotoğrafındaki kutu). 150 (çiftli 225) × 165 mm (ilk tahminin 1,5 katı, kullanıcı istedi), gövde 60 mm, yüzü duvardan 95 mm: VARSAYIM. Kullanıcının showroom yakın fotoğrafıyla doğrulandı (Kasım 2026); ara sürümlerde yön iki kez yanlış çizildi. Yan kapak seçimi storda hep görünür; kapak seçmek Kasasız yapar, Kasalı seçmek kapağı kaldırır.
+Panel (Kasım 2026, kullanıcı karıştırdı): "Mekanizma" + "Alınlık" tek seçim oldu: **Üst görünüm** kartları (`#ust`, `panel.ts buildUst`):
+stor Kasalı / Açık rulo / Ada alınlık; jaluzi-dikey (Ada'sı olanlar) Standart başlık / Ada alınlık. Altında yalnız seçilenin ayarları:
+Kasalı → kasa modeli, Açık rulo → yan kapak, Ada → alınlık rengi + tül. State aynı (`mech`, `ada`), bağlantı biçimi değişmedi.
 Kesitler tek yerde: `render/profiles.ts` (kasa 5001/5002/5005/5010/3071, Ada, kapaklar; `extrudeX`).
 Yakın görünüm: `src/ui/detail3d.ts` (Mekanizma adımında, kendi WebGL'i, OrbitControls + RoomEnvironment): seçili parçanın ucu, duvar
 parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar okunmadığı için kullanıcı "anlaşılmıyor" dedi; çözüm bu.

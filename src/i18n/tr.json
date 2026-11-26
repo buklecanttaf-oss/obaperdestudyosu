@@ -249,5 +249,14 @@
  "tulLab": "Önde tül perde (temsili)",
  "tul_1": "Var",
  "sp_tul": "Önde tül perde",
- "tulSpec": "Temsili (Oba tül perde üretmez); alınlık 18 cm ayakla"
+ "tulSpec": "Temsili (Oba tül perde üretmez); alınlık 18 cm ayakla",
+ "ustLab": "Üst görünüm",
+ "ust_kaset": "Kasalı",
+ "ust_acik": "Açık rulo",
+ "ust_ada": "Ada alınlık",
+ "ust_std": "Standart başlık",
+ "ustHint_kaset": "Perde, kapalı bir alüminyum kasanın içine sarılır.",
+ "ustHint_acik": "Rulo açıkta; duvara braketle ya da dekoratif yan kapakla takılır.",
+ "ustHint_ada": "Mekanizmanın önüne takılan dekoratif ön panel; arkasındaki rulo görünmez.",
+ "ustHint_std": "Ürünün kendi üst kasası."
 }

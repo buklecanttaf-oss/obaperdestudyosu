@@ -249,5 +249,14 @@
  "tulLab": "Sheer in front (illustrative)",
  "tul_1": "Yes",
  "sp_tul": "Sheer in front",
- "tulSpec": "Illustrative only (Oba does not make sheers); valance on the 18 cm bracket"
+ "tulSpec": "Illustrative only (Oba does not make sheers); valance on the 18 cm bracket",
+ "ustLab": "Top finish",
+ "ust_kaset": "Cassette",
+ "ust_acik": "Open roll",
+ "ust_ada": "Ada valance",
+ "ust_std": "Standard headrail",
+ "ustHint_kaset": "The blind rolls up inside a closed aluminium cassette.",
+ "ustHint_acik": "The roll is in view, on brackets or decorative side caps.",
+ "ustHint_ada": "A decorative front panel over the mechanism; the roll behind it is hidden.",
+ "ustHint_std": "The product's own headrail."
 }

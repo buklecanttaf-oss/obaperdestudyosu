@@ -105,7 +105,11 @@ export function bindEvents() {
     if (state.kapak && state.mech === 'kaset') state.mech = 'acik';
     buildMech(); buildSpec(); showControls(); render(); save(); });
   // Ada valance in front of the mechanism, and its colour
-  $('ada').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ada = b.dataset.v === '1'; buildMech(); showControls(); buildSpec(); render(); save(); });
+  // "Üst görünüm": cassette / open roll / the product's own headrail / Ada valance, one choice
+  $('ust').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; const v = b.dataset.v;
+    state.ada = v === 'ada';
+    if (v === 'kaset') { state.mech = 'kaset'; state.kapak = ''; } else if (v === 'acik') state.mech = 'acik';
+    buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
   $('tul').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.tul = b.dataset.v === '1'; buildMech(); buildSpec(); render(); save(); });
   $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('bblind').addEventListener('input', ev => { motorStop(); state.bblind = ev.target.value / 100; render(); });
@@ -119,9 +123,9 @@ export function bindEvents() {
     buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
   $('remote').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !motorOn()) return;
     if (b.dataset.v === 'stop') motorStop(); else motorGo(+b.dataset.v); });
-  for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false], ['mech', 'mech', false]] as [string, string, boolean][]) {
+  for (const [id, key, num] of [['view', 'view', false], ['facade', 'facade', true], ['season', 'season', false], ['weather', 'weather', false], ['lit', 'lit', false]] as [string, string, boolean][]) {
     $(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[key] = num ? +b.dataset.v : b.dataset.v; pressGroup($(id), b.dataset.v);
-      if (key === 'lit') drawLoupe(); else { if (key === 'mech') { if (state.mech === 'kaset') state.kapak = ''; buildMech(); buildSpec(); showControls(); save(); } render(); } });
+      if (key === 'lit') drawLoupe(); else render(); });
   }
   $('cord').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.cord = b.dataset.v;
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;

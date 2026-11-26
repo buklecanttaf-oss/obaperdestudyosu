@@ -69,16 +69,30 @@ export function buildWall() {
 }
 /* the wall colour shown on the closed "Wall colour" button above the scene */
 export function wallChip() { const ch = $('wallChip'); ch.className = 'wallchip' + (state.wall ? '' : ' orig'); ch.style.background = state.wall || ''; }
+/* "Üst görünüm": what is seen at the top of the window, one choice instead of two (mechanism + valance), with a small drawing each.
+   Roller: cassette / open roll / Ada valance; venetian & vertical (where Oba has an Ada for them): the product's own headrail / Ada */
+const UST_ICON: Record<string, string> = {
+  kaset: '<rect x="6" y="6" width="52" height="11" rx="3" class="hw"/><rect x="9" y="17" width="46" height="19" class="fb"/>',
+  acik: '<rect x="5" y="5" width="4" height="13" class="hw"/><rect x="55" y="5" width="4" height="13" class="hw"/><rect x="9" y="7" width="46" height="9" rx="4.5" class="rl"/><rect x="11" y="15" width="42" height="21" class="fb"/>',
+  ada: '<rect x="4" y="5" width="56" height="10" rx="1" class="va"/><rect x="9" y="15" width="46" height="21" class="fb"/>',
+  std: '<rect x="6" y="6" width="52" height="7" rx="2" class="hw"/>' + [16, 21, 26, 31].map(y => `<rect x="9" y="${y}" width="46" height="2.5" class="fb"/>`).join(''),
+};
+export const ustValue = () => valanceOn() ? 'ada' : typeOf(SERIES[state.series]) === 'stor' ? state.mech : 'std';
+function buildUst() {
+  const stor = typeOf(SERIES[state.series]) === 'stor', opts = [...(stor ? ['kaset', 'acik'] : ['std']), ...(valanceFor() ? ['ada'] : [])], v = ustValue();
+  $('ust').innerHTML = opts.map(o => `<button data-v="${o}" aria-pressed="${o === v}"><svg viewBox="0 0 64 40" aria-hidden="true">${UST_ICON[o]}</svg><span>${t('ust_' + o)}</span></button>`).join('');
+  $('ustHint').textContent = t('ustHint_' + v);
+}
 export function buildMech() {
   fitMcol(); // only the colours the catalogue offers for this model / product
   const ok = mechChoices();
   $('mcol').innerHTML = ok.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
-  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('ada'), state.ada ? '1' : '0'); pressGroup($('tul'), state.tul ? '1' : '0'); pressGroup($('kapak'), state.kapak);
+  pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('tul'), state.tul ? '1' : '0'); pressGroup($('kapak'), state.kapak);
   // Ada valance colours (s.4)
   const ac = VALANCE_COLORS.map(id => MECH_COLORS.findIndex(m => m.id === id));
   $('acol').innerHTML = ac.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.acol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('')
     + `<span class="mname">${mname(MECH_COLORS[state.acol])}</span>`;
-  buildCord(); buildLadder(); buildWall(); pressGroup($('vside'), state.vside);
+  buildUst(); buildCord(); buildLadder(); buildWall(); pressGroup($('vside'), state.vside);
   updateDetail(); // the close-up follows every mechanism setting
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {

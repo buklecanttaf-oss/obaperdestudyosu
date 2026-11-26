@@ -185,8 +185,12 @@
             <figcaption><b id="detailName"></b><span data-i="detailHint">Döndürmek için sürükleyin</span></figcaption>
           </figure>
           <div class="fields">
-          <div class="field" data-ctl="mech"><span class="lab" data-i="mechLab">Mekanizma</span>
-            <div class="seg" id="mech"><button data-v="kaset" aria-pressed="true" data-i="kaset">Kasalı</button><button data-v="acik" aria-pressed="false" data-i="kasasiz">Kasasız</button></div></div>
+          <div class="field" data-ctl="ust"><span class="lab" data-i="ustLab">Üst görünüm</span>
+            <div class="cards" id="ust"></div><p class="cardhint" id="ustHint"></p></div>
+          <div class="field" data-ctl="acol" hidden><span class="lab" data-i="acolLab">Alınlık rengi</span>
+            <div class="mcol" id="acol"></div></div>
+          <div class="field" data-ctl="tul" hidden><span class="lab" data-i="tulLab">Önde tül perde (temsili)</span>
+            <div class="seg" id="tul"><button data-v="0" aria-pressed="true" data-i="ada_0">Yok</button><button data-v="1" aria-pressed="false" data-i="tul_1">Var</button></div></div>
           <div class="field" data-ctl="kasa" hidden><span class="lab" data-i="kasaLab">Kasa modeli</span>
             <div class="seg" id="kasa"><button data-v="5005" aria-pressed="false" data-i="kasa_5005">Küçük kare</button><button data-v="5010" aria-pressed="false" data-i="kasa_5010">Büyük kare</button><button data-v="5002" aria-pressed="false" data-i="kasa_5002">Küçük oval</button><button data-v="5001" aria-pressed="true" data-i="kasa_5001">Büyük oval</button></div></div>
           <div class="field" data-ctl="kapak" hidden><span class="lab" data-i="kapakLab">Yan kapak</span>
@@ -204,12 +208,6 @@
           <div class="field" data-ctl="dual" hidden><span class="lab" data-i="dualLab">Sistem</span>
             <div class="seg" id="dual"><button data-v="0" aria-pressed="true" data-i="dual_0">Tek mekanizma</button><button data-v="1" aria-pressed="false" data-i="dual_1">Çift mekanizma</button></div></div>
           <p class="note" data-ctl="bblind" hidden data-i="dualNote"></p>
-          <div class="field" data-ctl="ada" hidden><span class="lab" data-i="adaLab">Alınlık</span>
-            <div class="seg" id="ada"><button data-v="0" aria-pressed="true" data-i="ada_0">Yok</button><button data-v="1" aria-pressed="false" data-i="ada_1">Ada alınlık</button></div></div>
-          <div class="field" data-ctl="acol" hidden><span class="lab" data-i="acolLab">Alınlık rengi</span>
-            <div class="mcol" id="acol"></div></div>
-          <div class="field" data-ctl="tul" hidden><span class="lab" data-i="tulLab">Önde tül perde (temsili)</span>
-            <div class="seg" id="tul"><button data-v="0" aria-pressed="true" data-i="ada_0">Yok</button><button data-v="1" aria-pressed="false" data-i="tul_1">Var</button></div></div>
           <div class="field" data-ctl="motor" hidden><span class="lab" data-i="motorLab">Kullanım</span>
             <div class="seg" id="motor"><button data-v="0" aria-pressed="true" data-i="op_manual">Manuel</button><button data-v="1" aria-pressed="false" data-i="op_motor">Motorlu</button></div></div>
           <div class="field" data-ctl="cord"><span class="lab" data-i="cordLab">Zincir / ip</span>
