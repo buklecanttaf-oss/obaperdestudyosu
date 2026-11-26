@@ -79,7 +79,7 @@ function build() {
   for (const c of [...group.children]) { // free what the last build made: geometry, material, the material's texture clone
     group.remove(c); const m = c as THREE.Mesh, mt = m.material as THREE.MeshStandardMaterial; m.geometry?.dispose(); mt?.map?.dispose(); mt?.dispose(); }
   const { type, V } = spec(), mc = MECH_COLORS[state.mcol], f = fabric(), mm = 0.001;
-  let label = '', focus = new THREE.Vector3(L, -0.06, 0.05);
+  let label = '', focus = new THREE.Vector3(L, -0.06, 0.05), far = 1; // far: step the camera back for a large part
   if (type === 'stor') {
     if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at the end by a cap of the same shape
       const K = activeCassette(), h = K.h * mm;
@@ -105,7 +105,7 @@ function build() {
         const br = add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.07, 0.07), satin(mc))); br.position.set(L + 0.002, rollY, 0.035);
         label = t('kapak_');
       }
-      focus.set(L, rollY, 0.04);
+      focus.set(L, rollY, 0.04); if (state.kapak) far = dual ? 1.6 : 1.25; // the side caps are large (a double one most)
       bottomBar(L, rollY - 0.2, zr + (state.kapak ? r : -r), V ? MECH_COLORS[state.acol] : mc);
     }
   } else if (type === 'jaluzi') {
@@ -131,7 +131,7 @@ function build() {
   }
   if (!V && type !== 'dikey') label += ` · ${mname(mc)}`;
   $('detailName').textContent = label;
-  controls.target.copy(focus); camera.position.copy(focus).add(new THREE.Vector3(0.24, -0.06, 0.36)); controls.update();
+  controls.target.copy(focus); camera.position.copy(focus).add(new THREE.Vector3(0.24, -0.06, 0.36).multiplyScalar(far)); controls.update();
 }
 /* slat / louver texture: the prepared image (length along x, 60 % of the slat's width across); null while it loads (the room
    scene's render then calls the panel again). `upright`: a vertical louver (length along the plane's v) */

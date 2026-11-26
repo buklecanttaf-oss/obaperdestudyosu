@@ -42,9 +42,9 @@ export function valanceShape(): THREE.Shape {
    the room in front of each end of the roll. Seen from the room it is a "D": the flat side outwards, 5 cm beyond the fabric's edge
    (the catalogue's "5 cm between the cap's outside and the fabric"), the round side inwards over the roll's end (oval), or a square
    with eased corners (kare). Behind it a small body carries it to the wall (the box in the catalogue's product photo).
-   ASSUMPTION from the photos: plate 8 mm thick, 100 mm high (150 mm for the double cap), 110 mm wide, its face 95 mm off the wall;
-   body 40 mm wide, 60 % of the plate's height */
-export const CAP = { h: 100, hDual: 150, w: 110, out: 50, t: 8, z: 95, body: 40 };
+   ASSUMPTION from the photos, scaled 1.5× by the user: plate 8 mm thick, 150 mm high (225 mm for the double cap), 165 mm wide, its
+   face 95 mm off the wall; body 60 mm wide, 60 % of the plate's height */
+export const CAP = { h: 150, hDual: 225, w: 165, out: 50, t: 8, z: 95, body: 60 }; // 1.5 × the first estimate (user, Kasım 2026)
 /* the plate's front outline (x, y in metres): x from 0 (the flat outer side) inwards to dir·w (dir = +1 for the left cap, −1 for the right) */
 export function capShape(oval: boolean, dual: boolean, dir: 1 | -1): THREE.Shape {
   const h = (dual ? CAP.hDual : CAP.h) * mm, w = CAP.w * mm, r = Math.min(h / 2, w), c = 0.008, s = new THREE.Shape();
