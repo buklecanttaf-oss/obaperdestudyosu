@@ -106,6 +106,7 @@ export function bindEvents() {
     buildMech(); buildSpec(); showControls(); render(); save(); });
   // Ada valance in front of the mechanism, and its colour
   $('ada').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ada = b.dataset.v === '1'; buildMech(); showControls(); buildSpec(); render(); save(); });
+  $('tul').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.tul = b.dataset.v === '1'; buildMech(); buildSpec(); render(); save(); });
   $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('bblind').addEventListener('input', ev => { motorStop(); state.bblind = ev.target.value / 100; render(); });
   // double roller blind: a sheer in front, a blackout behind; switching it on shows both (the back one partly down)

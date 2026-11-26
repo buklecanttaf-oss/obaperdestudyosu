@@ -235,7 +235,7 @@
  "ada_1": "Ada valance",
  "acolLab": "Valance colour",
  "sp_ada": "Valance",
- "adaSpec": "{name} · {col} · 92 mm, 5 cm wider than the blind, 13 cm off the wall",
+ "adaSpec": "{name} · {col} · 92 mm, 5 cm wider than the blind, {cm} cm off the wall",
  "kapakLab": "Side caps",
  "kapak_": "Plain brackets",
  "kapak_oval": "Rounded caps",
@@ -245,5 +245,9 @@
  "kapakTek": "single",
  "kapakCift": "double",
  "detailHint": "Drag to turn",
- "detailAria": "Close-up of the chosen hardware"
+ "detailAria": "Close-up of the chosen hardware",
+ "tulLab": "Sheer in front (illustrative)",
+ "tul_1": "Yes",
+ "sp_tul": "Sheer in front",
+ "tulSpec": "Illustrative only (Oba does not make sheers); valance on the 18 cm bracket"
 }

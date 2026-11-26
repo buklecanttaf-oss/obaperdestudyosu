@@ -3,8 +3,8 @@ import { state, save, dualOn, frontCat, backCat } from '../state';
 import { $, pressGroup, clamp } from '../util';
 import { i18n, I18N, t, pct, tv, mname, sname } from '../i18n';
 import { SERIES, CATEGORIES, CAT, typeOf } from '../data/catalog';
-import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, VALANCE_COLORS, SIDE_CAPS, cordColOk } from '../data/options';
-import { valanceFor, valanceOn } from '../render/valance3d';
+import { MECH_COLORS, CORD_COLORS, TAPE_COLORS, WALL_COLORS, VALANCE_COLORS, SIDE_CAPS, VALANCE, cordColOk } from '../data/options';
+import { valanceFor, valanceOn, curtainOn } from '../render/valance3d';
 import { updateDetail } from './detail3d';
 import { activeCassette, activeBar, mechChoices, fitMcol } from '../render/mechanism';
 import { hasLadderChoice } from '../products/venetian';
@@ -73,7 +73,7 @@ export function buildMech() {
   fitMcol(); // only the colours the catalogue offers for this model / product
   const ok = mechChoices();
   $('mcol').innerHTML = ok.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
-  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('ada'), state.ada ? '1' : '0'); pressGroup($('kapak'), state.kapak);
+  pressGroup($('mech'), state.mech); pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('ada'), state.ada ? '1' : '0'); pressGroup($('tul'), state.tul ? '1' : '0'); pressGroup($('kapak'), state.kapak);
   // Ada valance colours (s.4)
   const ac = VALANCE_COLORS.map(id => MECH_COLORS.findIndex(m => m.id === id));
   $('acol').innerHTML = ac.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.acol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('')
@@ -131,7 +131,8 @@ export function buildSpec() {
       rows.push(state.motor ? [t('motorLab'), opText()] : [t('cordLab'), cordText()]);
     }
   }
-  const V = valanceFor(); if (V && valanceOn()) rows.push([t('sp_ada'), t('adaSpec', { name: V.name, col: mname(MECH_COLORS[state.acol]) })]);
+  const V = valanceFor(); if (V && valanceOn()) rows.push([t('sp_ada'), t('adaSpec', { name: V.name, col: mname(MECH_COLORS[state.acol]), cm: (curtainOn() ? VALANCE.bracketCurtain : VALANCE.bracket) / 10 + '' })]);
+  if (curtainOn()) rows.push([t('sp_tul'), t('tulSpec')]);
   $('spec').innerHTML = rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
   $('selName').innerHTML = `${sname(s)}<em>${f.c.code}</em>`;
   updateDetail(); // the close-up shows the chosen fabric / slat too

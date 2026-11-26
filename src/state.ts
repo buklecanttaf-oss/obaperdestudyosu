@@ -19,7 +19,7 @@ export const state = {
   // (window side) blackout/plain; state.blind is the front layer's drop, bblind the back layer's
   dual: false, bblind: 0,
   kasa: '5001', etek: '2028',
-  ada: false, acol: 0,
+  ada: false, acol: 0, tul: false, // tul: a representative sheer in front, under the Ada valance
   kapak: '', // roller without cassette: decorative side caps 'oval' | 'kare' ('' = plain brackets) // Ada Collection valance in front of the mechanism, and its colour (index into MECH_COLORS) // roller blind: closed cassette model and bottom bar (Oba aluminium rail catalogue codes)
   sel: { A: { series: 3, color: 1 }, B: { series: 3, color: 4 }, K: { series: 0, color: 0 } } as Record<Side, Sel>, side: 'A' as Side, cmp: false, split: 0.5,
   get series() { return this.sel[this.side].series }, set series(v) { this.sel[this.side].series = v },
@@ -40,6 +40,7 @@ try {
   if (s && CASSETTES.some(k => k.id === s.kasa)) state.kasa = s.kasa;
   if (s && BOTTOM_BARS.some(b => b.id === s.etek)) state.etek = s.etek;
   if (s && typeof s.ada === 'boolean') state.ada = s.ada;
+  if (s && typeof s.tul === 'boolean') state.tul = s.tul;
   if (s && (s.kapak === '' || s.kapak === 'oval' || s.kapak === 'kare')) state.kapak = s.kapak;
   if (s && typeof s.acol === 'number' && VALANCE_COLORS.includes(MECH_COLORS[s.acol]?.id)) state.acol = s.acol;
   if (s && typeof s.bblind === 'number' && s.bblind >= 0 && s.bblind <= 1) state.bblind = s.bblind;
@@ -69,7 +70,7 @@ export function withSide<T>(side: Side, fn: () => T): T { const keep = state.sid
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, kapak: state.kapak, win: state.win, wall: state.wall, ptop: state.ptop }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, tul: state.tul, kapak: state.kapak, win: state.win, wall: state.wall, ptop: state.ptop }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

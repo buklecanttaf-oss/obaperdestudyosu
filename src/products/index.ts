@@ -16,6 +16,6 @@ export function activeControls() {
   const of = (side: 'A' | 'B') => withSide(side, () => { const c = PRODUCTS[typeOf(SERIES[state.series])].controls; return typeof c === 'function' ? c() : c; });
   const ids = new Set(of('A'));
   if (state.cmp) for (const c of of('B')) ids.add(c);
-  if (valanceFor()) { ids.add('ada'); if (state.ada) ids.add('acol'); } // Ada valance: roller, wooden/Truwood venetian, vertical
+  if (valanceFor()) { ids.add('ada'); if (state.ada) { ids.add('acol'); ids.add('tul'); } } // with the valance: its colour, the representative sheer // Ada valance: roller, wooden/Truwood venetian, vertical
   return ids;
 }

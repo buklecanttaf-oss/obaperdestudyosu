@@ -235,7 +235,7 @@
  "ada_1": "Ada alınlık",
  "acolLab": "Alınlık rengi",
  "sp_ada": "Alınlık",
- "adaSpec": "{name} · {col} · 92 mm, perdeden 5 cm geniş, duvardan 13 cm",
+ "adaSpec": "{name} · {col} · 92 mm, perdeden 5 cm geniş, duvardan {cm} cm",
  "kapakLab": "Yan kapak",
  "kapak_": "Standart braket",
  "kapak_oval": "Oval kapak",
@@ -245,5 +245,9 @@
  "kapakTek": "tekli",
  "kapakCift": "çiftli",
  "detailHint": "Döndürmek için sürükleyin",
- "detailAria": "Seçili mekanizmanın yakın görünümü"
+ "detailAria": "Seçili mekanizmanın yakın görünümü",
+ "tulLab": "Önde tül perde (temsili)",
+ "tul_1": "Var",
+ "sp_tul": "Önde tül perde",
+ "tulSpec": "Temsili (Oba tül perde üretmez); alınlık 18 cm ayakla"
 }

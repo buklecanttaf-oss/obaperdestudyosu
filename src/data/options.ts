@@ -37,7 +37,12 @@ export interface Valance { id: string; name: string; type: string; cats?: string
 export const VALANCES: Valance[] = [
   { id: 'ada15', name: 'Ada 15', type: 'stor' }, { id: 'ada10', name: 'Ada 10', type: 'jaluzi', cats: ['ahsap', 'truwood'] }, { id: 'ada20', name: 'Ada 20', type: 'dikey' }];
 export const VALANCE_COLORS = ['beyaz', 'krem', 'gri', 'antrasit', 'siyah', 'bronz', 'vizon']; // s.4 (the two oak finishes left out for now)
-export const VALANCE = { h: 92, topLip: 16.8, botLip: 5.5, wall: 1.3, bracket: 130, wider: 50 }; // mm
+export const VALANCE = { h: 92, topLip: 16.8, botLip: 5.5, wall: 1.3, bracket: 130, bracketCurtain: 180, wider: 50 }; // mm
+/* a curtain in front of the blind under the same valance (Oba showroom: Ada with a pinch-pleated sheer drawn to one side, the 18 cm bracket
+   the catalogue recommends for S-fold). Oba does not make sheers: it is drawn as a REPRESENTATIVE one, with no choice of fabric or colour.
+   ASSUMPTION: stacked on the left, 45 cm wide, a fold every ~11 cm and ~9 cm deep (gathered, as in the showroom photos), a neutral off-white
+   sheer (the Vual 8730 tile). opacity: one layer seen square-on; where the cloth turns away it reads denser (more layers on the line of sight) */
+export const CURTAIN = { width: 0.45, pitch: 0.11, depth: 0.045, z: 0.12, tile: 'tilehi/vual-8730.jpg', opacity: 0.5 };
 
 /* decorative side caps for the roller blind without cassette (Ada Collection s.10–11, "tekli / çiftli yan kapak"): the roll's ends sit
    in two aluminium blocks; the fabric is rolled the other way round (it leaves the roll on the room side). Sizes: render/profiles.ts CAP */
