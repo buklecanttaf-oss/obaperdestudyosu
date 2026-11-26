@@ -14,12 +14,13 @@ import { loupeCanvas, drawLoupe } from './render/backlit';
 import { applyStatic } from './ui/text';
 import { buildCats, buildPanel } from './ui/panel';
 import { bindEvents, syncControls } from './ui/events';
+import { bindPresets } from './ui/presets';
 import { applyToken, hash } from './share';
 import { initTheme, initLenses } from './ui/glass';
 import { initIntro } from './ui/intro';
 
 buildCats();
-bindEvents();
+bindEvents(); bindPresets();
 
 try { const l = localStorage.getItem('oba-lang'); if (l === 'tr' || l === 'en') i18n.lang = l; else i18n.lang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch (e) { }
 let shared = false;

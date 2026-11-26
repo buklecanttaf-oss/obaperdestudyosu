@@ -258,5 +258,17 @@
  "ustHint_kaset": "The blind rolls up inside a closed aluminium cassette.",
  "ustHint_acik": "The roll is in view, on brackets or decorative side caps.",
  "ustHint_ada": "A decorative front panel over the mechanism; the roll behind it is hidden.",
- "ustHint_std": "The product's own headrail."
+ "ustHint_std": "The product's own headrail.",
+ "preH": "Ready looks",
+ "preHint": "Start from one of the showroom combinations, then change what you like.",
+ "pre_adaTul": "Ada + sheer + blackout",
+ "preSub_adaTul": "Valance, sheer in front, blackout roller behind",
+ "pre_dual": "Double roller",
+ "preSub_dual": "Screen in front, blackout behind",
+ "pre_kapak": "Open roll, oval caps",
+ "preSub_kapak": "No cassette, decorative side caps",
+ "pre_kaset": "Screen roller in cassette",
+ "preSub_kaset": "Small oval cassette, white",
+ "pre_ahsapAda": "Wooden blind + Ada",
+ "preSub_ahsapAda": "50 mm wood with valance"
 }

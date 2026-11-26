@@ -258,5 +258,17 @@
  "ustHint_kaset": "Perde, kapalı bir alüminyum kasanın içine sarılır.",
  "ustHint_acik": "Rulo açıkta; duvara braketle ya da dekoratif yan kapakla takılır.",
  "ustHint_ada": "Mekanizmanın önüne takılan dekoratif ön panel; arkasındaki rulo görünmez.",
- "ustHint_std": "Ürünün kendi üst kasası."
+ "ustHint_std": "Ürünün kendi üst kasası.",
+ "preH": "Hazır görünümler",
+ "preHint": "Showroom'daki kombinasyonlardan biriyle başlayın, sonra dilediğinizi değiştirin.",
+ "pre_adaTul": "Ada + tül + karartma",
+ "preSub_adaTul": "Alınlık, önde tül, arkada blackout stor",
+ "pre_dual": "Çift mekanizma",
+ "preSub_dual": "Önde screen, arkada blackout",
+ "pre_kapak": "Açık rulo, oval kapak",
+ "preSub_kapak": "Kasasız stor, dekoratif yan kapak",
+ "pre_kaset": "Kasalı screen stor",
+ "preSub_kaset": "Küçük oval kasa, beyaz",
+ "pre_ahsapAda": "Ahşap jaluzi + Ada",
+ "preSub_ahsapAda": "50 mm ahşap, alınlıklı"
 }
