@@ -60,7 +60,7 @@ export function drawRoller3D(o: RollerHw): boolean {
   const showRoll = o.mech && !kaset;
   rolls.forEach(r => { r.visible = false; }); brackets.forEach(b => { b.visible = false; });
   if (showRoll) {
-    const zr = 0.045, toCap = (CAP.out - CAP.t) / 1000; // with side caps the roll runs up to their plates, else between the brackets
+    const zr = 0.045, toCap = CAP.out / 1000 - 0.004; // with side caps the roll runs out to their bodies, else between the brackets
     const x0 = state.kapak ? wx(FAB.x0, zr) - toCap : wx(CAS.x0 + 22, zr), x1 = state.kapak ? wx(FAB.x1, zr) + toCap : wx(CAS.x1 - 22, zr);
     const list = [...(o.back ? [{ ...o.back, dy: 0 }] : []), { ...o.front, dy: dual ? DUAL_DY : 0 }];
     list.forEach((L, i) => {

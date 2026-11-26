@@ -3,6 +3,7 @@
    in the room scene and in the close-up viewer. Wall thickness 1.5 mm (cassettes) / 1.3 mm (Ada valance, catalogue) is drawn;
    the clip-in grooves inside are left out (never seen). Side-cap sizes are not in the catalogue: ASSUMPTION from its photos. */
 import { THREE } from './three3d';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { VALANCE, type Cassette } from '../data/options';
 
 const mm = 0.001;
@@ -37,20 +38,28 @@ export function valanceShape(): THREE.Shape {
   return outline([[0, 0], [0, h], [-a, h], [-a, h - t], [-t, h - t], [-t, t], [-b, t], [-b, 0]]);
 }
 
-/* decorative side cap (Ada catalogue s.10–11; Oba showroom photos): a thin aluminium plate at each end of the roll, across its axis, so
-   its shape shows from the side — a "D" with the flat side on the wall and the round side to the room (oval), or a square with eased
-   corners (kare) — and it is larger than the roll, covering its end. Its outer face is `out` = 50 mm beyond the fabric's edge (the
-   catalogue's "5 cm between the cap's outside and the fabric"); the roll runs up to it. ASSUMPTION from the photos: 8 mm thick,
-   90 mm high (140 mm for the double cap), 100 mm deep */
-export const CAP = { h: 90, hDual: 140, d: 100, t: 8, out: 50 };
-/* the cap's side outline (u = off the wall, v = up, metres) */
-export function capShape(oval: boolean, dual: boolean): THREE.Shape {
-  const h = (dual ? CAP.hDual : CAP.h) * mm, d = CAP.d * mm, r = h / 2, c = 0.008, s = new THREE.Shape();
-  if (oval) { s.moveTo(0, 0); s.lineTo(d - r, 0); s.absarc(d - r, r, r, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0, h); s.closePath(); return s; }
-  s.moveTo(0, 0); s.lineTo(d - c, 0); s.quadraticCurveTo(d, 0, d, c); s.lineTo(d, h - c); s.quadraticCurveTo(d, h, d - c, h); s.lineTo(0, h); s.closePath(); return s;
+/* decorative side cap (Ada catalogue s.10–11; the user's close photo of the Oba showroom, Kasım 2026): a thin aluminium plate facing
+   the room in front of each end of the roll. Seen from the room it is a "D": the flat side outwards, 5 cm beyond the fabric's edge
+   (the catalogue's "5 cm between the cap's outside and the fabric"), the round side inwards over the roll's end (oval), or a square
+   with eased corners (kare). Behind it a small body carries it to the wall (the box in the catalogue's product photo).
+   ASSUMPTION from the photos: plate 8 mm thick, 100 mm high (150 mm for the double cap), 110 mm wide, its face 95 mm off the wall;
+   body 40 mm wide, 60 % of the plate's height */
+export const CAP = { h: 100, hDual: 150, w: 110, out: 50, t: 8, z: 95, body: 40 };
+/* the plate's front outline (x, y in metres): x from 0 (the flat outer side) inwards to dir·w (dir = +1 for the left cap, −1 for the right) */
+export function capShape(oval: boolean, dual: boolean, dir: 1 | -1): THREE.Shape {
+  const h = (dual ? CAP.hDual : CAP.h) * mm, w = CAP.w * mm, r = Math.min(h / 2, w), c = 0.008, s = new THREE.Shape();
+  if (oval) { s.moveTo(0, 0); s.lineTo(dir * (w - r), 0); s.absarc(dir * (w - r), h / 2, h / 2, -Math.PI / 2, Math.PI / 2, dir < 0); s.lineTo(0, h); s.closePath(); return s; }
+  s.moveTo(0, 0); s.lineTo(dir * (w - c), 0); s.quadraticCurveTo(dir * w, 0, dir * w, c); s.lineTo(dir * w, h - c); s.quadraticCurveTo(dir * w, h, dir * (w - c), h); s.lineTo(0, h); s.closePath(); return s;
 }
-/* the plate: the outline extruded across the roll's axis (x), CAP.t thick, edges eased */
-export const capGeometry = (oval: boolean, dual: boolean) => extrudeX(capShape(oval, dual), CAP.t * mm, 0.0012);
+/* plate + body as one geometry, x from 0 at the flat outer side, y from 0 at its lower edge, z from the wall (0) to the plate's face */
+export function capGeometry(oval: boolean, dual: boolean, dir: 1 | -1): THREE.BufferGeometry {
+  const h = (dual ? CAP.hDual : CAP.h) * mm, t = CAP.t * mm, z = CAP.z * mm;
+  const plate = new THREE.ExtrudeGeometry(capShape(oval, dual, dir), { depth: t, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0012, bevelSegments: 3, curveSegments: 32 });
+  plate.translate(0, 0, z - t);
+  const bw = CAP.body * mm, bh = h * 0.6, body = new THREE.BoxGeometry(bw, bh, z - t);
+  body.translate(dir * bw / 2, h / 2, (z - t) / 2);
+  return mergeGeometries([plate.toNonIndexed(), body.toNonIndexed()])!;
+}
 
 /* extrude a cross-section along x (length L, starting at x = 0): the shape's u becomes z (off the wall), v becomes y */
 export function extrudeX(shape: THREE.Shape, L: number, bevel = 0.0004): THREE.BufferGeometry {
