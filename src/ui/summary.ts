@@ -28,7 +28,7 @@ export function buildSummary() {
   el.innerHTML = `<span class="sumlab">${t('sumLab')}</span>` + out.join('');
 }
 /* scroll the panel to the setting and flash it */
-function go(id: string) {
+export function go(id: string) {
   const f = document.getElementById(id)?.closest<HTMLElement>('.field, .step') ?? document.getElementById(id); if (!f) return;
   const step = f.closest('details'); if (step && !step.open) step.open = true;
   f.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -7,7 +7,8 @@ import { cordColOk, CONTACT_EMAIL } from '../data/options';
 import { fabric } from '../light/fabric';
 import { product } from '../products';
 import { R } from '../render/context';
-import { W, H } from '../data/scene';
+import { W, H, FAB, CAS } from '../data/scene';
+import { go } from './summary';
 import { render } from '../render/scene';
 import { lens, renderLens, queueLens, setLens, LENS_MIN, LENS_MAX } from '../render/lens';
 import { drawLoupe } from '../render/backlit';
@@ -143,12 +144,19 @@ export function bindEvents() {
   function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const V = R.view, y = V.y + (ev.clientY - r.top) / r.height * V.h, x = V.x + (ev.clientX - r.left) / r.width * V.w;
     motorStop(); product().dragTo(y, x); $('blind').value = Math.round(state.blind * 100); $('bblind').value = Math.round(state.bblind * 100); $('ptop').value = Math.round(state.ptop * 100); render(); }
   function lensFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); lens.pos = { x: clamp(ev.clientX - r.left, 0, r.width), y: clamp(ev.clientY - r.top, 0, r.height), touch: ev.pointerType === 'touch' }; queueLens(); }
-  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dragging = true;
+  /* the headrail / valance in the room is a button: a click there opens its setting in the panel instead of moving the blind */
+  const scenePt = (ev: PointerEvent) => { const r = cv.getBoundingClientRect(), V = R.view; return { x: V.x + (ev.clientX - r.left) / r.width * V.w, y: V.y + (ev.clientY - r.top) / r.height * V.h }; };
+  const onHeadrail = (ev: PointerEvent) => { if (lens.on || state.cmp || state.view !== 'in') return false; const p = scenePt(ev);
+    return p.x > FAB.x0 - 70 && p.x < FAB.x1 + 70 && p.y > Math.min(CAS.y0, CAS.y1 - 50) - 12 && p.y < Math.max(CAS.y1, CAS.y0 + 60) + 6; };
+  cv.addEventListener('pointerdown', ev => {
+    if (onHeadrail(ev)) { const ust = document.getElementById('ust')?.closest('[data-ctl]'); go(ust && !ust.hasAttribute('hidden') ? 'ust' : 'mcol'); $('dragHint').hidden = true; return; }
+    cv.setPointerCapture(ev.pointerId); dragging = true;
     if (lens.on) { lensFromEvent(ev); return; }
     const r = cv.getBoundingClientRect(), y = R.view.y + (ev.clientY - r.top) / r.height * R.view.h;
     if (product().pickLayer?.(y)) buildPanel(); // a double blind: grab the layer whose hem is nearest
     blindFromEvent(ev); $('dragHint').hidden = true; });
   cv.addEventListener('pointermove', ev => {
+    if (!dragging && ev.pointerType === 'mouse') { const h = onHeadrail(ev); cv.style.cursor = h ? 'pointer' : ''; cv.title = h ? t('headTip') : ''; }
     if (lens.on) { if (ev.pointerType !== 'touch' || dragging) lensFromEvent(ev); return; }
     if (dragging) blindFromEvent(ev); });
   cv.addEventListener('pointerup', ev => { dragging = false; if (lens.on && ev.pointerType === 'touch') { lens.pos = null; renderLens(); } });
