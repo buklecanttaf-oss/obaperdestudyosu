@@ -71,6 +71,7 @@ export function enterStudio(pick?: { series: number; color: number }) {
     state.side = 'A'; state.sel.A = { series: pick.series, color: pick.color };
   }
   buildPanel(); render(); save(); queueHash();
+  document.dispatchEvent(new Event('oba:studio')); // the first-visit guide (guide.ts)
 }
 
 /* ── model tiles (bento) ── */

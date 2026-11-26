@@ -273,5 +273,15 @@
  "preSub_ahsapAda": "50 mm wood with valance",
  "sumLab": "Your choice",
  "sumSize": "Enter size",
- "headTip": "Click to change the top finish"
+ "headTip": "Click to change the top finish",
+ "gHelp": "How to use",
+ "gSkip": "Skip",
+ "gNext": "Next",
+ "gDone": "Let's start",
+ "g1H": "Drag the blind",
+ "g1": "Grab the blind and pull it up or down. Click the headrail on top to change how it looks.",
+ "g2H": "Slide the day",
+ "g2": "Move the hour: the sun coming in, the light through the fabric and the view outside all change.",
+ "g3H": "Start from a ready look",
+ "g3": "Pick one of the showroom combinations, then change what you like in the steps below."
 }

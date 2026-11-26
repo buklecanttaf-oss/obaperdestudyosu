@@ -273,5 +273,15 @@
  "preSub_ahsapAda": "50 mm ahşap, alınlıklı",
  "sumLab": "Seçiminiz",
  "sumSize": "Ölçü girin",
- "headTip": "Üst görünümü değiştirmek için tıklayın"
+ "headTip": "Üst görünümü değiştirmek için tıklayın",
+ "gHelp": "Nasıl kullanılır?",
+ "gSkip": "Geç",
+ "gNext": "İleri",
+ "gDone": "Başlayalım",
+ "g1H": "Perdeyi sürükleyin",
+ "g1": "Perdeyi tutup aşağı yukarı çekerek indirip kaldırın. Üstteki kasaya tıklarsanız görünümünü değiştirebilirsiniz.",
+ "g2H": "Günü kaydırın",
+ "g2": "Saati kaydırın: güneşin odaya girişi, kumaştan geçen ışık ve dışarının görünümü değişir.",
+ "g3H": "Hazır bir görünümle başlayın",
+ "g3": "Showroom kombinasyonlarından birini seçin, sonra aşağıdaki adımlardan dilediğinizi değiştirin."
 }

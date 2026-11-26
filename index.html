@@ -104,6 +104,7 @@
         <div class="hud"><span class="t" id="hudTime">15:30</span><span id="hudInfo">Batı cephe · Yaz</span></div>
         <div class="tools">
           <button class="lensbtn" id="cmpBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg><span data-i="compare">Karşılaştır</span></button>
+          <button class="lensbtn icon" id="helpBtn" data-ia="gHelp" aria-label="Nasıl kullanılır?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4M12 16.8v.2"/></svg></button>
           <button class="lensbtn" id="lensBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span data-i="lens">Büyüteç</span></button>
         </div>
         <div class="split" id="split" hidden tabindex="0" role="separator" aria-orientation="vertical" aria-label="A / B"><div class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
@@ -251,5 +252,7 @@
   <button class="lbbtn lbnext" id="lbNext" data-ia="next" aria-label="Sonraki">›</button>
 </dialog>
 <script type="module" src="/src/main.ts"></script>
+<div class="guide" id="guide" role="dialog" aria-live="polite" hidden><span class="gnum"></span><b></b><p></p>
+  <div class="gbtns"><button class="gskip" data-i="gSkip">Geç</button><button class="gnext" data-i="gNext">İleri</button></div></div>
 </body>
 </html>

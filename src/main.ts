@@ -16,12 +16,13 @@ import { buildCats, buildPanel } from './ui/panel';
 import { bindEvents, syncControls } from './ui/events';
 import { bindPresets } from './ui/presets';
 import { bindSummary } from './ui/summary';
+import { bindGuide, startGuide } from './ui/guide';
 import { applyToken, hash } from './share';
 import { initTheme, initLenses } from './ui/glass';
 import { initIntro } from './ui/intro';
 
 buildCats();
-bindEvents(); bindPresets(); bindSummary();
+bindEvents(); bindPresets(); bindSummary(); bindGuide();
 
 try { const l = localStorage.getItem('oba-lang'); if (l === 'tr' || l === 'en') i18n.lang = l; else i18n.lang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch (e) { }
 let shared = false;
@@ -37,7 +38,7 @@ initTheme(); initLenses(); initIntro(!shared && !seen);
 const needPx = R.cv.width / (R.view.w / W);
 const size = needPx <= 1280 ? 1280 : 2528;
 const photo = (k: string) => loadImage(`photo/${k}-${size}.avif`).catch(() => loadImage(`photo/${k}-${size}.webp`)).catch(() => loadImage(`photo/${k}.jpg`));
-Promise.all(PHOTO_KEYS.map(k => photo(k).then(im => { R.photos[k] = im; }))).then(() => { R.ready = true; $('loading').hidden = true; render(); })
+Promise.all(PHOTO_KEYS.map(k => photo(k).then(im => { R.photos[k] = im; }))).then(() => { R.ready = true; $('loading').hidden = true; render(); startGuide(); })
   .catch(() => { $('loading').textContent = t('loadFail'); });
 
 /* for tools/contact_sheet.py and the console */
