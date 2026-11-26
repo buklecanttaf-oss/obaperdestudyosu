@@ -12,14 +12,19 @@ import { cassetteShape, cassetteOuter, extrudeX, CAP } from '../render/profiles'
 import { css } from '../util';
 import type { Light } from '../light/sun';
 
-const st = makeStage({ size: [2048, 2048], box: [1.8, 1.6] });
+const st = makeStage({ size: [2048, 2048], box: [1.8, 1.6] }); st.key.shadow.radius = 9; st.key.shadow.blurSamples = 16;
 const mat = () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0 });
 const hwMat = mat(), barMat = mat(), capMat = mat();
 const cassette = new THREE.Mesh(new THREE.BufferGeometry(), hwMat), ends = [new THREE.Mesh(new THREE.BufferGeometry(), capMat), new THREE.Mesh(new THREE.BufferGeometry(), capMat)];
 const bar = new THREE.Mesh(new THREE.BufferGeometry(), barMat);
+/* the fabric itself is drawn on the 2D stage, but it hangs in front of the wall: here it is an invisible sheet that hides the wall's
+   shadows behind it (without it the cassette's / brackets' shadow on the wall showed on top of the cloth as a dark band) and takes a
+   lighter shadow of its own, close under the headrail */
+const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.1 })); cloth.receiveShadow = true;
 const rolls = [0, 1].map(() => new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })));
 const brackets = [0, 1].map(() => new THREE.Mesh(new THREE.BufferGeometry(), hwMat));
 for (const m of [cassette, ...ends, bar, ...rolls, ...brackets]) { m.castShadow = true; m.receiveShadow = true; st.scene.add(m); }
+st.scene.add(cloth);
 const keys: Record<string, string> = {};
 const once = (k: string, v: string, make: () => void) => { if (keys[k] !== v) { keys[k] = v; make(); } };
 
@@ -37,7 +42,7 @@ function rollMap(i: number, pattern: CanvasPattern | null, lenM: number, r: numb
 }
 
 export interface Layer3 { c: number; pattern: CanvasPattern | null; rgb: number[] }
-export interface RollerHw { front: Layer3; back?: Layer3; yb: number; mech: boolean; rail: boolean; railColour: number; P: Light; mul: number[]; under: number }
+export interface RollerHw { front: Layer3; back?: Layer3 & { yb: number }; yb: number; mech: boolean; rail: boolean; railColour: number; P: Light; mul: number[]; under: number }
 /* returns false when there is no 3D stage (the 2D drawing then does it all) */
 export function drawRoller3D(o: RollerHw): boolean {
   if (!T3.ok) return false;
@@ -89,7 +94,15 @@ export function drawRoller3D(o: RollerHw): boolean {
     finish(barMat, MECH_COLORS[o.railColour], env);
     bar.position.set((x0 + x1) / 2, wy(o.yb + 6, zb) + h / 2, zb);
   }
+  // the cloth sheet: where the fabric leaves the headrail (inside a cassette about half its depth from the wall, else at the front roll)
+  const zc = showCas ? activeCassette().w * mm * 0.5 : dual ? 0.07 : 0.045, ybc = Math.max(o.yb, o.back?.yb ?? 0), ytop = showCas ? CAS.y1 : CAS.y0 + 30;
+  cloth.visible = o.mech && ybc > ytop + 2;
+  if (cloth.visible) { const cx0 = wx(FAB.x0, zc), cx1 = wx(FAB.x1, zc), cy0 = wy(ytop, zc), cy1 = wy(ybc, zc);
+    cloth.scale.set(cx1 - cx0, cy0 - cy1, 1); cloth.position.set((cx0 + cx1) / 2, (cy0 + cy1) / 2, zc); }
   lightStage(st, o.mul, o.under, mechLight.win, wx((FAB.x0 + FAB.x1) / 2, 0.05), wy((CAS.y1 + o.yb) / 2, 0.05), 0.05);
+  // a headrail over a window is lit mostly from the ceiling and the room, not by a lamp at 45°: its shadow on the wall and the cloth
+  // is short and soft (a key from higher up, blurred), not a hard dark band under it (the user found the bare mechanism odd)
+  st.key.position.y += 2.5; (st.wall.material as THREE.ShadowMaterial).opacity = 0.22;
   // one region from the headrail to the bottom bar (two strips cost more: the renderer would resize its canvas twice a frame)
   return renderRegion(st.scene, FAB.x0 - 90, top, FAB.x1 + 90, o.rail ? o.yb + 40 : CAS.y1 + 60);
 }

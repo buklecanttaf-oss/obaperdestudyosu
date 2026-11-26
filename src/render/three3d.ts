@@ -25,7 +25,7 @@ function getRenderer() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), alpha: true, antialias: true, premultipliedAlpha: false }); // read back in the same task: no preserveDrawingBuffer
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; // filtered with each light's shadow.radius (soft edges)
     renderer.setClearColor(0x000000, 0);
   } catch (e) { failed = true; renderer = null; }
   return renderer;

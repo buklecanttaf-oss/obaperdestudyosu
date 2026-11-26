@@ -188,7 +188,7 @@ export const roller: ProductRenderer = {
     if (layer && yb > PANES[0][3] - 4) shadowBand(FAB.x0, FAB.x1, yb + 6, 30, 0.16 * (1 - dim * 0.5), -Math.sin(clamp(e.rel, -80, 80) * Math.PI / 180) * 16 * e.direct);
     // hardware as one layer, matched to the photo's softness and grain (camera, REALISM.md A3)
     // cassette / roll and bottom bar on the 3D stage (real profiles, shadows, metal); without WebGL the 2D drawing below
-    const back = B ? { c: B.c, pattern: B.pattern, rgb: B.f.c.rgb } : undefined;
+    const back = B ? { c: B.c, pattern: B.pattern, rgb: B.f.c.rgb, yb: B.yb } : undefined;
     const in3D = drawRoller3D({ front: { c, pattern: R.pattern, rgb: f.c.rgb }, back, yb, mech: !valanceOn(), rail: !!layer, railColour,
       P, mul: frontLight(P, dim), under: 0.74 + 0.12 * P.lamp });
     layered(CAS.x0 - 30, CAS.y0 - (B ? 50 : 20), FAB.x1 + 40, Math.max(yb + 30, SCENE.chainBottom + 30), () => {
