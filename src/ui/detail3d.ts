@@ -99,7 +99,7 @@ function build() {
         cloth(ff, 0.002, L - 0.004, y, 0.2, z + (state.kapak ? r : -r) * 0.98);
       }
       if (state.kapak) { const oval = state.kapak === 'oval', ch = (dual ? CAP.hDual : CAP.h) * mm;
-        add(new THREE.Mesh(capGeometry(oval, dual, 1), satin(mc))).position.set(L - CAP.over * mm, (dual ? rollY + 0.008 : rollY) - ch / 2, 0);
+        add(new THREE.Mesh(capGeometry(oval, dual), satin(mc))).position.set(L, (dual ? rollY + 0.008 : rollY) - ch / 2, 0);
         const C = SIDE_CAPS.find(c => c.id === state.kapak)!; label = (i18n.lang === 'en' ? C.en : C.name) + ` (${t(dual ? 'kapakCift' : 'kapakTek')})`;
       } else { // plain bracket: an L plate screwed to the wall, the roll's pin in it
         const br = add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.07, 0.07), satin(mc))); br.position.set(L + 0.002, rollY, 0.035);

@@ -45,13 +45,11 @@ function placeValance(): [number, number] | null {
 }
 function placeCaps(): [number, number] | null {
   const on = capsOn() && state.view === 'in'; caps.forEach(c => { c.visible = on; }); if (!on) return null;
-  const dual = dualOn(), oval = state.kapak === 'oval', h = (dual ? CAP.hDual : CAP.h) / 1000, zr = 0.045, over = CAP.over / 1000;
-  const k = `${oval}|${dual}`;
-  if (keys.caps !== k) { caps.forEach((c, i) => { c.geometry.dispose(); c.geometry = capGeometry(oval, dual, i ? 1 : -1); }); keys.caps = k; }
-  // seen from the room a "D" at each end, centred on the roll (between the two rolls of a double blind), its flat side over the
-  // fabric's top corner and reaching 5 cm beyond its edge (catalogue)
+  const dual = dualOn(), oval = state.kapak === 'oval', h = (dual ? CAP.hDual : CAP.h) / 1000, zr = 0.045, out = CAP.out / 1000, t = CAP.t / 1000;
+  const k = `${oval}|${dual}`; if (keys.caps !== k) { caps[0].geometry.dispose(); const g = capGeometry(oval, dual); caps.forEach(c => { c.geometry = g; }); keys.caps = k; }
+  // one plate at each end, centred on the roll (between the two rolls of a double blind), its outer face 5 cm beyond the fabric
   const rollPx = CAS.y0 + 22 + (dual ? DUAL_DY / 2 : 0), y0 = wy(rollPx, zr) - h / 2;
-  caps[0].position.set(wx(FAB.x0, zr) + over, y0, 0.0015); caps[1].position.set(wx(FAB.x1, zr) - over, y0, 0.0015);
+  caps[0].position.set(wx(FAB.x0, zr) - out, y0, 0.0015); caps[1].position.set(wx(FAB.x1, zr) + out - t, y0, 0.0015);
   finish(capMat, MECH_COLORS[state.mcol], env);
   const hp = h * 1000 * PX_PER_MM; return [rollPx - hp / 2 - 16, rollPx + hp / 2 + 50];
 }
