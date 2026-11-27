@@ -602,3 +602,4 @@ body.intro-on .stepbar{display:none!important}
 .canvas-box.bare::after{content:attr(data-bare);position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 14px;border-radius:99px;background:rgba(16,18,22,.62);color:#fff;font:600 13px/1 var(--f);pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .canvas-box.bare .drag-hint{display:none}
 #bareBtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.mnote{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}

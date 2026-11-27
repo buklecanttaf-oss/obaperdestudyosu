@@ -18,6 +18,13 @@ export function openAt(a: number, t: number, ratio = 1 / PITCH_RATIO) {
   return clamp(1 - ratio * Math.abs(Math.sin(a - t)) / Math.cos(a));
 }
 
+/* privacy: what someone OUTSIDE sees through the blind. ASSUMPTION (not a catalogue value): a passer-by sees the window from below
+   it, 0–30° upwards (street → ground / first floor); a vertical blind from the side, up to 45° left or right. Slats turned with their
+   room edge DOWN shut exactly those lines of sight, so the score follows the slat angle, not only the straight-ahead view
+   (before Kasım 2026 only the 0° line was used, which made a normal 25° setting look far too open at night) */
+function seenFromOutside(t: number, from: number, to: number, ratio?: number) {
+  let sum = 0, n = 0; for (let d = from; d <= to; d += 5) { sum += openAt(rad(d), t, ratio); n++; } return sum / n;
+}
 export interface SlatLight { Tv: number; view: number; glare: number; privDay: number; privNight: number; open0: number }
 /* daylight through the blind: sky seen from the room between 0° and 60° above the horizon (cos-weighted),
    plus light bounced off the slats (share of their colour), plus holes of perforated slats */
@@ -33,8 +40,8 @@ export function slatLight(s: Series, L: number, tiltDeg: number): SlatLight {
     Tv, open0,
     view: clamp(open0 * 0.92), // what you see is the gaps; the slat edges still cross the view
     glare: clamp(1 - (Tv - 0.04) / 0.34),
-    privDay: clamp(1 - 0.65 * open0),
-    privNight: clamp(1 - 1.25 * open0),
+    // at night the lit room shows through every gap: the same gaps count for more than by day
+    ...(o => ({ privDay: clamp(1 - 0.65 * o), privNight: clamp(1 - 1.25 * o) }))(seenFromOutside(t, -30, 0)),
   };
 }
 
@@ -48,5 +55,6 @@ export function louverLight(s: Series, L: number, tiltDeg: number): SlatLight {
   for (let d = -60; d <= 60; d += 5) { const a = rad(d), w = Math.cos(a); sum += openAt(a, t, ratio) * w; wsum += w; }
   const open = sum / wsum, open0 = openAt(0, t, ratio);
   const Tv = open * 0.92 + (1 - open) * 0.16 * Math.pow(L, 1.2);
-  return { Tv, open0, view: clamp(open0 * 0.92), glare: clamp(1 - (Tv - 0.04) / 0.34), privDay: clamp(1 - 0.65 * open0), privNight: clamp(1 - 1.25 * open0) };
+  const o = seenFromOutside(t, -45, 45, ratio);
+  return { Tv, open0, view: clamp(open0 * 0.92), glare: clamp(1 - (Tv - 0.04) / 0.34), privDay: clamp(1 - 0.65 * o), privNight: clamp(1 - 1.25 * o) };
 }

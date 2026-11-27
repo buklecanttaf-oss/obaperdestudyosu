@@ -28,6 +28,11 @@ function slatCaption(e: Sun, f: Fabric, r: any, nm: string, p: string, EN: boole
     else if (state.weather === 'acik' && e.alt > 0 && Math.abs(e.rel) >= 88) s += EN ? ` At this hour the sun does not reach a ${dir.toLowerCase()}-facing window.` : ` Bu saatte güneş ${dir.toLowerCase()} cepheye gelmiyor.`;
     return s;
   }
+  // the privacy meter judges from the street below (light/slats.ts): turned room-edge down, slats that are open straight ahead still
+  // hide the room from below
+  if (r.Iin > 0.45 && open0 > 0.05 && f.privNight >= 0.6) return EN
+    ? `<b>Evening, lights on.</b> The slats of ${nm} are turned room-edge down: from the street below the room cannot be seen; only someone level with the window sees light between them. Close them fully for complete privacy.`
+    : `<b>Akşam, ışıklar açık.</b> ${nm} lamelleri oda tarafı aşağı bakacak şekilde çevrili: aşağıdan, sokaktan bakan içerisini göremez; yalnızca pencereyle aynı hizadan bakan biri aralardan ışık seçer. Tam mahremiyet için lamelleri kapatın.`;
   if (r.Iin > 0.45) return open0 > 0.05
     ? (EN ? `<b>Evening, lights on.</b> Between the open slats of ${nm} the room can be seen from outside. Close the slats for privacy at night.`
           : `<b>Akşam, ışıklar açık.</b> ${nm} lamelleri açıkken aralarından içerisi dışarıdan seçilebiliyor. Gece mahremiyet için lamelleri kapatın.`)

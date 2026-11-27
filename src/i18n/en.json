@@ -292,5 +292,7 @@
  "sbSize": "Size",
  "bare": "No blind",
  "bareTip": "See the room without the blind (before / after)",
- "bareOn": "Room without blind"
+ "bareOn": "Room without blind",
+ "m_tiltNote": "Privacy follows the slat angle, judged from the street below. Turning the slats room-edge down raises it; fully closed is highest.",
+ "m_tiltNoteV": "Privacy follows the louver angle, judged from someone passing by; it rises as the louvers close."
 }

@@ -292,5 +292,7 @@
  "sbSize": "Ölçü",
  "bare": "Perdesiz",
  "bareTip": "Odayı perdesiz görün (önce / sonra)",
- "bareOn": "Perdesiz oda"
+ "bareOn": "Perdesiz oda",
+ "m_tiltNote": "Mahremiyet lamel açısına göre değişir: sokaktan bakana göre hesaplanır. Lamellerin oda tarafı aşağı bakacak şekilde çevirince artar, tam kapalıyken en yüksektir.",
+ "m_tiltNoteV": "Mahremiyet kanat açısına göre değişir: yandan geçen birine göre hesaplanır; kanatlar kapandıkça artar."
 }

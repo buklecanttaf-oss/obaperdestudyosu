@@ -154,7 +154,8 @@ export function buildSpec() {
   if (dualOn()) { tag.className = 'sidetag layer'; tag.textContent = t('layer_' + state.side); }
   else { tag.className = 'sidetag ' + state.side.toLowerCase(); tag.textContent = t(state.side === 'A' ? 'sideA' : 'sideB'); }
   const M: [string, number, string | null][] = [['m_view', f.view, null], ['m_light', clamp(f.Tv / 0.36), lightPct(f)], ['m_glare', f.glare, null], ['m_pday', f.privDay, null], ['m_pnight', f.privNight, null]];
-  $('meters').innerHTML = M.map(m => `<div class="meter"><span>${t(m[0])}</span><b>${m[2] || word(m[1])}</b><div class="bar"><i style="width:${Math.round(m[1] * 100)}%"></i></div></div>`).join('');
+  $('meters').innerHTML = M.map(m => `<div class="meter"><span>${t(m[0])}</span><b>${m[2] || word(m[1])}</b><div class="bar"><i style="width:${Math.round(m[1] * 100)}%"></i></div></div>`).join('')
+    + (f.model === 'slat' || f.model === 'louver' ? `<p class="mnote">${t(f.model === 'slat' ? 'm_tiltNote' : 'm_tiltNoteV')}</p>` : '');
 }
 
 export function buildPanel() {
