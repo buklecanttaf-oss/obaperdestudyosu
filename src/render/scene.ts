@@ -12,7 +12,7 @@ import { drawValance } from './valance3d';
 import { state, withSide } from '../state';
 import { sunInfo, photoBlend, blendStats, type Sun } from '../light/sun';
 import { fabric, type Fabric } from '../light/fabric';
-import { product } from '../products';
+import { product, PRODUCTS } from '../products';
 import { drawRoom, drawFacade } from './room';
 import { patFor } from './fabric';
 import { lens, renderLens } from './lens';
@@ -32,6 +32,10 @@ function drawInside(e: Sun, f: Fabric) {
   paintWalls(state.wall || null, pb.a, pb.b, pb.t);
   camera(pb.a, pb.b, pb.t);
   mechLight.win = Math.min(1, P.sky / 0.68) * P.day; // daylight on the hardware's lower edge
+  if (R.bare) { // the same room and hour with nothing on the window: the roller's light with the blind up, its drawing stopped there
+    const keep = { blind: state.blind, dual: state.dual }; state.blind = 0; state.dual = false;
+    try { return PRODUCTS.stor.drawInside(e, f, pb, P); } finally { Object.assign(state, keep); }
+  }
   const r = product().drawInside(e, f, pb, P);
   drawValance(P); // the Ada valance, when chosen, in front of everything
   return r;

@@ -171,6 +171,7 @@ export const roller: ProductRenderer = {
       sunPatch(e, Math.max(0.56, hi), 2.33, mix(mix(e.sunCol, B.f.c.rgb, 0.4), f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2) * clamp(B.f.Tv * 2.2));
     }
 
+    if (R.bare) return { P, pb }; // "Perdesiz": light and sun of the bare window only (render/scene.ts)
     // a double blind's back layer first, with its rail; the front layer hangs in front of it
     const hk = k * (1 - dim * 0.8), railColour = valanceOn() ? state.acol : state.mcol; // with the Ada valance the bar takes its colour (Oba showroom)
     if (B) {

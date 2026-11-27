@@ -289,5 +289,8 @@
  "sbProduct": "Product",
  "sbFabric": "Fabric",
  "sbMech": "Hardware",
- "sbSize": "Size"
+ "sbSize": "Size",
+ "bare": "No blind",
+ "bareTip": "See the room without the blind (before / after)",
+ "bareOn": "Room without blind"
 }

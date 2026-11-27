@@ -56,6 +56,10 @@ function tick(ts: number) {
 
 export function bindEvents() {
   bindCompare(); bindLife(); bindSize(() => queueHash());
+  // "Perdesiz": the room without the blind, to compare before / after (pressed again, or any change in the panel, brings it back)
+  const bare = (on: boolean) => { if (R.bare === on) return; R.bare = on; $('bareBtn').setAttribute('aria-pressed', String(on)); $('box').classList.toggle('bare', on); $('box').dataset.bare = t('bareOn'); render(); };
+  $('bareBtn').addEventListener('click', () => bare(!R.bare));
+  document.querySelector('.panel')!.addEventListener('click', () => bare(false));
   const cv = R.cv;
 
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h === hash.last) return;

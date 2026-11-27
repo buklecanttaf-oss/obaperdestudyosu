@@ -322,6 +322,10 @@ renkler Beyaz/Siyah/Bej/Bronz; tek/çiftli kapak çift mekanizmaya göre; 3D `va
 Panel (Kasım 2026, kullanıcı karıştırdı): "Mekanizma" + "Alınlık" tek seçim oldu: **Üst görünüm** kartları (`#ust`, `panel.ts buildUst`):
 stor Kasalı / Açık rulo / Ada alınlık; jaluzi-dikey (Ada'sı olanlar) Standart başlık / Ada alınlık. Altında yalnız seçilenin ayarları:
 Kasalı → kasa modeli, Açık rulo → yan kapak, Ada → alınlık rengi + tül. State aynı (`mech`, `ada`), bağlantı biçimi değişmedi.
+Arayüz eklemeleri (Kasım 2026, kullanıcı "hepsini sırayla yap"): `ui/presets.ts` hazır görünümler (panel üstü, 5 showroom kombinasyonu);
+`ui/summary.ts` seçim özeti (sahne altı çipler → ayara kaydırır + `.flash`); sahnede kasa/alınlık bandına tıklamak Üst görünümü açar
+(`events.ts onHeadrail`); `ui/guide.ts` ilk ziyaret 3 adım rehber (`oba-guide`, `?` düğmesi; `navigator.webdriver`ta açılmaz);
+`ui/stepbar.ts` ≤1080 px alta sabit bölüm çubuğu; "Perdesiz" düğmesi (`R.bare`: stor ışığıyla perde yukarıda, donanım çizilmez).
 Kesitler tek yerde: `render/profiles.ts` (kasa 5001/5002/5005/5010/3071, Ada, kapaklar; `extrudeX`).
 Yakın görünüm: `src/ui/detail3d.ts` (Mekanizma adımında, kendi WebGL'i, OrbitControls + RoomEnvironment): seçili parçanın ucu, duvar
 parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar okunmadığı için kullanıcı "anlaşılmıyor" dedi; çözüm bu.
