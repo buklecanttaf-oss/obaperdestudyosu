@@ -283,5 +283,11 @@
  "g2H": "Slide the day",
  "g2": "Move the hour: the sun coming in, the light through the fabric and the view outside all change.",
  "g3H": "Start from a ready look",
- "g3": "Pick one of the showroom combinations, then change what you like in the steps below."
+ "g3": "Pick one of the showroom combinations, then change what you like in the steps below.",
+ "sbAria": "Panel sections",
+ "sbPre": "Looks",
+ "sbProduct": "Product",
+ "sbFabric": "Fabric",
+ "sbMech": "Hardware",
+ "sbSize": "Size"
 }

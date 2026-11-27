@@ -586,3 +586,15 @@ body.intro-on{padding:0}
 .guide.dock{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}
 .guide-on{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:4px;border-radius:14px;transition:outline-color .2s}
 .lensbtn.icon{padding-left:9px;padding-right:9px}
+
+/* step bar (stepbar.ts): narrow screens only, fixed at the bottom */
+.stepbar{display:none}
+@media (max-width:1080px){
+  .stepbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line)}
+  .stepbar button{flex:1;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 12px/1 var(--f);padding:10px 2px;cursor:pointer}
+  .stepbar button[aria-current="true"]{background:var(--sunk);color:var(--accent)}
+  body{padding-bottom:64px}
+  .guide.dock{bottom:70px}
+}
+body.intro-on .stepbar{display:none!important}
+.panel,.presets{min-width:0;max-width:100%} /* the ready-look row scrolls inside the panel, it must not widen the page */

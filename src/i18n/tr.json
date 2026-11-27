@@ -283,5 +283,11 @@
  "g2H": "Günü kaydırın",
  "g2": "Saati kaydırın: güneşin odaya girişi, kumaştan geçen ışık ve dışarının görünümü değişir.",
  "g3H": "Hazır bir görünümle başlayın",
- "g3": "Showroom kombinasyonlarından birini seçin, sonra aşağıdaki adımlardan dilediğinizi değiştirin."
+ "g3": "Showroom kombinasyonlarından birini seçin, sonra aşağıdaki adımlardan dilediğinizi değiştirin.",
+ "sbAria": "Panel bölümleri",
+ "sbPre": "Hazır",
+ "sbProduct": "Ürün",
+ "sbFabric": "Kumaş",
+ "sbMech": "Mekanizma",
+ "sbSize": "Ölçü"
 }
