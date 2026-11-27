@@ -8,7 +8,7 @@ import { R } from './context';
 import { SCENE, CAS, FAB, PANES } from '../data/scene';
 import { putLayer } from './layer';
 import { srgbToLin as lin } from '../util';
-import type { MechColor } from '../data/options';
+import { POWDER, type MechColor } from '../data/options';
 
 const F = SCENE.floor, FOCAL = F.pxPerM * F.Z0;
 /* photo pixel (u, v) on the plane z metres in front of the wall → world x / y; photo px per mm at the wall */
@@ -94,12 +94,10 @@ export function roomEnv(roomRGB: number[], level: number, sky: number): THREE.Te
    only then), the others satin powder coat without it (it would light them a second time: light once, CLAUDE.md §4.6). The material
    is recompiled only when the finish really changes */
 export function finish(m: THREE.MeshStandardMaterial, C: MechColor, env: () => THREE.Texture | null) {
-  const metal = !!C.metal, e = metal ? env() : null;
-  m.color.set(metal ? BRONZE : C.hex); m.metalness = metal ? 0.9 : 0; m.roughness = metal ? 0.27 : 0.4;
+  const S = C.surf || POWDER, e = env();
+  m.color.set(S.f0 || C.hex); m.metalness = S.metal; m.roughness = S.rough; m.envMapIntensity = S.env;
   if (m.envMap !== e) { m.envMap = e; m.needsUpdate = true; }
 }
-/* measured on Oba's showroom photos of the Ada valance (highlights #f4eedf … shade #71675d): the metal's own colour */
-export const BRONZE = '#b8a37e';
 
 /* the room's light on a 3D stage: hemisphere + key light from above in front (casts the shadows) + the window's light from below
    behind (faces turned down towards the glass), and the wall round the window taking the shadows (not the glass: the light behind

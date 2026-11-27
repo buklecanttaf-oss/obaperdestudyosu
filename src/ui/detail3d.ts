@@ -8,12 +8,11 @@ import { state, dualOn, withSide } from '../state';
 import { $ } from '../util';
 import { i18n, t, mname } from '../i18n';
 import { SERIES, typeOf } from '../data/catalog';
-import { MECH_COLORS, SIDE_CAPS, BLIND_CASSETTE, TAPE_COLORS, VALANCE } from '../data/options';
+import { MECH_COLORS, SIDE_CAPS, BLIND_CASSETTE, TAPE_COLORS, VALANCE, POWDER } from '../data/options';
 import { activeCassette, activeBar } from '../render/mechanism';
 import { valanceFor, valanceOn } from '../render/valance3d';
 import { cassetteShape, valanceShape, capGeometry, extrudeX, CAP } from '../render/profiles';
 import { fabric } from '../light/fabric';
-import { BRONZE } from '../render/three3d';
 import { slatImage } from '../render/slatTexture';
 import { loadTex } from '../render/fabric';
 import { css } from '../util';
@@ -53,8 +52,7 @@ function draw() { if (!renderer) return; cancelAnimationFrame(raf); raf = reques
 
 /* the part's finish by its colour: a metal one (bronze, Oba showroom photos) is a satin metal, the rest satin powder coat (the studio's
    environment lights both here: this is a close-up, not the room) */
-const satin = (C: MechColor) => C.metal
-  ? new THREE.MeshStandardMaterial({ color: BRONZE, roughness: 0.27, metalness: 0.9, envMapIntensity: 2.2 }) : new THREE.MeshStandardMaterial({ color: C.hex, roughness: 0.38, metalness: 0.05 });
+const satin = (C: MechColor) => { const S = C.surf || POWDER; return new THREE.MeshStandardMaterial({ color: S.f0 || C.hex, roughness: S.rough, metalness: S.metal, envMapIntensity: 1 + S.env * 0.7 }); };
 /* the fabric's texture, repeated for a piece rx × ry metres (one image per colour; a clone per use for its own repeat) */
 function tex(c: Color, mmPerTile: number, rx: number, ry: number) {
   let tx = texCache[c.id];
@@ -84,7 +82,7 @@ function build() {
     if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at the end by a cap of the same shape
       const K = activeCassette(), h = K.h * mm;
       add(new THREE.Mesh(extrudeX(cassetteShape(K), L), satin(mc))).position.set(0, -h, 0);
-      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), new THREE.MeshStandardMaterial({ color: new THREE.Color(mc.metal ? BRONZE : mc.hex).multiplyScalar(0.92), roughness: 0.6 }))).position.set(L, -h, 0);
+      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), new THREE.MeshStandardMaterial({ color: new THREE.Color(mc.surf?.f0 || mc.hex).multiplyScalar(0.92), roughness: 0.6 }))).position.set(L, -h, 0);
       const zc = K.w * mm * 0.55;
       if (dualOn()) { const b = withSide('K', fabric); cloth(b, 0.004, L - 0.008, -h, 0.2, zc * 0.55); cloth(f, 0.004, L - 0.008, -h, 0.2, zc * 1.15); }
       else cloth(f, 0.004, L - 0.008, -h, 0.2, zc);
