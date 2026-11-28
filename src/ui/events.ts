@@ -115,6 +115,7 @@ export function bindEvents() {
     state.ada = v === 'ada';
     if (v === 'kaset') { state.mech = 'kaset'; state.kapak = ''; } else if (v === 'acik') state.mech = 'acik';
     buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
+  $('elcek').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.elcek = b.dataset.v; buildMech(); buildSpec(); render(); save(); queueHash(); });
   $('tul').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.tul = b.dataset.v === '1'; buildMech(); buildSpec(); render(); save(); });
   $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
   $('bblind').addEventListener('input', ev => { motorStop(); state.bblind = ev.target.value / 100; render(); });

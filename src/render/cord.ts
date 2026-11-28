@@ -3,7 +3,8 @@
 import { R } from './context';
 import { state } from '../state';
 import { CAS, FAB, SCENE } from '../data/scene';
-import { CORD_COLORS } from '../data/options';
+import { CORD_COLORS, MECH_COLORS } from '../data/options';
+import { valanceOn } from './valance3d';
 import { css, scale, hex, type RGB } from '../util';
 import { mixTint } from './mechanism';
 
@@ -49,6 +50,7 @@ export function drawChain(_top: number, tint: RGB, k: number, left = false, dy =
   ctx.fillStyle = shade; ctx.beginPath(); for (const [bx, by] of pts) { ctx.moveTo(bx + 0.3 + r, by + 0.35); ctx.arc(bx + 0.3, by + 0.35, r * 1.08, 0, Math.PI * 2); } ctx.fill();
   ctx.fillStyle = body; ctx.beginPath(); for (const [bx, by] of pts) { ctx.moveTo(bx + r, by); ctx.arc(bx, by, r, 0, Math.PI * 2); } ctx.fill();
   ctx.fillStyle = hi; ctx.beginPath(); for (const [bx, by] of pts) { const hx = bx - r * 0.3, hy = by - r * 0.35; ctx.moveTo(hx + r * 0.38, hy); ctx.arc(hx, hy, r * 0.38, 0, Math.PI * 2); } ctx.fill();
+  if (state.elcek) drawElcek(cx, bot, x2 - x1, tint, k);
   // a small stopper on each strand (≈8 × 13 mm)
   const sw = 8 * MM, sh = 13 * MM;
   for (const [sx, sy] of [[x1, bot - 60], [x2, bot - 44]]) {
@@ -56,4 +58,24 @@ export function drawChain(_top: number, tint: RGB, k: number, left = false, dy =
     ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx - sw / 2 + 1, sy + 1, sw, sh);
     ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - sw / 2, sy, sw, sh, sw * 0.4) : ctx.rect(sx - sw / 2, sy, sw, sh); ctx.fill();
   }
+}
+
+/* "Elçek" (Ada Collection s.13; ray kataloğu s.8 "Ada kare / oval zincir ağırlığı"): a slim aluminium weight the chain loop runs
+   through, hanging at its foot, in the hardware's colour (the valance's when there is one), the Oba logo engraved. Square or
+   D-shaped (oval) section. ASSUMPTION (no dimensions in the catalogues): 70 mm tall, 16 mm wide, drawn a little heavier than life
+   like the chain; the loop's foot sits a fifth of the way down inside it. */
+function drawElcek(cx: number, bot: number, loopW: number, tint: RGB, k: number) {
+  const ctx = R.ctx, C = MECH_COLORS[valanceOn() ? state.acol : state.mcol], col = mixTint(hex(C.surf?.f0 || C.hex), tint, k);
+  const w = Math.max(16 * MM * 1.3, loopW + 4), h = 70 * MM * 1.3, x = cx - w / 2, y = bot - h * 0.2, oval = state.elcek === 'oval', metal = !!C.metal;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 2, y + 2, w, h, oval ? w / 2 : w * 0.12) : ctx.rect(x + 2, y + 2, w, h); ctx.fill(); // its shadow on the wall
+  // body: lit from the room in front, a little from the window side; the oval rolls the light like a cylinder, the square shows two faces
+  const g = ctx.createLinearGradient(x, 0, x + w, 0);
+  if (oval) { g.addColorStop(0, css(scale(col, 0.62))); g.addColorStop(0.32, css(scale(col, metal ? 1.35 : 1.1))); g.addColorStop(0.55, css(scale(col, 1))); g.addColorStop(1, css(scale(col, 0.58))); }
+  else { g.addColorStop(0, css(scale(col, 0.78))); g.addColorStop(0.14, css(scale(col, metal ? 1.25 : 1.06))); g.addColorStop(0.86, css(scale(col, 0.96))); g.addColorStop(1, css(scale(col, 0.66))); }
+  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, oval ? [w / 2, w / 2, w * 0.3, w * 0.3] : w * 0.1) : ctx.rect(x, y, w, h); ctx.fill();
+  // the slot at the top where the chain enters, and the engraved logo low on the front
+  ctx.fillStyle = css(scale(col, 0.35), 0.85); ctx.fillRect(cx - w * 0.18, y + 1, w * 0.36, Math.max(1.5, h * 0.06));
+  ctx.fillStyle = css(scale(col, metal ? 0.8 : 0.86), 0.7); ctx.fillRect(cx - w * 0.22, y + h * 0.82, w * 0.44, Math.max(0.8, h * 0.035));
+  ctx.restore();
 }

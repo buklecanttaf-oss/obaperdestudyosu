@@ -327,6 +327,7 @@ Arayüz eklemeleri (Kasım 2026, kullanıcı "hepsini sırayla yap"): `ui/preset
 (`events.ts onHeadrail`); `ui/guide.ts` ilk ziyaret 3 adım rehber (`oba-guide`, `?` düğmesi; `navigator.webdriver`ta açılmaz);
 `ui/stepbar.ts` ≤1080 px alta sabit bölüm çubuğu; "Perdesiz" düğmesi (`R.bare`: stor ışığıyla perde yukarıda, donanım çizilmez).
 Yakınlaştırma (`ui/zoom.ts`, ×1–8): `R.base` (tam görünüm/telefon kırpımı) + `R.zoom` → `applyZoom()` `R.view`'u küçültür, sahne o boyutta yeniden çizilir. Kumaş deseni ölçek adımlarıyla (1,5×) yeniden yüklenir, yüklenirken eskisi gösterilir (`patStale`); döşeme kaynak çözünürlüğünü aşmaz. Yakınken sürükleme gezdirir (yakalama fazında, perde oynamaz).
+Elçek (zincir ağırlığı; Ada s.13, ray kataloğu s.8): `state.elcek` '' | kare | oval, storda boncuk zincirde (kumaş ipte ve motorda yok), renk = kasa rengi (alınlıkta alınlık rengi). Çizim `render/cord.ts drawElcek`; ölçü VARSAYIM 70×16 mm. Bağlantıda en sonda `-h{kare|oval|x}`.
 Kesitler tek yerde: `render/profiles.ts` (kasa 5001/5002/5005/5010/3071, Ada, kapaklar; `extrudeX`).
 Yakın görünüm: `src/ui/detail3d.ts` (Mekanizma adımında, kendi WebGL'i, OrbitControls + RoomEnvironment): seçili parçanın ucu, duvar
 parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar okunmadığı için kullanıcı "anlaşılmıyor" dedi; çözüm bu.

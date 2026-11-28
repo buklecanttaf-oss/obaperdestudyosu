@@ -87,7 +87,7 @@ export function buildMech() {
   fitMcol(); // only the colours the catalogue offers for this model / product
   const ok = mechChoices();
   $('mcol').innerHTML = ok.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;
-  pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('tul'), state.tul ? '1' : '0'); pressGroup($('kapak'), state.kapak);
+  pressGroup($('motor'), state.motor ? '1' : '0'); pressGroup($('dual'), dualOn() ? '1' : '0'); pressGroup($('kasa'), state.kasa); pressGroup($('etek'), state.etek); pressGroup($('tul'), state.tul ? '1' : '0'); pressGroup($('kapak'), state.kapak); pressGroup($('elcek'), state.elcek);
   // Ada valance colours (s.4)
   const ac = VALANCE_COLORS.map(id => MECH_COLORS.findIndex(m => m.id === id));
   $('acol').innerHTML = ac.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.acol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('')
