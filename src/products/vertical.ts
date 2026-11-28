@@ -3,6 +3,7 @@
    A louver of width w turned by t, at azimuth ψ from the camera, shows a band w·sin(ψ − t)/cos ψ wide; the gaps
    show the photo behind. Louvers are ≈35 scene px apart, wide enough to draw directly (no supersampling).
    From Oba: louver width 89 mm, open rail, one-sided stack. Marked ASSUMPTION: everything else. */
+import { valanceOn } from '../render/valance3d';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
@@ -164,7 +165,9 @@ export const vertical: ProductRenderer = {
     layered(FAB.x0 - 40, CAS.y0 - 10, FAB.x1 + 40, FAB.bot + 10, () => {
       drawLouvers(f, G, L, roomPsi, y => y, false);
       shadowBand(Math.min(...G.xs, G.stack[0]) - 20, Math.max(...G.xs, G.stack[1]) + 20, CAS.y0 + RAIL_MM * MM, 18, 0.15 * (1 - dim * 0.5)); // A6: the rail shades the louvers' tops
-      drawRail(L); if (motorOn()) drawMotorHead(G.left ? FAB.x0 - 10 : FAB.x1 + 10, CAS.y0, RAIL_MM * MM, mechColor().map((v, i) => v * L.mul[i]) as RGB, G.left); else drawControls(f, G, L);
+      // behind the Ada valance the rail (and a motor head) is hidden: it starts higher than the valance and showed as a line over it
+      if (!valanceOn()) drawRail(L);
+      if (motorOn()) { if (!valanceOn()) drawMotorHead(G.left ? FAB.x0 - 10 : FAB.x1 + 10, CAS.y0, RAIL_MM * MM, mechColor().map((v, i) => v * L.mul[i]) as RGB, G.left); } else drawControls(f, G, L);
     });
     wallBounce(f.c.rgb, e.direct * P.day * clamp(f.Tv * 1.6) * covered); // A6
     return { P, pb };
