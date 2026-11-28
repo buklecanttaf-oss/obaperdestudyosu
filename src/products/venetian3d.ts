@@ -5,6 +5,7 @@
    photo pixels), turned into metres on the plane the blind hangs in, so the 3D drawing lines up with everything else.
    ASSUMPTIONS (not catalogue values): the blind hangs 45 mm from the wall (centre of the slats), slat thickness 2.6 mm (wood) /
    0.8 mm (aluminium), tape 38 mm, the light split between hemisphere and key light. */
+import { bendFront } from '../render/profiles';
 import { THREE, renderRegion, wx, wy, T3, roomEnv, finish, makeStage, lightStage, PX_PER_MM } from '../render/three3d';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CAS, FAB } from '../data/scene';
@@ -86,7 +87,7 @@ export function drawBlind3D(f: Fabric, G: Geo3, look: { mul: RGB; under: number 
   // cassette (its catalogue size, ASSUMPTION for the venetian blind: see BLIND_CASSETTE)
   const K = BLIND_CASSETTE, cd = K.w / 1000, chh = K.h / 1000, cz = cd / 2 + 0.002;
   const cx0 = wx(CAS.x0, cd), cx1 = wx(CAS.x1, cd), cyB = wy(CAS.y1, cd), cKey = `${cx1 - cx0}|${cd}|${chh}`;
-  if (cassette.userData.k !== cKey) { cassette.geometry.dispose(); cassette.geometry = new RoundedBoxGeometry(cx1 - cx0, chh, cd, 3, 0.0025); cassette.userData.k = cKey; }
+  if (cassette.userData.k !== cKey) { cassette.geometry.dispose(); cassette.geometry = bendFront(new RoundedBoxGeometry(cx1 - cx0, chh, cd, 3, 0.0025)); cassette.userData.k = cKey; } // bendFront: the roller cassette's soft front
   cassette.position.set((cx0 + cx1) / 2, cyB + chh / 2, cz);
   finish(boxMat, MECH_COLORS[state.mcol], () => roomEnv(look.mul.map(v => v * 255 / Math.max(...look.mul)), Math.max(...look.mul), 0.5));
   // ladder: fabric tapes (wood, Truwood with "bant") or thin cords, in front and behind, from the cassette down to the rail

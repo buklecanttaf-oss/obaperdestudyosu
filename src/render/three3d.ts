@@ -121,8 +121,11 @@ export function makeStage(shadow: { size: [number, number]; box: [number, number
    (xc, yc, zc): the middle of what is lit */
 export function lightStage(st: Stage, mul: number[], under: number, win: number, xc: number, yc: number, zc: number) {
   const L = lightColor(mul);
-  st.hemi.color.copy(L).multiplyScalar(0.64); st.hemi.groundColor.copy(L).multiplyScalar(Math.pow(under, 2.2));
-  st.key.color.copy(L).multiplyScalar(0.45); st.key.position.set(xc + 0.4, wy(CAS.y1, zc) + 2.2, 2.4); st.key.target.position.set(xc, yc, zc); st.key.target.updateMatrixWorld();
+  // EXPOSURE: matched to the room photo — a white profile facing the room reads a little lighter than the lit wall beside it, not
+  // optical white (at 0.64 / 0.45 a white headrail sat at 250 next to a 176 wall and looked pasted on; user, Kasım 2026)
+  const EXP = 0.82;
+  st.hemi.color.copy(L).multiplyScalar(0.64 * EXP); st.hemi.groundColor.copy(L).multiplyScalar(Math.pow(under, 2.2) * EXP);
+  st.key.color.copy(L).multiplyScalar(0.45 * EXP); st.key.position.set(xc + 0.4, wy(CAS.y1, zc) + 2.2, 2.4); st.key.target.position.set(xc, yc, zc); st.key.target.updateMatrixWorld();
   st.win.color.copy(lightColor([1, 0.99, 0.97])).multiplyScalar(0.35 * win); st.win.position.set(xc, yc - 1.2, -1.5); st.win.target.position.set(xc, yc, zc); st.win.target.updateMatrixWorld();
 }
 export { THREE };

@@ -11,7 +11,7 @@
 export interface Surface { metal: number; rough: number; env: number; f0?: string }
 export interface MechColor { id: string; name: string; hex: string; metal?: boolean; surf?: Surface }
 export const MECH_COLORS: MechColor[] = [
-  { id: 'beyaz', name: 'Beyaz', hex: '#ffffff' }, { id: 'antrasit', name: 'Antrasit', hex: '#383e42', surf: { metal: 0.35, rough: 0.36, env: 1 } },
+  { id: 'beyaz', name: 'Beyaz', hex: '#f1efe9' } /* white powder coat (≈ RAL 9016), not optical white: pure #fff read as stark (user) */, { id: 'antrasit', name: 'Antrasit', hex: '#383e42', surf: { metal: 0.35, rough: 0.36, env: 1 } },
   { id: 'gri', name: 'Gri', hex: '#aeafad', surf: { metal: 0.25, rough: 0.38, env: 0.9 } },
   { id: 'krem', name: 'Krem', hex: '#e2d9c6' }, { id: 'siyah', name: 'Siyah', hex: '#0a0a0a', surf: { metal: 0.2, rough: 0.34, env: 1 } }, { id: 'vizon', name: 'Vizon', hex: '#6d645a', surf: { metal: 0.15, rough: 0.36, env: 0.9 } },
   { id: 'bronz', name: 'Bronz', hex: '#d9bf94', metal: true, surf: { metal: 1, rough: 0.22, env: 1.6, f0: '#b9ab8f' } }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];

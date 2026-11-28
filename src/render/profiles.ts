@@ -77,7 +77,7 @@ export function capGeometry(oval: boolean, dual: boolean, dir: 1 | -1): THREE.Bu
 /* A flat front face seen from across the room reflects one single point of the room, so a metal or satin finish reads as flat paint.
    Real extruded fronts are never optically flat: tilt the face's normals a little, up at its top edge and down at its bottom, so the top
    catches the bright ceiling and the bottom the darker floor (the soft gradient seen on Oba's showroom profiles). ASSUMPTION: ±20°. */
-function bendFront(g: THREE.BufferGeometry, k = 0.36) {
+export function bendFront(g: THREE.BufferGeometry, k = 0.36) {
   const p = g.attributes.position, n = g.attributes.normal; let y0 = Infinity, y1 = -Infinity;
   for (let i = 0; i < n.count; i++) if (n.getZ(i) > 0.9) { y0 = Math.min(y0, p.getY(i)); y1 = Math.max(y1, p.getY(i)); }
   if (y1 - y0 < 1e-4) return g;
