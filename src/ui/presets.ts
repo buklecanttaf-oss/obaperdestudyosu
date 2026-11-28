@@ -13,12 +13,19 @@ import { buildPanel } from './panel';
 import { syncControls } from './events';
 
 interface Preset { id: string; a: string; back?: string; set: Partial<typeof state> }
+/* colour-matched to the studio room (warm greige walls, light oak floor, linen sofa, black window frames and lamp): each look picks up
+   one of those — tonal warm neutrals, the black of the frames, or the wood of the floor — so it reads as designed, not as defaults */
 const P: Preset[] = [
-  { id: 'adaTul', a: 'ymp-4200', set: { ada: true, acol: 3, tul: true, mech: 'acik', kapak: '', dual: false, blind: 0.62 } },
-  { id: 'dual', a: 'leon-7110', back: 'ymp-4000', set: { ada: false, tul: false, mech: 'kaset', kapak: '', dual: true, mcol: 3, blind: 0.55, bblind: 0.3 } },
+  // bronze valance + sheer + sand blackout: one warm, layered "hotel" look
+  { id: 'adaTul', a: 'noc-517', set: { ada: true, acol: 6, tul: true, mech: 'acik', kapak: '', dual: false, blind: 0.62 } },
+  // tonal day / night: sand screen in front, ivory blackout behind, cream cassette (user's choice)
+  { id: 'dual', a: 'leon-7110', back: 'noc-100', set: { ada: false, tul: false, mech: 'kaset', kapak: '', dual: true, mcol: 3, blind: 0.55, bblind: 0.3 } },
+  // taupe screen with black oval caps: the black of the window frames and the lamp (colours as the user liked them)
   { id: 'kapak', a: 'niguel-5270', set: { ada: false, tul: false, mech: 'acik', kapak: 'oval', dual: false, mcol: 4, blind: 0.6 } },
-  { id: 'kaset', a: 'luna-680', set: { ada: false, tul: false, mech: 'kaset', kasa: '5002', kapak: '', dual: false, mcol: 0, blind: 0.5 } },
-  { id: 'ahsapAda', a: 'aj50-aj610', set: { ada: true, acol: 0, tul: false, dual: false, blind: 0.7, tilt: 25 } },
+  // anthracite small square cassette + dark warm taupe screen: lines up with the frames, keeps the view (dark screens see through best)
+  { id: 'kaset', a: 'niguel-8250', set: { ada: false, tul: false, mech: 'kaset', kasa: '5005', kapak: '', dual: false, mcol: 1, blind: 0.5 } },
+  // natural oak slats on oak tapes under a bronze valance: the floor's wood, warmed by the metal
+  { id: 'ahsapAda', a: 'aj50-aj560', set: { ada: true, acol: 6, tul: false, dual: false, blind: 0.7, tilt: 25, ladder: 'bant', lcol: 5 } },
 ];
 const sel = (id: string) => { const p = ID2[id]; return { series: p[0], color: p[1] }; };
 const thumb = (id: string) => { const p = ID2[id], c = SERIES[p[0]].colors[p[1]]; return `url('${c.thumb}') center/cover, rgb(${c.rgb})`; };
