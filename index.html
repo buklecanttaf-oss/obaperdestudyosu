@@ -165,36 +165,6 @@
           <div class="seg catseg" id="cat"></div>
           <div class="series" id="series"></div>
           <div class="swatches" id="swatches"></div>
-          <div class="chosen">
-            <div class="sel"><div class="nm" id="selName">Leon<em>7120</em></div><span class="sidetag" id="sideTag" hidden></span></div>
-            <div class="loupe">
-          <canvas id="loupe" data-ia="loupeAria" aria-label="Kumaş yakın çekim"></canvas>
-          <div class="seg" id="lit"><button data-v="front" aria-pressed="true" data-i="front">Önden ışık</button><button data-v="back" aria-pressed="false" data-i="back">Işığa tut</button></div>
-        </div>
-            <h3 id="doesH" data-i="doesH">Bu kumaş ne yapar</h3>
-            <div class="meters" id="meters"></div>
-            <p class="note" id="doesNote" data-i="note">Değerler açıklık oranı ve kumaş tonundan hesaplanan yaklaşık göstergelerdir. Ölçülmüş ışık geçirgenliği verisi geldiğinde güncellenir.</p>
-          </div>
-          <details class="more">
-            <summary data-i="fabInfo">Teknik bilgiler</summary>
-            <table class="spec" id="spec"></table>
-          </details>
-          <details class="more" id="lifeSec" hidden>
-            <summary data-i="lifeH">Uygulama örnekleri</summary>
-            <div class="life" id="life"></div>
-            <p class="note" data-i="lifeNote">Oba kataloglarındaki uygulama fotoğrafları.</p>
-          </details>
-        </li>
-        <li class="step">
-          <h2 data-i="sizeH">Ölçü</h2>
-          <div class="sizein">
-          <label class="field"><span class="lab" data-i="winW">Pencere eni (cm)</span><input id="winW" type="number" inputmode="numeric" min="20" max="1000" step="1" placeholder="120"></label>
-          <span class="times" aria-hidden="true">×</span>
-          <label class="field"><span class="lab" data-i="winH">Pencere boyu (cm)</span><input id="winH" type="number" inputmode="numeric" min="20" max="600" step="1" placeholder="180"></label>
-        </div>
-          <div class="field"><span class="lab" data-i="mountLab">Montaj</span>
-          <div class="seg" id="mount"><button data-v="dis" aria-pressed="true" data-i="mount_dis">Duvara (pencere dışı)</button><button data-v="ic" aria-pressed="false" data-i="mount_ic">Pencere içine</button></div></div>
-          <div id="sizeRes"></div>
         </li>
         <li class="step">
           <h2 data-i="stepMech">Mekanizma ve kullanım</h2>
@@ -233,6 +203,39 @@
             <canvas id="detailCv" data-ia="detailAria" aria-label="Seçili mekanizmanın yakın görünümü"></canvas>
             <figcaption><b id="detailName"></b><span data-i="detailHint">Döndürmek için sürükleyin</span></figcaption>
           </figure>
+        </li>
+        <li class="step">
+          <h2 data-i="sizeH">Ölçü</h2>
+          <div class="sizein">
+          <label class="field"><span class="lab" data-i="winW">Pencere eni (cm)</span><input id="winW" type="number" inputmode="numeric" min="20" max="1000" step="1" placeholder="120"></label>
+          <span class="times" aria-hidden="true">×</span>
+          <label class="field"><span class="lab" data-i="winH">Pencere boyu (cm)</span><input id="winH" type="number" inputmode="numeric" min="20" max="600" step="1" placeholder="180"></label>
+        </div>
+          <div class="field"><span class="lab" data-i="mountLab">Montaj</span>
+          <div class="seg" id="mount"><button data-v="dis" aria-pressed="true" data-i="mount_dis">Duvara (pencere dışı)</button><button data-v="ic" aria-pressed="false" data-i="mount_ic">Pencere içine</button></div></div>
+          <div id="sizeRes"></div>
+        </li>
+        <li class="step">
+          <h2 id="infoH" data-i="infoH">Kumaş bilgileri</h2>
+          <div class="chosen">
+            <div class="sel"><div class="nm" id="selName">Leon<em>7120</em></div><span class="sidetag" id="sideTag" hidden></span></div>
+            <div class="loupe">
+          <canvas id="loupe" data-ia="loupeAria" aria-label="Kumaş yakın çekim"></canvas>
+          <div class="seg" id="lit"><button data-v="front" aria-pressed="true" data-i="front">Önden ışık</button><button data-v="back" aria-pressed="false" data-i="back">Işığa tut</button></div>
+        </div>
+            <h3 id="doesH" data-i="doesH">Bu kumaş ne yapar</h3>
+            <div class="meters" id="meters"></div>
+            <p class="note" id="doesNote" data-i="note">Değerler açıklık oranı ve kumaş tonundan hesaplanan yaklaşık göstergelerdir. Ölçülmüş ışık geçirgenliği verisi geldiğinde güncellenir.</p>
+          </div>
+          <details class="more">
+            <summary data-i="fabInfo">Teknik bilgiler</summary>
+            <table class="spec" id="spec"></table>
+          </details>
+          <details class="more" id="lifeSec" hidden>
+            <summary data-i="lifeH">Uygulama örnekleri</summary>
+            <div class="life" id="life"></div>
+            <p class="note" data-i="lifeNote">Oba kataloglarındaki uygulama fotoğrafları.</p>
+          </details>
         </li>
       </ol>
 

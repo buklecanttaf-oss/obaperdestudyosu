@@ -28,7 +28,7 @@ function buildType() {
   const fits = !dualOn() ? null : state.side === 'K' ? backCat : frontCat;
   for (const b of $('cat').querySelectorAll('button')) b.hidden = CAT[b.dataset.v].type !== type || (!!fits && !fits(b.dataset.v));
   // texts that name the product: use the "<key>_<type>" variant when there is one
-  for (const [id, key] of [['panelH', 'panelH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab'], ['rmUpT', 'rm_up'], ['rmDownT', 'rm_down']]) {
+  for (const [id, key] of [['panelH', 'panelH'], ['infoH', 'infoH'], ['doesH', 'doesH'], ['doesNote', 'note'], ['blindLabT', 'blindLab'], ['tiltLabT', 'tiltLab'], ['mcolLabT', 'mcolLab'], ['rmUpT', 'rm_up'], ['rmDownT', 'rm_down']]) {
     const v = dualOn() && I18N.tr[key + '_dual'] !== undefined ? 'dual' : type; // the double roller blind names its front layer
     const k = I18N.tr[key + '_' + v] !== undefined ? key + '_' + v : key; $(id).dataset.i = k; $(id).textContent = t(k); }
   setHint();
