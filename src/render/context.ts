@@ -9,7 +9,9 @@ export const viewXf = (): [number, number, number, number] => {
 const cv = document.getElementById('scene') as HTMLCanvasElement;
 export const R = {
   cv,
-  view: { x: 0, y: 0, w: W, h: H }, // the part of the scene shown (scene px); narrower on phones
+  view: { x: 0, y: 0, w: W, h: H }, // the part of the scene shown (scene px); narrower on phones, smaller when zoomed in
+  base: { x: 0, y: 0, w: W, h: H }, // the view at zoom 1 (the whole scene, or the phone crop)
+  zoom: { z: 1, cx: W / 2, cy: H / 2 }, // ui/zoom.ts: zoom factor and the scene point at the view's centre
   ctx: cv.getContext('2d') as CanvasRenderingContext2D,
   pattern: null as CanvasPattern | null,
   ready: false,
@@ -23,8 +25,17 @@ const NARROW = 600; // CSS px
 export function sizeCanvas() {
   const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
   const [vx, vy, vw, vh] = r.width > 0 && r.width < NARROW ? SCENE.mobileView : [0, 0, W, H];
-  R.view = { x: vx, y: vy, w: vw, h: vh };
+  R.base = { x: vx, y: vy, w: vw, h: vh }; applyZoom();
   cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d));
+}
+
+/* the shown view from the zoom: a rectangle 1/z of the base view round (cx, cy), kept inside the scene */
+export function applyZoom() {
+  const B = R.base, Z = R.zoom; Z.z = Math.min(8, Math.max(1, Z.z));
+  if (Z.z <= 1.001) { Z.z = 1; R.view = { ...B }; Z.cx = B.x + B.w / 2; Z.cy = B.y + B.h / 2; return; }
+  const w = B.w / Z.z, h = B.h / Z.z;
+  Z.cx = Math.min(W - w / 2, Math.max(w / 2, Z.cx)); Z.cy = Math.min(H - h / 2, Math.max(h / 2, Z.cy));
+  R.view = { x: Z.cx - w / 2, y: Z.cy - h / 2, w, h };
 }
 
 /* offscreen helpers: a blurred copy of the scene (colour behind the glass), its smaller glow copy, the sun patch */

@@ -18,12 +18,13 @@ import { bindPresets } from './ui/presets';
 import { bindSummary } from './ui/summary';
 import { bindGuide, startGuide } from './ui/guide';
 import { bindStepbar } from './ui/stepbar';
+import { bindZoom } from './ui/zoom';
 import { applyToken, hash } from './share';
 import { initTheme, initLenses } from './ui/glass';
 import { initIntro } from './ui/intro';
 
 buildCats();
-bindEvents(); bindPresets(); bindSummary(); bindGuide(); bindStepbar();
+bindEvents(); bindPresets(); bindSummary(); bindGuide(); bindStepbar(); bindZoom();
 
 try { const l = localStorage.getItem('oba-lang'); if (l === 'tr' || l === 'en') i18n.lang = l; else i18n.lang = (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'; } catch (e) { }
 let shared = false;

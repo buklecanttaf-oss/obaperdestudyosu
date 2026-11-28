@@ -31,6 +31,8 @@ export function mirrorTile(im: HTMLImageElement, k: number) {
 
 function stepDown(src: CanvasImageSource & { width: number; height: number }, tw: number, th: number) {
   tw = Math.max(1, tw); th = Math.max(1, th); // never aim below one pixel: the halving loop would not end
+  // zoomed in, never blow the tile up past its own pixels (no detail gained, only memory spent)
+  const up = Math.min(1, src.width / tw, src.height / th); tw *= up; th *= up;
   let c: any = src, w = src.width, h = src.height;
   while (w / 2 >= tw * 1.0001 && h / 2 >= th * 1.0001) { const n = document.createElement('canvas'); n.width = Math.round(w / 2); n.height = Math.round(h / 2);
     const x = n.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, n.width, n.height); c = n; w = n.width; h = n.height; }
@@ -41,10 +43,12 @@ function stepDown(src: CanvasImageSource & { width: number; height: number }, tw
 export const patCache: Record<string, CanvasPattern> = {};
 const patLoading: Record<string, boolean> = {};
 let patScale = 0;
+const patStale: Record<string, CanvasPattern> = {}; // the last tile of another resolution, shown while the new one loads
 /* the scene pattern for a fabric, or null while it loads (render() runs again when it is ready) */
 export function patFor(f: Fabric): CanvasPattern | null {
-  const k = R.cv.width / R.view.w; // device px per scene px
-  if (Math.abs(k - patScale) > 1e-4) { patScale = k; for (const id in patCache) delete patCache[id]; for (const id in patLoading) delete patLoading[id]; }
+  // device px per scene px, in steps (zooming in loads a sharper tile only now and then); the previous tile stays on screen meanwhile
+  const k0 = R.cv.width / R.view.w, k = Math.pow(1.5, Math.ceil(Math.log(k0) / Math.log(1.5) - 1e-6));
+  if (Math.abs(k - patScale) > 1e-4) { patScale = k; for (const id in patCache) { patStale[id] = patCache[id]; delete patCache[id]; } for (const id in patLoading) delete patLoading[id]; }
   const id = f.c.id; if (patCache[id]) return patCache[id];
   if (!patLoading[id]) { patLoading[id] = true;
     const p = f.s.pat
@@ -54,8 +58,8 @@ export function patFor(f: Fabric): CanvasPattern | null {
       : loadTileHi(f.c).then(im => { const T = stepDown(im, im.width * TILEK * k, im.height * TILEK * k);
           const m = new DOMMatrix([TILEK * im.width / T.width, 0, 0, TILEK * im.height / T.height, 0, 0]);
           const q = R.ctx.createPattern(T, 'repeat'); try { q.setTransform(m); } catch (err) { } tileInfo.set(q, { T, m }); return q; });
-    p.then(q => { if (Math.abs(k - patScale) > 1e-4) return; patCache[id] = q; render(); }).catch(() => { patLoading[id] = false; }); }
-  return null;
+    p.then(q => { if (Math.abs(k - patScale) > 1e-4) return; patCache[id] = q; delete patStale[id]; render(); }).catch(() => { patLoading[id] = false; }); }
+  return patStale[id] || null;
 }
 
 /* fabric layer, clipped to a set of rects; leaves the clip saved (caller restores).
