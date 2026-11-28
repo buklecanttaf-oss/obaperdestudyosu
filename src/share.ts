@@ -13,7 +13,7 @@ export const SHARE_BASE = () => location.origin + location.pathname;
 export function token() {
   const m = Math.round(state.hour * 60);
   return ['v1', idOf(state.sel.A), state.cmp ? idOf(state.sel.B) : 'x', String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'),
-    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0), ...(dualOn() ? ['d1', idOf(state.sel.K), 'b' + Math.round(state.bblind * 100)] : ['d0']), 'k' + state.kasa, 'e' + state.etek, 'a' + (state.ada ? state.acol : 'x'), 'y' + (state.kapak || 'x'), 'u' + (state.tul ? 1 : 0), 'h' + (state.elcek || 'x')].join('-');
+    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0), ...(dualOn() ? ['d1', idOf(state.sel.K), 'b' + Math.round(state.bblind * 100)] : ['d0']), 'k' + state.kasa, 'e' + state.etek, 'a' + (state.ada ? state.acol : 'x'), 'y' + (state.kapak || 'x'), 'u' + (state.tul ? 1 : 0), 'o' + (state.elcek || 'x')].join('-');
 }
 export function applyToken(tok: string) {
   const p = String(tok || '').replace(/^#/, '').split('-'); if (p[0] !== 'v1') return false;
@@ -48,7 +48,8 @@ export function applyToken(tok: string) {
   if (state.ada) state.acol = +am[1];
   const ym = /^y(oval|kare|x)$/.exec(take() || ''); state.kapak = ym && ym[1] !== 'x' ? ym[1] : '';
   state.tul = take() === 'u1'; // representative sheer under the valance
-  const em2 = /^h(kare|oval|x)$/.exec(take() || ''); state.elcek = em2 && em2[1] !== 'x' ? em2[1] as 'kare' | 'oval' : ''; // chain weight (older links: none)
+  // the elçek ('o', since it became standard; links from when "Yok" was the default carried 'h' and get the standard oval one)
+  const em2 = /^o(kare|oval|x)$/.exec(take() || ''); state.elcek = em2 ? (em2[1] === 'x' ? '' : em2[1] as 'kare' | 'oval') : 'oval';
   const wm = /^w(\d{1,4})x(\d{1,4})([di])$/.exec(wi); if (wm) state.win = { w: +wm[1] <= 1000 ? +wm[1] : 0, h: +wm[2] <= 600 ? +wm[2] : 0, mount: wm[3] === 'i' ? 'ic' : 'dis' };
   return true;
 }
