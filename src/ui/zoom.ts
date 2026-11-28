@@ -26,6 +26,7 @@ function update() {
   $('zoomHint').hidden = !on;
 }
 export const zoomed = () => R.zoom.z > 1.001;
+export const resetZoom = () => { if (zoomed()) zoomTo(1); };
 
 export function bindZoom() {
   const c = cv(), pts = new Map<number, { x: number; y: number }>();

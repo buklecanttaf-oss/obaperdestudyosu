@@ -33,6 +33,18 @@ const valMat = satin(), capMat = satin();
 const valance = new THREE.Mesh(new THREE.BufferGeometry(), valMat); valance.castShadow = true;
 const caps = [new THREE.Mesh(new THREE.BufferGeometry(), capMat), new THREE.Mesh(new THREE.BufferGeometry(), capMat)]; caps.forEach(c => { c.castShadow = true; });
 st.scene.add(valance, ...caps);
+/* the blind hangs in front of the wall but is drawn on the 2D stage: an invisible sheet in its place keeps the valance's shadow on the
+   WALL from showing on top of the cloth (the wall has a hole for the panes, so that shadow showed as a stray dark square in a corner).
+   The valance's shadow on the blind itself is the 2D shadowBand below it. */
+const blindSheet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ colorWrite: false }));
+st.scene.add(blindSheet);
+function placeSheet() {
+  const type = typeOf(SERIES[state.series]), drop = type === 'dikey' ? 1 : Math.max(state.blind, dualOn() ? state.bblind : 0);
+  const z = 0.03, y0 = CAS.y0 - 10, y1 = FAB.top + drop * (FAB.bot - FAB.top);
+  blindSheet.visible = drop > 0.02 && state.view === 'in'; if (!blindSheet.visible) return;
+  const x0 = wx(FAB.x0, z), x1 = wx(FAB.x1, z), a = wy(y0, z), b = wy(y1, z);
+  blindSheet.scale.set(x1 - x0, a - b, 1); blindSheet.position.set((x0 + x1) / 2, (a + b) / 2, z);
+}
 const keys = { val: '', caps: '', curtain: '' };
 let env: () => THREE.Texture | null = () => null; // the room's reflection, built only for a metal finish (render/three3d.ts roomEnv)
 
@@ -100,6 +112,7 @@ export function drawValance(P: Light) {
   if (!T3.ok) return;
   env = () => roomEnv(P.roomRGB, frontLevel(P), Math.min(1, P.sky / 0.68) * P.day);
   const a = placeValance(), b = placeCaps(), c = placeCurtain(); if (!a && !b) return;
+  placeSheet();
   const xc = wx((FAB.x0 + FAB.x1) / 2, 0.1);
   lightStage(st, frontLight(P), 0.74 + 0.12 * P.lamp, mechLight.win, xc, wy(CAS.y1, 0.1), 0.1);
   (st.wall.material as THREE.ShadowMaterial).opacity = 0.32;
