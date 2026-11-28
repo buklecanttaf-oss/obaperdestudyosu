@@ -4,6 +4,7 @@
    w·sin(φ − t)/cos φ high (its underside when > 0, its top when < 0). The gaps show the photo behind.
    Slats are a few device pixels apart, so the blind is drawn 4× taller off-screen and averaged down (no moiré).
    Values from the catalogue: slat width, stack heights (wood). Marked ASSUMPTION: everything else. */
+import { drawElcek, elcekColour, ELW } from '../render/cord';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
@@ -223,6 +224,7 @@ function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, c
   o.strokeStyle = css(scale(lc, 0.7)); o.lineWidth = 2.6; o.beginPath(); o.moveTo(cx - 2.5, G.top); o.lineTo(cx - 2.5, cy1); o.moveTo(cx + 2.5, G.top); o.lineTo(cx + 2.5, cy1); o.stroke();
   o.strokeStyle = css(lc); o.lineWidth = 1.6; o.beginPath(); o.moveTo(cx - 2.8, G.top); o.lineTo(cx - 2.8, cy1); o.moveTo(cx + 2.2, G.top); o.lineTo(cx + 2.2, cy1); o.stroke();
   const g = o.createLinearGradient(cx - 6, 0, cx + 6, 0); g.addColorStop(0, css(scale(lc, 0.7))); g.addColorStop(0.4, css(scale(lc, 1.1))); g.addColorStop(1, css(scale(lc, 0.6)));
+  if (state.elcek) { drawElcek(o, cx, cy1 - 4, ELW, lit(elcekColour([255, 255, 255], 1)), L.mul[1], state.elcek === 'oval'); return; } // Oba's elçek on the lift cord
   o.fillStyle = 'rgba(0,0,0,.16)'; o.fillRect(cx - 4, cy1 + 4, 13, 30);
   o.fillStyle = g; o.beginPath(); o.roundRect ? o.roundRect(cx - 6, cy1, 12, 28, 5) : o.rect(cx - 6, cy1, 12, 28); o.fill();
 }
@@ -232,7 +234,7 @@ const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.
 export const venetian: ProductRenderer = {
   id: 'jaluzi',
   // always with a cassette (only its colour is chosen); wood and Truwood also choose the ladder
-  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'motor', ...(state.motor ? ['remote'] : []), 'blind', 'tilt'],
+  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'motor', ...(state.motor ? ['remote'] : ['elcek']), 'blind', 'tilt'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;

@@ -138,7 +138,7 @@ const hemH = (c: number) => 2.37 - c * (2.37 - 0.54);
 
 export const roller: ProductRenderer = {
   id: 'stor',
-  controls: () => ['ust', ...(valanceOn() ? [] : [...(state.mech === 'kaset' ? (dualOn() ? [] : ['kasa']) : ['kapak']), 'mcol']), 'etek', 'dual', 'motor', ...(state.motor ? ['remote'] : ['cord', 'ccol', ...(state.cord !== 'ip' ? ['elcek'] : [])]), 'blind', ...(dualOn() ? ['bblind'] : [])],
+  controls: () => ['ust', ...(valanceOn() ? [] : [...(state.mech === 'kaset' ? (dualOn() ? [] : ['kasa']) : ['kapak']), 'mcol']), 'etek', 'dual', 'motor', ...(state.motor ? ['remote'] : ['cord', 'ccol', 'elcek']), 'blind', ...(dualOn() ? ['bblind'] : [])],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind;

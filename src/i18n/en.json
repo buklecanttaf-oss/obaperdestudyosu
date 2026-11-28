@@ -217,7 +217,7 @@
  "bblindLab": "Back blind lowered",
  "sp_dual": "System",
  "dualSpec": "Double roller · {f} in front, {b} behind",
- "dualNote": "Double roller blind: two rolls, two chains (front blind on the right, back blind on the left). With a cassette: Oba's double square cassette (3071, 12 cm); without one, the roll spacing follows common practice, not an Oba drawing.",
+ "dualNote": "Double roller blind: two rolls, two chains (front blind on the right, back blind on the left).",
  "hint_dual": "Grab the front or back blind by its hem and drag",
  "cmpOffDual": "Comparison is off for the double roller blind",
  "kasaLab": "Cassette",
