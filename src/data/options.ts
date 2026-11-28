@@ -1,9 +1,9 @@
 /* Mechanism colours and profiles: Oba aluminium rail catalogue ("Alüminyum Ray Kataloğu", 2026, s.3 and s.13–16) and the Ada Collection
    catalogue (s.2: large flat colour squares; the rail catalogue's small dots have Vizon and Bronz swapped, so Ada's values are used for
    the shared names). No RAL codes are given. Order matters: saved views and links keep the index (0–2 kept the earlier meaning).
-   `metal`: drawn as a satin metal on the 3D stage (render/three3d.ts finish). Bronz: the catalogue square (#7f5538) looked nothing like the real
-   part; Oba's showroom photos show a satin champagne-bronze metal (the 3D stage draws it as metal, render/three3d.ts BRONZE), this is
-   its mid tone under room light. */
+   `metal`: drawn as a satin metal on the 3D stage (render/three3d.ts finish). Vizon / Bronz follow the rail catalogue's colour dots
+   (s.13–15, sampled): Vizon a dark grey-brown, Bronz a light champagne, drawn as a champagne metal (Oba's showroom photos agree); the
+   Ada catalogue's boxes had them the other way round. User's decision, Kasım 2026. */
 /* surface of each finish on the 3D stages (render/three3d.ts finish): metalness, roughness, how much of the room it reflects, and for a
    metal the colour of the metal itself. ASSUMPTION (Oba gives colour names only): white / cream / beige / mink / brown are satin powder
    coat; anthracite and black the slightly metallic "fine texture" powder used on aluminium profiles; bronze an anodised bronze
@@ -13,8 +13,8 @@ export interface MechColor { id: string; name: string; hex: string; metal?: bool
 export const MECH_COLORS: MechColor[] = [
   { id: 'beyaz', name: 'Beyaz', hex: '#ffffff' }, { id: 'antrasit', name: 'Antrasit', hex: '#383e42', surf: { metal: 0.35, rough: 0.36, env: 1 } },
   { id: 'gri', name: 'Gri', hex: '#aeafad', surf: { metal: 0.25, rough: 0.38, env: 0.9 } },
-  { id: 'krem', name: 'Krem', hex: '#e2d9c6' }, { id: 'siyah', name: 'Siyah', hex: '#0a0a0a', surf: { metal: 0.2, rough: 0.34, env: 1 } }, { id: 'vizon', name: 'Vizon', hex: '#b29a78' },
-  { id: 'bronz', name: 'Bronz', hex: '#9c7a4c', metal: true, surf: { metal: 1, rough: 0.22, env: 1.6, f0: '#ab9670' } }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];
+  { id: 'krem', name: 'Krem', hex: '#e2d9c6' }, { id: 'siyah', name: 'Siyah', hex: '#0a0a0a', surf: { metal: 0.2, rough: 0.34, env: 1 } }, { id: 'vizon', name: 'Vizon', hex: '#6d645a', surf: { metal: 0.15, rough: 0.36, env: 0.9 } },
+  { id: 'bronz', name: 'Bronz', hex: '#d9bf94', metal: true, surf: { metal: 1, rough: 0.22, env: 1.6, f0: '#b9ab8f' } }, { id: 'kahve', name: 'Kahve', hex: '#996742' }, { id: 'bej', name: 'Bej', hex: '#d1c4ba' }];
 /* satin powder coat: a soft sheen, the room's light only at grazing angles */
 export const POWDER: Surface = { metal: 0, rough: 0.4, env: 0.6 };
 // Ada's wood finishes (Açık Meşe, Koyu Meşe) are left out until Oba sends a photo of the real finish (the catalogue swatch looked fake)

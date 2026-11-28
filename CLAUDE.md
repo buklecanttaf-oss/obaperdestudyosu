@@ -314,7 +314,7 @@ Oba "Perde Uygulama Ürünler" klasörü gönderdi (444 dosya; Windows'tan düz 
 alınlık açıkken stor mekanizması çizilmez (arkasında kalır). Renkler (s.2/s.4, `VALANCE_COLORS`): Beyaz, Krem, Gri, Antrasit, Siyah, Bronz,
 Vizon, Açık Meşe, Koyu Meşe; ahşaplar `public/tex/ada-*.jpg` (katalog kutusundan kırpım; ölçek VARSAYIM ≈ 60 mm). Bağlantıda `-a{renk|x}`.
 Renk düzeltmesi: ray kataloğunun küçük dairelerinde Vizon/Bronz karışık; `MECH_COLORS` Ada'nın büyük kutularındaki değerleri kullanır
-(Bronz kahverengi #7f5538, Vizon bej-kahve #b29a78).
+(eski). Kasım 2026 düzeltme (kullanıcı onayı): ray kataloğu s.13–15 renk daireleri esas — Vizon koyu gri-kahve #6d645a, Bronz şampanya #d9bf94 (sahnede şampanya metal); showroom fotoğraflarıyla da uyumlu.
 Açık Meşe / Koyu Meşe kullanıcı isteğiyle ÇIKARILDI (katalog kutusu sahte duruyordu; Oba'nın gerçek yüzey fotoğrafı beklenecek).
 Stor dekoratif yan kapaklar (s.10–11) YAPILDI: kasasızda "Yan kapak: Standart braket / Oval / Kare" (`state.kapak`, bağlantıda `-y`),
 renkler Beyaz/Siyah/Bej/Bronz; tek/çiftli kapak çift mekanizmaya göre; 3D `valance3d.ts` (rulonun iki ucunda). Ölçüler katalogda yok:
