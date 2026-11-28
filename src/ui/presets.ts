@@ -24,8 +24,9 @@ const P: Preset[] = [
   { id: 'kapak', a: 'niguel-5270', set: { ada: false, tul: false, mech: 'acik', kapak: 'oval', dual: false, mcol: 4, blind: 0.6 } },
   // anthracite small square cassette + dark warm taupe screen: lines up with the frames, keeps the view (dark screens see through best)
   { id: 'kaset', a: 'niguel-8250', set: { ada: false, tul: false, mech: 'kaset', kasa: '5005', kapak: '', dual: false, mcol: 1, blind: 0.5 } },
-  // natural oak slats on matching oak tapes under a cream valance: the wood repeats, the valance melts into the wall (bronze clashed)
-  { id: 'ahsapAda', a: 'aj50-aj560', set: { ada: true, acol: 3, tul: false, dual: false, blind: 0.7, tilt: 25, ladder: 'bant', lcol: 5 } },
+  // Truwood (PVC with a real wood grain, moisture-proof) shown off: warm grained X-615, walnut tapes, cream valance; slats at 45° so the
+  // grain on their faces reads (at 25° they are seen almost edge-on)
+  { id: 'ahsapAda', a: 'tw50-trux615', set: { ada: true, acol: 3, tul: false, dual: false, blind: 0.7, tilt: 45, ladder: 'bant', lcol: 6 } },
 ];
 const sel = (id: string) => { const p = ID2[id]; return { series: p[0], color: p[1] }; };
 const thumb = (id: string) => { const p = ID2[id], c = SERIES[p[0]].colors[p[1]]; return `url('${c.thumb}') center/cover, rgb(${c.rgb})`; };
