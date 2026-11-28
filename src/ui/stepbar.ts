@@ -20,7 +20,6 @@ export function bindStepbar() {
   build();
   $('stepbar').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('button[data-n]'); if (!b) return;
     const el = target(+b.dataset.n!); if (!el) return;
-    const acc = el.querySelector('details.acc') as HTMLDetailsElement | null; if (acc) acc.open = true;
     const vb = (document.querySelector('.viewer') as HTMLElement).getBoundingClientRect().height;
     window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - vb - 8, behavior: 'smooth' }); });
   let raf = 0; window.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(mark); }, { passive: true });
