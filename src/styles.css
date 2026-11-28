@@ -620,3 +620,5 @@ body.intro-on .stepbar{display:none!important}
 /* the mechanism close-up stays in view while its options below are changed (wide screens; on phones the room scene is the stuck one) */
 /* (the close-up sits at the end of the mechanism step, after its choices; user: it must not follow the scroll) */
 .presets .cardhint{margin:0 0 4px}.presets .precards{padding-left:0;padding-right:0}
+/* the 3D close-up step disappears when there is nothing to show (its figure hidden) */
+.step3d:has(> #detailBox[hidden]){display:none}

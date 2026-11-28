@@ -300,8 +300,10 @@
  "zoomIn": "Zoom in",
  "zoomReset": "Show all",
  "zoomHint": "Drag to look around · double-click to go back",
- "infoH": "About the fabric",
- "infoH_jaluzi": "About the slats",
- "infoH_dikey": "About the louvers",
- "sbInfo": "Info"
+ "infoH": "Technical details",
+ "infoH_jaluzi": "Technical details",
+ "infoH_dikey": "Technical details",
+ "sbInfo": "Details",
+ "d3H": "3D view",
+ "fabSpec": "Full specification"
 }

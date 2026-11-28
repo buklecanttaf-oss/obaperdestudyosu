@@ -300,8 +300,10 @@
  "zoomIn": "Yakınlaştır",
  "zoomReset": "Tamamını göster",
  "zoomHint": "Gezinmek için sürükleyin · çift tıklayınca geri döner",
- "infoH": "Kumaş bilgileri",
- "infoH_jaluzi": "Lamel bilgileri",
- "infoH_dikey": "Kanat bilgileri",
- "sbInfo": "Bilgi"
+ "infoH": "Teknik bilgiler",
+ "infoH_jaluzi": "Teknik bilgiler",
+ "infoH_dikey": "Teknik bilgiler",
+ "sbInfo": "Teknik",
+ "d3H": "3D görünüm",
+ "fabSpec": "Tüm özellikler"
 }
