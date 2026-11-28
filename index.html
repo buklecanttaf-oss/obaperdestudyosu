@@ -186,6 +186,17 @@
           </details>
         </li>
         <li class="step">
+          <h2 data-i="sizeH">Ölçü</h2>
+          <div class="sizein">
+          <label class="field"><span class="lab" data-i="winW">Pencere eni (cm)</span><input id="winW" type="number" inputmode="numeric" min="20" max="1000" step="1" placeholder="120"></label>
+          <span class="times" aria-hidden="true">×</span>
+          <label class="field"><span class="lab" data-i="winH">Pencere boyu (cm)</span><input id="winH" type="number" inputmode="numeric" min="20" max="600" step="1" placeholder="180"></label>
+        </div>
+          <div class="field"><span class="lab" data-i="mountLab">Montaj</span>
+          <div class="seg" id="mount"><button data-v="dis" aria-pressed="true" data-i="mount_dis">Duvara (pencere dışı)</button><button data-v="ic" aria-pressed="false" data-i="mount_ic">Pencere içine</button></div></div>
+          <div id="sizeRes"></div>
+        </li>
+        <li class="step">
           <h2 data-i="stepMech">Mekanizma ve kullanım</h2>
           <figure class="detail" id="detailBox" hidden>
             <canvas id="detailCv" data-ia="detailAria" aria-label="Seçili mekanizmanın yakın görünümü"></canvas>
@@ -222,17 +233,6 @@
           <div class="field" data-ctl="ccol"><span class="lab" data-i="ccolLab">Zincir rengi</span>
             <div class="mcol" id="ccol"></div></div>
           </div>
-        </li>
-        <li class="step">
-          <h2 data-i="sizeH">Ölçü</h2>
-          <div class="sizein">
-          <label class="field"><span class="lab" data-i="winW">Pencere eni (cm)</span><input id="winW" type="number" inputmode="numeric" min="20" max="1000" step="1" placeholder="120"></label>
-          <span class="times" aria-hidden="true">×</span>
-          <label class="field"><span class="lab" data-i="winH">Pencere boyu (cm)</span><input id="winH" type="number" inputmode="numeric" min="20" max="600" step="1" placeholder="180"></label>
-        </div>
-          <div class="field"><span class="lab" data-i="mountLab">Montaj</span>
-          <div class="seg" id="mount"><button data-v="dis" aria-pressed="true" data-i="mount_dis">Duvara (pencere dışı)</button><button data-v="ic" aria-pressed="false" data-i="mount_ic">Pencere içine</button></div></div>
-          <div id="sizeRes"></div>
         </li>
       </ol>
 

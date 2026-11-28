@@ -5,7 +5,7 @@ import { $ } from '../util';
 import { t } from '../i18n';
 
 const PARTS: [string, string][] = [['.presets', 'sbPre'], ['.steps > .step:nth-child(1)', 'sbProduct'], ['.steps > .step:nth-child(2)', 'sbFabric'],
-  ['.steps > .step:nth-child(3)', 'sbMech'], ['.steps > .step:nth-child(4)', 'sbSize']];
+  ['.steps > .step:nth-child(3)', 'sbSize'], ['.steps > .step:nth-child(4)', 'sbMech']];
 const target = (i: number) => document.querySelector<HTMLElement>(PARTS[i][0]);
 
 function build() { $('stepbar').innerHTML = PARTS.map(([, k], i) => `<button data-n="${i}" aria-current="false">${t(k)}</button>`).join(''); mark(); }
