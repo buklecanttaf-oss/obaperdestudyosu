@@ -30,7 +30,7 @@ export function buildSummary() {
 /* scroll the panel to the setting and flash it */
 export function go(id: string) {
   const f = document.getElementById(id)?.closest<HTMLElement>('.field, .step') ?? document.getElementById(id); if (!f) return;
-  const step = f.closest('details'); if (step && !step.open) step.open = true;
+  for (let d = f.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true; // the step's accordion and any fold inside it
   f.scrollIntoView({ behavior: 'smooth', block: 'center' });
   f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
 }

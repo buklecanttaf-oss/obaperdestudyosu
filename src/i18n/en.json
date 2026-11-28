@@ -299,5 +299,6 @@
  "zoomOut": "Zoom out",
  "zoomIn": "Zoom in",
  "zoomReset": "Show all",
- "zoomHint": "Drag to look around · double-click to go back"
+ "zoomHint": "Drag to look around · double-click to go back",
+ "accSizeNone": "Not entered yet"
 }
