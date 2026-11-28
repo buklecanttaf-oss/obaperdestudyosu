@@ -52,13 +52,20 @@ function face(ctx: CanvasRenderingContext2D, f: Fabric, pat: ReturnType<typeof s
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css([255 * mul[0], 255 * mul[1], 255 * mul[2]]); ctx.fillRect(x, y0, wd, y1 - y0);
   if (sky > 0.004) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = css(f.c.rgb, sky); ctx.fillRect(x, y0, wd, y1 - y0); }
   ctx.globalCompositeOperation = 'source-over';
-  // cross-section: a curved (bombeli) louver rolls the light off strongly, a flat one only at its edges
-  const prof = f.s.profile, m = prof === 'curved' ? 1 : prof === 'grooved' ? 0.6 : 0.4;
-  const g = ctx.createLinearGradient(mirror ? x + wd : x, 0, mirror ? x : x + wd, 0);
-  g.addColorStop(0, `rgba(255,255,255,${0.12 * m})`); g.addColorStop(0.4, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(0,0,0,${0.22 * m})`);
+  // embossed motif (Desenli, Fırça desenli): the relief over the louver's own tone
+  if (pat?.rq) { try { pat.rq.setTransform(new DOMMatrix([0, 1, mirror ? -fsh : fsh, 0, mirror ? x + wd : x, 0]).multiply(pat.base)); } catch (err) { }
+    ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.6; ctx.fillStyle = pat.rq; ctx.fillRect(x, y0, wd, y1 - y0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  // cross-section, lit from the room side: a curved (bombeli) louver rolls the light like a shallow cylinder — bright along one side,
+  // shaded along the other; a flat one only darkens a little at its far edge; a grooved (oluklu) one shows its flutes as fine
+  // light/dark ribs. Stronger than before: at room distance the series must be told apart (user)
+  const prof = f.s.profile, a = mirror ? x + wd : x, b = mirror ? x : x + wd, g = ctx.createLinearGradient(a, 0, b, 0);
+  if (prof === 'curved') { g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(0.3, 'rgba(255,255,255,.08)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.36)'); }
+  else { g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.1)'); }
   ctx.fillStyle = g; ctx.fillRect(x, y0, wd, y1 - y0);
-  if (prof === 'grooved' && wd > 3) { // flutes along the louver
-    ctx.fillStyle = 'rgba(0,0,0,.07)'; for (let k = 1; k < 8; k++) ctx.fillRect(x + wd * k / 8, y0, Math.max(0.4, wd / 40), y1 - y0);
+  if (prof === 'grooved' && wd > 2) { // ASSUMPTION: 6 flutes across the 89 mm louver
+    const lw = Math.max(0.5, wd / 30);
+    for (let k = 1; k < 7; k++) { const gx = mirror ? x + wd - wd * k / 7 : x + wd * k / 7;
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(gx - lw, y0, lw, y1 - y0); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(gx, y0, lw, y1 - y0); }
   }
 }
 

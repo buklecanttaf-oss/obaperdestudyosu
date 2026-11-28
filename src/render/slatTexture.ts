@@ -70,7 +70,23 @@ function stepDown2(src: HTMLCanvasElement, tw: number, th: number) {
   const o = document.createElement('canvas'); o.width = Math.max(2, Math.round(tw)); o.height = Math.max(2, Math.round(th));
   const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); return o;
 }
-const patCache = new Map<string, { q: CanvasPattern; base: DOMMatrix }>();
+/* the embossed motif of a patterned louver (Desenli, Fırça desenli) as relief only, centred on mid grey at a fixed strength: laid on
+   with 'overlay' it keeps the louver's tone. The scans are white-on-white; scaled down to the room the motif averages away, so without
+   this every series looked the same (user, Kasım 2026) */
+function relief(src: HTMLCanvasElement) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d') as CanvasRenderingContext2D;
+  // high-pass first: the scan's own broad light fall-off (from the scanner lamp) would otherwise swamp the fine motif
+  const sm = document.createElement('canvas'); sm.width = Math.max(2, Math.round(c.width / 8)); sm.height = Math.max(2, Math.round(c.height / 8));
+  const sx = sm.getContext('2d') as CanvasRenderingContext2D; sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, sm.width, sm.height);
+  const bl = document.createElement('canvas'); bl.width = c.width; bl.height = c.height; const bx = bl.getContext('2d') as CanvasRenderingContext2D;
+  bx.imageSmoothingQuality = 'high'; bx.drawImage(sm, 0, 0, c.width, c.height); const B = bx.getImageData(0, 0, c.width, c.height).data;
+  x.drawImage(src, 0, 0); const D = x.getImageData(0, 0, c.width, c.height), d = D.data, n = d.length / 4, hp = new Float32Array(n);
+  let sq = 0; for (let i = 0, k = 0; i < d.length; i += 4, k++) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], lb = 0.2126 * B[i] + 0.7152 * B[i + 1] + 0.0722 * B[i + 2]; hp[k] = l - lb; sq += hp[k] * hp[k]; }
+  const g = Math.min(10, 26 / Math.max(1.2, Math.sqrt(sq / n)));
+  for (let i = 0, k = 0; i < d.length; i += 4, k++) { const q = Math.max(0, Math.min(255, 128 + hp[k] * g)); d[i] = d[i + 1] = d[i + 2] = q; }
+  x.putImageData(D, 0, 0); return c;
+}
+const patCache = new Map<string, { q: CanvasPattern; base: DOMMatrix; rq?: CanvasPattern }>();
 export function slatPattern(s: Series, c: Color, kx: number, ky: number) {
   const src = slatImage(s, c); if (!src) return null;
   const key = `${c.id}|${kx.toFixed(4)}|${ky.toFixed(4)}`;
@@ -79,7 +95,7 @@ export function slatPattern(s: Series, c: Color, kx: number, ky: number) {
     const S = MM / (c.texPxPerMm || 6);  // scene px per tile px
     const T = stepDown2(src, src.width * S * kx, src.height * S * ky);
     const q = R.ctx.createPattern(T, 'repeat');
-    v = { q, base: new DOMMatrix([S * src.width / T.width, 0, 0, S * src.height / T.height, 0, 0]) };
+    v = { q, base: new DOMMatrix([S * src.width / T.width, 0, 0, S * src.height / T.height, 0, 0]), rq: s.patterned ? R.ctx.createPattern(relief(T), 'repeat') ?? undefined : undefined };
     patCache.set(key, v); if (patCache.size > 60) patCache.delete(patCache.keys().next().value);
   }
   return v;
