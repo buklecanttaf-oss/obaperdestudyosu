@@ -216,8 +216,8 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
    little heavier than life (a 2 mm cord would vanish at this scale) so they read clearly in the scene. */
 function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, c: number) {
   const span = FAB.bot - G.top, lit = (rgb: RGB, k = 1) => [rgb[0] * L.mul[0] * k, rgb[1] * L.mul[1] * k, rgb[2] * L.mul[2] * k] as RGB;
-  // lift cord: two strands down the right side, longer the higher the blind is pulled, ending in a weight
-  const cx = FAB.x1 - 16, cy1 = Math.max(G.railY + G.rail + 40, G.top + span * (0.55 + 0.4 * (1 - c)));
+  // lift cord: two strands down the right side ending in the weight, at a fixed length whatever the blind's position (user's choice)
+  const cx = FAB.x1 - 16, cy1 = G.top + span * 0.62; void c;
   const col = mix(f.c.rgb, [238, 234, 226], 0.45), lc = lit(col);
   o.lineCap = 'round';
   o.strokeStyle = 'rgba(0,0,0,.14)'; o.lineWidth = 3; o.beginPath(); o.moveTo(cx - 1, G.top + 4); o.lineTo(cx - 1, cy1 + 4); o.moveTo(cx + 5, G.top + 4); o.lineTo(cx + 5, cy1 + 4); o.stroke();
