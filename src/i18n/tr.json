@@ -299,5 +299,6 @@
  "zoomOut": "Uzaklaştır",
  "zoomIn": "Yakınlaştır",
  "zoomReset": "Tamamını göster",
- "zoomHint": "Gezinmek için sürükleyin · çift tıklayınca geri döner"
+ "zoomHint": "Gezinmek için sürükleyin · çift tıklayınca geri döner",
+ "accSizeNone": "Henüz girilmedi"
 }
