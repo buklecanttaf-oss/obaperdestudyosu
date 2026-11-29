@@ -234,7 +234,7 @@ const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.
 export const venetian: ProductRenderer = {
   id: 'jaluzi',
   // always with a cassette (only its colour is chosen); wood and Truwood also choose the ladder
-  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'motor', ...(state.motor ? ['remote'] : ['elcek']), 'blind', 'tilt'],
+  controls: () => ['mcol', ...(hasLadderChoice(SERIES[state.series]) ? ['ladder', ...(state.ladder === 'bant' ? ['lcol'] : [])] : []), 'motor', ...(state.motor ? ['remote'] : []), 'blind', 'tilt'],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;
