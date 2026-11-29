@@ -107,7 +107,7 @@ export function makeStage(shadow: { size: [number, number]; box: [number, number
   const scene = new THREE.Scene(), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, UNIT), key = new THREE.DirectionalLight(0xffffff, UNIT), win = new THREE.DirectionalLight(0xffffff, UNIT);
   key.castShadow = true; key.shadow.mapSize.set(...shadow.size); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.002; key.shadow.radius = 4;
   Object.assign(key.shadow.camera, { left: -shadow.box[0], right: shadow.box[0], top: shadow.box[1], bottom: -shadow.box[1], near: 0.5, far: 8 });
-  const z = 0.0015, P = [PANES[0][0], PANES[0][1], PANES[1][2], PANES[0][3]], sh = new THREE.Shape();
+  const z = 0.0015, P = [PANES[0][0], PANES[0][1], PANES[PANES.length - 1][2], PANES[0][3]], sh = new THREE.Shape();
   sh.moveTo(wx(FAB.x0 - 300, z), wy(CAS.y0 - 220, z)); sh.lineTo(wx(FAB.x1 + 300, z), wy(CAS.y0 - 220, z));
   sh.lineTo(wx(FAB.x1 + 300, z), wy(FAB.bot + 220, z)); sh.lineTo(wx(FAB.x0 - 300, z), wy(FAB.bot + 220, z));
   const hole = new THREE.Path(); hole.moveTo(wx(P[0], z), wy(P[1], z)); hole.lineTo(wx(P[0], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[1], z));

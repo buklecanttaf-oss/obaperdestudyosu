@@ -84,7 +84,7 @@ function fabricOut(e: Sun, f: Fabric, day: number, frac: number) {
   // at night the room's light comes through the yarns (WebGL stage: in the same pass, following the weave)
   const nightGlow = !f.blackout && day < 0.999 ? { a: clamp((1 - day) * (f.model === 'diffuse' ? 0.75 : 0.9 * clamp(0.35 + 2.4 * Math.max(0.005, f.Tv - f.o))) * Math.min(1.15, f.gk)),
     panes: XPANES, stops: paneGlowStops(XPANES, f.c.rgb, true), tex: 1 } : undefined;
-  const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, nightGlow, clothGeo(f.s, XPANES[0][0], XPANES[1][2], y0, yb, 0)) : false;
+  const layer = frac > 0.002 ? fabricLayer(XPANES, y0, yb, 1 - seeIn, outL, nightGlow, clothGeo(f.s, XPANES[0][0], XPANES[XPANES.length - 1][2], y0, yb, 0)) : false;
   if (layer) {
     if (layer !== 'gl') { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = css(outL); ctx.fillRect(0, 0, W, H); }
     ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(0,0,0,${0.22 * day})`; ctx.fillRect(0, 0, W, H); // glass makes it a touch darker
@@ -110,7 +110,7 @@ function fabricOut(e: Sun, f: Fabric, day: number, frac: number) {
     // blackout closed at night: the warm light spilling onto the facade and garden goes out too
     if (f.blackout && day < 0.9) {
       const a = 0.95 * frac * (1 - day), G = SCENE.facadeGlow;
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[XPANES.length - 1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
       ctx.globalCompositeOperation = 'multiply';
       const rg = ctx.createRadialGradient(G.x, G.y0, G.r0, G.x, G.y1, G.r1);
       rg.addColorStop(0, css([255 - 150 * a, 255 - 140 * a, 255 - 110 * a])); rg.addColorStop(1, 'rgb(255,255,255)');

@@ -116,7 +116,7 @@ export const pleated: ProductRenderer = {
     const lvl = clamp(Math.pow(P.room / 0.655, 0.6) * (1 - dim * 0.5), 0.3, 1.05) * 0.88, skyN = clamp(P.sky / 0.68);
     const L: Look = { mul: ch.map(v => v * lvl) as RGB, up: 1.02, down: 0.80 + 0.08 * P.lamp,
       glow: f.blackout ? 0 : clamp((0.62 * skyN + e.direct * 0.3 * P.day) * (f.gk ?? 1) * 0.55), glowCol: f.c.rgb };
-    layered(PANES[0][0] - 10, PANES[0][1] - 10, PANES[1][2] + 10, PANES[0][3] + 10, () => {
+    layered(PANES[0][0] - 10, PANES[0][1] - 10, PANES[PANES.length - 1][2] + 10, PANES[0][3] + 10, () => {
       for (const g of G) {
         cloth(f, g, L, true);
         profile(g.x0, g.x1, g.y0 - HEAD_MM * MM, HEAD_MM * MM, L, false);
@@ -144,7 +144,7 @@ export const pleated: ProductRenderer = {
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     // at night the lit room glows warm through the cloth; it hides people (diffuse), like a plain roller fabric
     const L: Look = { mul: out, up: 1, down: 0.86, glow: f.blackout ? 0 : clamp((1 - day) * 0.75 * (f.gk ?? 1)), glowCol: mix(f.c.rgb, [255, 205, 150], 0.35) };
-    layered(XPANES[0][0] - 4, X0[1] - 30, XPANES[1][2] + 4, X0[3] + 4, () => {
+    layered(XPANES[0][0] - 4, X0[1] - 30, XPANES[XPANES.length - 1][2] + 4, X0[3] + 4, () => {
       for (const g of G) { cloth(f, g, L, true); profile(g.x0, g.x1, g.yt, PROF_MM * MM * 0.8, L, false); profile(g.x0, g.x1, g.yb - PROF_MM * MM * 0.8, PROF_MM * MM * 0.8, L, false); }
     });
     // a blackout fitted on the glass is still a few millimetres short of the frame: thin warm slits down both sides at night
@@ -160,7 +160,7 @@ export const pleated: ProductRenderer = {
     const shut = cov * (f.blackout ? 1 : 0.5); // a closed blackout puts the room's light out
     if (day < 0.9 && shut > 0.05) {
       const a = 0.95 * (1 - day) * shut, Gf = SCENE.facadeGlow;
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[XPANES.length - 1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
       ctx.globalCompositeOperation = 'multiply';
       const rg = ctx.createRadialGradient(Gf.x, Gf.y0, Gf.r0, Gf.x, Gf.y1, Gf.r1);
       rg.addColorStop(0, css([255 - 150 * a, 255 - 140 * a, 255 - 110 * a])); rg.addColorStop(1, 'rgb(255,255,255)');

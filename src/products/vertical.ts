@@ -149,7 +149,7 @@ export const vertical: ProductRenderer = {
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind, G = geom(f.s, c), tint = P.roomRGB;
     // room dims as the louvers close over the window in daylight
-    const covered = clamp((G.left ? G.lead - PANES[0][0] : PANES[1][2] - G.lead) / (PANES[1][2] - PANES[0][0]));
+    const covered = clamp((G.left ? G.lead - PANES[0][0] : PANES[PANES.length - 1][2] - G.lead) / (PANES[PANES.length - 1][2] - PANES[0][0]));
     const dim = covered * (1 - Math.min(1, f.Tv * 2.4)) * P.day * 0.38;
     if (dim > 0.004) {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
@@ -183,20 +183,20 @@ export const vertical: ProductRenderer = {
   drawOutside(e, f, day) {
     const ctx = R.ctx, G = geom(f.s, state.blind), P0 = PANES[0], X0 = XPANES[0];
     const yMap = (y: number) => X0[1] + (y - P0[1]) / (P0[3] - P0[1]) * (X0[3] - X0[1]);
-    const covered = clamp((G.left ? G.lead - PANES[0][0] : PANES[1][2] - G.lead) / (PANES[1][2] - PANES[0][0]));
+    const covered = clamp((G.left ? G.lead - PANES[0][0] : PANES[PANES.length - 1][2] - G.lead) / (PANES[PANES.length - 1][2] - PANES[0][0]));
     const Iin = (1 - day) * 0.88 + 0.15 * day;
     const seeIn = clamp((covered * (f.open0 ?? 0) + (1 - covered)) * Iin / (Iin + 0.6 * day + 0.02));
     ctx.save(); ctx.beginPath(); for (const r of XPANES) ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]); ctx.clip();
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     const L: Look = { mul: out, near: 1, far: 0.82, sky: (1 - day) * 0.18 * (1 - (f.open0 ?? 0)), edge: out[1], night: day < 0.5 };
-    layered(XPANES[0][0] - 4, XPANES[0][1] - 4, XPANES[1][2] + 4, XPANES[0][3] + 4, () => drawLouvers(f, G, L, () => 0, yMap, true));
+    layered(XPANES[0][0] - 4, XPANES[0][1] - 4, XPANES[XPANES.length - 1][2] + 4, XPANES[0][3] + 4, () => drawLouvers(f, G, L, () => 0, yMap, true));
     if (day > 0.02) glassReflection(day);
     ctx.restore();
     // closed at night: less warm light spills onto the facade
     const shut = covered * (1 - (f.open0 ?? 0)) * 0.6;
     if (day < 0.9 && shut > 0.05) {
       const a = 0.95 * (1 - day) * shut, Gf = SCENE.facadeGlow;
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[XPANES.length - 1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
       ctx.globalCompositeOperation = 'multiply';
       const rg = ctx.createRadialGradient(Gf.x, Gf.y0, Gf.r0, Gf.x, Gf.y1, Gf.r1);
       rg.addColorStop(0, css([255 - 150 * a, 255 - 140 * a, 255 - 110 * a])); rg.addColorStop(1, 'rgb(255,255,255)');

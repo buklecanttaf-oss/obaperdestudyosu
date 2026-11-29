@@ -41,9 +41,9 @@ export function sunPatch(e: Sun, h1: number, h2: number, color: RGB, alpha: numb
   patchX.setTransform(1, 0, 0, 1, 0, 0); patchX.clearRect(0, 0, patchC.width, patchC.height);
   patchX.setTransform(patchC.width / W, 0, 0, patchC.height / H, 0, 0);
   patchX.fillStyle = css(color, 1); patchX.beginPath(); p.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
-  // mullion shadow
+  // mullion shadow (a single sash has none)
   patchX.globalCompositeOperation = 'destination-out'; patchX.fillStyle = 'rgba(0,0,0,.9)';
-  const m = [pt(g.mid - 0.025, h2), pt(g.mid + 0.025, h2), pt(g.mid + 0.025, h1), pt(g.mid - 0.025, h1)]; patchX.beginPath(); m.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
+  if (!isNaN(g.mid)) { const m = [pt(g.mid - 0.025, h2), pt(g.mid + 0.025, h2), pt(g.mid + 0.025, h1), pt(g.mid - 0.025, h1)]; patchX.beginPath(); m.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill(); }
   // feather the sides so the patch never ends in a hard edge near the sofa or the plant
   patchX.globalCompositeOperation = 'destination-in';
   const fm = patchX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
@@ -91,7 +91,7 @@ export function sunRects(e: Sun, rects: number[][], color: RGB, alpha: number) {
   bandX.fill();
   bandX.globalCompositeOperation = 'destination-out'; bandX.fillStyle = 'rgba(0,0,0,.9)'; // mullion shadow
   const hMin = Math.min(...rects.map(b => b[2])), hMax = Math.max(...rects.map(b => b[3]));
-  const gm = glass().mid; bandX.beginPath(); poly(bandX, gm - 0.025, gm + 0.025, hMin, hMax); bandX.fill();
+  const gm = glass().mid; if (!isNaN(gm)) { bandX.beginPath(); poly(bandX, gm - 0.025, gm + 0.025, hMin, hMax); bandX.fill(); }
   bandX.globalCompositeOperation = 'destination-in';
   const fm = bandX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
   bandX.fillStyle = fm; bandX.fillRect(0, 0, W, H);
@@ -158,7 +158,7 @@ export function shadowBand(x0: number, x1: number, y: number, depth: number, alp
    front of it (REALISM.md A6). amount: direct sun × daylight × transmission, 0..1 */
 export function wallBounce(rgb: RGB, amount: number) {
   if (amount < 0.01) return;
-  const ctx = R.ctx, [x0, y0, x1] = [PANES[0][0], PANES[0][1], PANES[1][2]], y1 = PANES[0][3], cx = (x0 + x1) / 2, a = Math.min(0.16, amount * 0.22);
+  const ctx = R.ctx, [x0, y0, x1] = [PANES[0][0], PANES[0][1], PANES[PANES.length - 1][2]], y1 = PANES[0][3], cx = (x0 + x1) / 2, a = Math.min(0.16, amount * 0.22);
   ctx.save(); ctx.globalCompositeOperation = 'soft-light';
   // a broad, soft glow round the reveal, strongest just below the window
   const g = ctx.createRadialGradient(cx, y1 + 40, 120, cx, y1 + 40, (x1 - x0) * 0.85);
@@ -212,7 +212,7 @@ export function facadeLight(e: Sun, day: number) {
     ctx.fillStyle = sh; ctx.fillRect(0, EAVE_Y, W, depth + 30);
     // the reveal: the frame stands ≈12 cm deep in the wall, so the sun-side edge of the opening throws a strip of shade
     const side = Math.sign(e.rel) || 1, w = clamp(0.12 * Math.tan(Math.abs(e.rel) * Math.PI / 180), 0.01, 0.3) * 426;
-    const x0 = XPANES[0][0] - 18, x1 = XPANES[1][2] + 18, y0 = XPANES[0][1] - 18, y1 = XPANES[0][3] + 6;
+    const x0 = XPANES[0][0] - 18, x1 = XPANES[XPANES.length - 1][2] + 18, y0 = XPANES[0][1] - 18, y1 = XPANES[0][3] + 6;
     ctx.fillStyle = `rgba(140,148,172,${0.55 * sun})`;
     if (side > 0) ctx.fillRect(x0, y0, w, y1 - y0); else ctx.fillRect(x1 - w, y0, w, y1 - y0);
     const top = clamp(0.12 * Math.tan(e.alt * Math.PI / 180), 0.01, 0.4) * 426; ctx.fillRect(x0, y0, x1 - x0, top);

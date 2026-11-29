@@ -20,7 +20,8 @@
     "inside": ["gun-acik", "sabah", "bulutlu", "gunbatimi", "alacakaranlik", "gece"],
     "outside": {"day": "dis-gunduz", "night": "dis-gece"},
     "PH": {"gun-acik": {"sky": 0.681, "room": 0.655, "roomRGB": [180, 164, 152], "day": 1, "lamp": 0}, "sabah": {"sky": 0.615, "room": 0.595, "roomRGB": [162, 149, 142], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.649, "room": 0.65, "roomRGB": [176, 163, 151], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.468, "room": 0.401, "roomRGB": [132, 96, 71], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.28, "room": 0.376, "roomRGB": [107, 92, 93], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.102, "room": 0.56, "roomRGB": [177, 136, 104], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
-    "photoPrefix": ""
+    "photoPrefix": "",
+    "suits": ["stor", "jaluzi"]
   },
   "yatak": {
     "W": 2528,
@@ -43,7 +44,8 @@
     "inside": ["gun-acik", "sabah", "bulutlu", "gunbatimi", "alacakaranlik", "gece"],
     "outside": {"day": "dis-gunduz", "night": "dis-gece"},
     "PH": {"gun-acik": {"sky": 0.596, "room": 0.72, "roomRGB": [193, 181, 174], "day": 1, "lamp": 0}, "sabah": {"sky": 0.588, "room": 0.581, "roomRGB": [158, 145, 145], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.606, "room": 0.623, "roomRGB": [168, 156, 148], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.469, "room": 0.372, "roomRGB": [131, 87, 61], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.271, "room": 0.324, "roomRGB": [89, 79, 86], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.081, "room": 0.457, "roomRGB": [158, 108, 74], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
-    "photoPrefix": "yatak-"
+    "photoPrefix": "yatak-",
+    "suits": ["stor", "plise"]
   },
   "otel": {
     "W": 2528,
@@ -66,6 +68,31 @@
     "inside": ["gun-acik", "sabah", "bulutlu", "gunbatimi", "alacakaranlik", "gece"],
     "outside": {"day": "dis-gunduz", "night": "dis-gece"},
     "PH": {"gun-acik": {"sky": 0.722, "room": 0.625, "roomRGB": [173, 156, 147], "day": 1, "lamp": 0}, "sabah": {"sky": 0.797, "room": 0.584, "roomRGB": [157, 146, 148], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.797, "room": 0.602, "roomRGB": [162, 151, 144], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.655, "room": 0.429, "roomRGB": [147, 101, 75], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.417, "room": 0.323, "roomRGB": [89, 79, 86], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.141, "room": 0.468, "roomRGB": [159, 111, 79], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
-    "photoPrefix": "otel-"
+    "photoPrefix": "otel-",
+    "suits": ["stor", "dikey"]
+  },
+  "ofis": {
+    "W": 2528,
+    "H": 1696,
+    "FAB": {"x0": 495, "x1": 2023, "top": 282, "bot": 1355},
+    "CAS": {"x0": 481, "x1": 2037, "y0": 236, "y1": 282},
+    "PANES": [[544, 326, 1259, 1350], [1275, 326, 1978, 1350]],
+    "XPANES": [[558, 326, 1255, 1388], [1275, 326, 1970, 1388]],
+    "floor": {"Z0": 5.5, "pxPerM": 426, "cx": 1264, "cy": 805, "camH": 1.3},
+    "sunArea": {"x0": 740, "x1": 2120, "y0": 1380},
+    "chainBottom": 1300,
+    "ceilingY": 200,
+    "mobileView": [190, 20, 2149, 1442],
+    "walls": [[270, 200, 2256, 200, 2256, 1370, 270, 1370], [0, 0, 30, 0, 270, 200, 270, 1370, 0, 1560], [2256, 200, 2490, 0, 2528, 0, 2528, 1600, 2256, 1370]],
+    "front": [[544, 1075, 600, 1075, 602, 1110, 612, 1110, 615, 1050, 640, 1030, 700, 1028, 712, 1060, 700, 1200, 680, 1330, 640, 1365, 544, 1365]],
+    "wallExclude": [[515, 295, 2005, 295, 2005, 1370, 515, 1370], [20, 780, 350, 780, 350, 1140, 0, 1150], [0, 1060, 600, 1060, 715, 1028, 720, 1340, 700, 1696, 0, 1696], [2030, 595, 2175, 595, 2110, 640, 2105, 1395, 2060, 1405, 2085, 640], [2100, 730, 2330, 730, 2330, 540, 2528, 520, 2528, 1696, 2440, 1696, 2130, 1380, 2130, 1050, 2100, 1040]],
+    "wallPaintFrom": "gun-acik",
+    "facadeLines": {"sky": 172, "eave": 202, "ground": 1405},
+    "facadeGlow": {"x": 1261, "y0": 1250, "r0": 150, "y1": 1300, "r1": 1300},
+    "inside": ["gun-acik", "sabah", "bulutlu", "gunbatimi", "alacakaranlik", "gece"],
+    "outside": {"day": "dis-gunduz", "night": "dis-gece"},
+    "PH": {"gun-acik": {"sky": 0.567, "room": 0.712, "roomRGB": [192, 179, 173], "day": 1, "lamp": 0}, "sabah": {"sky": 0.516, "room": 0.571, "roomRGB": [153, 143, 143], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.573, "room": 0.594, "roomRGB": [160, 149, 141], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.415, "room": 0.394, "roomRGB": [139, 92, 66], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.271, "room": 0.323, "roomRGB": [93, 79, 80], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.099, "room": 0.418, "roomRGB": [146, 98, 68], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
+    "photoPrefix": "ofis-",
+    "suits": ["dikey", "stor"]
   }
 }

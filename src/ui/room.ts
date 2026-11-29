@@ -4,7 +4,7 @@
 import { $, pressGroup } from '../util';
 import { t } from '../i18n';
 import { state, save } from '../state';
-import { PHOTO_KEYS, W, setRoom, type RoomId } from '../data/scene';
+import { PHOTO_KEYS, SCENE, W, setRoom, type RoomId } from '../data/scene';
 import scenes from '../data/scenes.json';
 import { R, loadImage } from '../render/context';
 import { render } from '../render/scene';
@@ -31,11 +31,17 @@ export async function showRoom(id: RoomId) {
   $('room').classList.add('busy');
   const photos = await photosOf(id);
   setRoom(id); R.photos = photos; resetWall(); resetCamera(); shown = id;
-  pressGroup($('room'), id); $('room').classList.remove('busy');
+  pressGroup($('room'), id); $('room').classList.remove('busy'); markSuits();
+}
+/* what suits this room's window: a badge on those product types and one line of advice next to the room tabs */
+export function markSuits() {
+  for (const b of $('ptype').querySelectorAll('button') as NodeListOf<HTMLElement>) { const on = SCENE.suits.includes(b.dataset.v!); b.classList.toggle('rec', on); b.dataset.rec = on ? t('recBadge') : ''; }
+  $('roomTip').textContent = t('tip_' + (shown || state.room));
 }
 /* after a shared link changed state.room */
 export function followRoom() { if (shown && state.room !== shown) showRoom(state.room).then(render); }
 export function bindRoom() {
+  document.addEventListener('oba:lang', markSuits);
   $('room').addEventListener('click', ev => {
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b || b.dataset.v === state.room || busy) return;
     state.room = b.dataset.v as RoomId; pressGroup($('room'), state.room);

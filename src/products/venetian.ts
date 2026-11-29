@@ -287,7 +287,7 @@ export const venetian: ProductRenderer = {
     // daylight on the outer faces; at night only the street light, the room shows between the slats
     const out = mix([60, 56, 62], [205, 205, 212], day).map(v => clamp(v * 1.2, 0, 255) / 255 * (1 - 0.22 * day)) as RGB;
     const L: Look = { mul: out, top: 1, under: 0.8, sky: (1 - day) * 0.18 * (1 - (f.open0 ?? 0)), edge: out[1], night: day < 0.5 };
-    supersampled(XPANES[0][0] - 4, X0[1] - 40, XPANES[1][2] + 4, X0[3] + 10, (o, kx, ky) => {
+    supersampled(XPANES[0][0] - 4, X0[1] - 40, XPANES[XPANES.length - 1][2] + 4, X0[3] + 10, (o, kx, ky) => {
       drawBlind(o, f, G, L, kx, ky, () => rad(4), yMap, true);
     });
     if (day > 0.02) glassReflection(day);
@@ -296,7 +296,7 @@ export const venetian: ProductRenderer = {
     const shut = (1 - (f.open0 ?? 0)) * (f.s.blackout ? 1 : 0.6);
     if (day < 0.9 && shut > 0.05) {
       const a = 0.95 * frac * (1 - day) * shut, Gf = SCENE.facadeGlow;
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(XPANES[0][0], XPANES[0][1], XPANES[XPANES.length - 1][2] - XPANES[0][0], XPANES[0][3] - XPANES[0][1]); ctx.clip('evenodd');
       ctx.globalCompositeOperation = 'multiply';
       const rg = ctx.createRadialGradient(Gf.x, Gf.y0, Gf.r0, Gf.x, Gf.y1, Gf.r1);
       rg.addColorStop(0, css([255 - 150 * a, 255 - 140 * a, 255 - 110 * a])); rg.addColorStop(1, 'rgb(255,255,255)');

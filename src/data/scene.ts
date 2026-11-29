@@ -23,11 +23,12 @@ export interface Scene {
   facadeLines: { sky: number; eave: number; ground: number }; // outside photo rows: sky above, eave band, wall down to the ground / balustrade
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
+  suits: string[];         // product types that suit this room's window best (marked "Önerilen" in the product step)
   photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }
 
-export type RoomId = 'living' | 'yatak' | 'otel';
+export type RoomId = 'living' | 'yatak' | 'otel' | 'ofis' | 'mutfak' | 'balkon' | 'cati';
 export const ROOMS = Object.keys(scenes) as RoomId[];
 export const SCENE: Scene = structuredClone((scenes as any).living);
 /* switch the room: every field copied into the live objects (arrays and records are refilled, not replaced) */
@@ -57,7 +58,7 @@ export const metresAt = (y: number) => SCENE.floor.camH - (y - SCENE.floor.cy) /
    Every room has its own window (the sun on the floor comes through this). */
 export function glass() {
   const P = SCENE.PANES, F = SCENE.floor, xm = (x: number) => (x - F.cx) / F.pxPerM;
-  return { lo: metresAt(P[0][3]), hi: metresAt(P[0][1]), x0: xm(P[0][0]), x1: xm(P[P.length - 1][2]), mid: xm((P[0][2] + P[P.length - 1][0]) / 2) };
+  return { lo: metresAt(P[0][3]), hi: metresAt(P[0][1]), x0: xm(P[0][0]), x1: xm(P[P.length - 1][2]), mid: P.length > 1 ? xm((P[0][2] + P[P.length - 1][0]) / 2) : NaN }; // one sash: no mullion
 }
 export const { W, H, FAB, CAS, PANES, XPANES, PH } = SCENE;
 export const PHOTO_KEYS = Object.keys(PH);
