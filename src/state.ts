@@ -13,7 +13,7 @@ export const state = {
   motor: false, // motorised (D'elite): no chain/cord, a motor head on the headrail, moved by the remote (roller, venetian, vertical)
   vside: 'sol', // vertical blind: side the louvers stack on ('sol' left | 'sag' right)
   win: { w: 0, h: 0, mount: 'dis' as 'dis' | 'ic' | 'tavan' }, // window size in cm (0 = not given) and mounting
-  room: 'living' as 'living' | 'yatak', // the room photographed (data/scenes.json)
+  room: 'living' as 'living' | 'yatak' | 'otel', // the room photographed (data/scenes.json)
   wall: '', // wall colour '#rrggbb', '' = the photo's own
   ptop: 0, // pleated blind: top profile as a share of the pane (state.blind is the bottom profile)
   // double roller blind (stor only, not in compare mode): sel.A is the front (room side) sheer/screen, sel.K the back
@@ -47,7 +47,7 @@ try {
   if (s && typeof s.bblind === 'number' && s.bblind >= 0 && s.bblind <= 1) state.bblind = s.bblind;
   if (s && (s.vside === 'sol' || s.vside === 'sag')) state.vside = s.vside;
   if (s && typeof s.ptop === 'number' && s.ptop >= 0 && s.ptop < 1) state.ptop = s.ptop;
-  if (s && (s.room === 'living' || s.room === 'yatak')) state.room = s.room;
+  if (s && ['living', 'yatak', 'otel'].includes(s.room)) state.room = s.room;
   if (s && typeof s.wall === 'string' && /^(#[0-9a-f]{6})?$/i.test(s.wall)) state.wall = s.wall;
   if (s && s.win && +s.win.w >= 0 && +s.win.h >= 0 && (s.win.mount === 'dis' || s.win.mount === 'ic' || s.win.mount === 'tavan')) state.win = { w: +s.win.w | 0, h: +s.win.h | 0, mount: s.win.mount };
 } catch (e) { }

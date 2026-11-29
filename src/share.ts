@@ -1,5 +1,5 @@
 /* Share link: the whole view as one #token.
-   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i|t}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}-r{living|yatak}
+   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i|t}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}-r{living|yatak|otel}
    A and B are fabric or slat-colour ids; d1 = double roller blind, then its back layer's fabric id and drop. New fields go at the END so old links keep opening. */
 import { state, dualOn, backCat } from './state';
 import { clamp } from './util';
@@ -48,7 +48,7 @@ export function applyToken(tok: string) {
   if (state.ada) state.acol = +am[1];
   const ym = /^y(oval|kare|x)$/.exec(take() || ''); state.kapak = ym && ym[1] !== 'x' ? ym[1] : '';
   state.tul = take() === 'u1'; // representative sheer under the valance
-  const rm = /^r(living|yatak)$/.exec(take() || ''); state.room = rm ? rm[1] as 'living' | 'yatak' : 'living'; // the room (older links: the living room)
+  const rm = /^r(living|yatak|otel)$/.exec(take() || ''); state.room = rm ? rm[1] as 'living' | 'yatak' | 'otel' : 'living'; // the room (older links: the living room)
   const wm = /^w(\d{1,4})x(\d{1,4})([dit])$/.exec(wi); if (wm) state.win = { w: +wm[1] <= 1000 ? +wm[1] : 0, h: +wm[2] <= 600 ? +wm[2] : 0, mount: wm[3] === 'i' ? 'ic' : wm[3] === 't' ? 'tavan' : 'dis' };
   return true;
 }

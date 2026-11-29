@@ -7,7 +7,7 @@
 import { drawElcek, hardwareColour } from '../render/cord';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
-import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt } from '../data/scene';
+import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt, glass } from '../data/scene';
 import { state, motorOn } from '../state';
 import { clamp, css, mix, scale, hex, type RGB } from '../util';
 import { TAPE_COLORS } from '../data/options';
@@ -244,13 +244,14 @@ export const venetian: ProductRenderer = {
       ctx.clip('evenodd'); ctx.fillStyle = `rgba(12,10,8,${dim})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     // sun: freely below the bottom rail, in stripes between the slats
-    sunPatch(e, 0.56, mAt(yBot), e.sunCol, 0.85 * e.direct * P.day);
+    const GL = glass();
+    sunPatch(e, GL.lo, mAt(yBot), e.sunCol, 0.85 * e.direct * P.day);
     const os = openAt(rad(Math.max(0, e.alt)), rad(state.tilt));
     if (os > 0.01 && G.nh > 1) {
       const bands: number[][] = [];
       for (let i = 0; i < G.nh; i++) {
         const yA = G.ys[i], yB = i + 1 < G.nh ? G.ys[i + 1] : G.stackTop;
-        const m2 = Math.min(2.33, mAt(yA)), m1 = Math.max(0.56, mAt(yB)); if (m2 <= m1) continue;
+        const m2 = Math.min(GL.hi, mAt(yA)), m1 = Math.max(GL.lo, mAt(yB)); if (m2 <= m1) continue;
         bands.push([m2 - (m2 - m1) * os, m2]);
       }
       sunBands(e, bands, mix(e.sunCol, f.c.rgb, 0.12), 0.85 * e.direct * P.day);

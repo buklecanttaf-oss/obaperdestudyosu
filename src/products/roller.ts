@@ -3,7 +3,7 @@ import type { ProductRenderer } from './types';
 import { frontLight, type Sun, type Light } from '../light/sun';
 import type { Fabric } from '../light/fabric';
 import { R, glowC, glowX, blurC } from '../render/context';
-import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt } from '../data/scene';
+import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt, glass } from '../data/scene';
 import { state, motorOn, dualOn, withSide } from '../state';
 import { fabric } from '../light/fabric';
 import { clamp, css, mix, scale, sstep, type RGB } from '../util';
@@ -159,16 +159,16 @@ export const roller: ProductRenderer = {
       ctx.clip('evenodd'); ctx.fillStyle = `rgba(12,10,8,${dim})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     // sun on the floor
-    const sun = 0.85 * e.direct * P.day;
+    const sun = 0.85 * e.direct * P.day, GL = glass();
     if (!B) {
       const hc = hemH(c);
-      sunPatch(e, 0.56, hc, e.sunCol, sun);
-      sunPatch(e, Math.max(0.56, hc), 2.33, mix(e.sunCol, f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2));
+      sunPatch(e, GL.lo, hc, e.sunCol, sun);
+      sunPatch(e, Math.max(GL.lo, hc), GL.hi, mix(e.sunCol, f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2));
     } else { // open below both hems; between them only the lower one; above both through both fabrics
       const hF = hemH(c), hB = hemH(B.c, B.top), lo = Math.min(hF, hB), hi = Math.max(hF, hB), one = hF < hB ? f : B.f;
-      sunPatch(e, 0.56, lo, e.sunCol, sun);
-      sunPatch(e, Math.max(0.56, lo), hi, mix(e.sunCol, one.c.rgb, 0.4), sun * clamp(one.Tv * 2.2));
-      sunPatch(e, Math.max(0.56, hi), 2.33, mix(mix(e.sunCol, B.f.c.rgb, 0.4), f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2) * clamp(B.f.Tv * 2.2));
+      sunPatch(e, GL.lo, lo, e.sunCol, sun);
+      sunPatch(e, Math.max(GL.lo, lo), hi, mix(e.sunCol, one.c.rgb, 0.4), sun * clamp(one.Tv * 2.2));
+      sunPatch(e, Math.max(GL.lo, hi), GL.hi, mix(mix(e.sunCol, B.f.c.rgb, 0.4), f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2) * clamp(B.f.Tv * 2.2));
     }
 
     if (R.bare) return { P, pb }; // "Perdesiz": light and sun of the bare window only (render/scene.ts)

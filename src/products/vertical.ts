@@ -6,7 +6,7 @@
 import { valanceOn } from '../render/valance3d';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
-import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
+import { W, H, FAB, CAS, PANES, XPANES, SCENE, glass } from '../data/scene';
 import { state, motorOn } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
 import { sunRects, wallBounce, shadowBand, glassReflection } from '../render/room';
@@ -157,9 +157,9 @@ export const vertical: ProductRenderer = {
       ctx.clip('evenodd'); ctx.fillStyle = `rgba(12,10,8,${dim})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     // sun: freely where no louver hangs, in vertical stripes between spread louvers, not through the stack
-    const rects: number[][] = [], h1 = 0.56, h2 = 2.33, edge = [Xm(FAB.x0), Xm(FAB.x1)];
-    if (G.left) { if (Xm(G.lead) < 1.13) rects.push([Math.max(-1.13, Xm(G.lead)), 1.13, h1, h2]); }
-    else if (Xm(G.lead) > -1.13) rects.push([-1.13, Math.min(1.13, Xm(G.lead)), h1, h2]);
+    const GL = glass(), rects: number[][] = [], h1 = GL.lo, h2 = GL.hi, edge = [Xm(FAB.x0), Xm(FAB.x1)];
+    if (G.left) { if (Xm(G.lead) < GL.x1) rects.push([Math.max(GL.x0, Xm(G.lead)), GL.x1, h1, h2]); }
+    else if (Xm(G.lead) > GL.x0) rects.push([GL.x0, Math.min(GL.x1, Xm(G.lead)), h1, h2]);
     const os = openAt(rad(clamp(e.rel, -85, 85)), rad(state.tilt), 1 / LOUVER_PITCH_RATIO);
     if (os > 0.01) for (const xc of G.xs) { const a = Xm(xc - G.pe / 2), b = a + os * G.pe / PXM; rects.push([Math.max(edge[0], a), Math.min(edge[1], b), h1, h2]); }
     sunRects(e, rects, mix(e.sunCol, f.c.rgb, 0.1), 0.85 * e.direct * P.day);

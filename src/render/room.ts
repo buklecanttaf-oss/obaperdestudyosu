@@ -2,7 +2,7 @@
    light leaking round an opaque fabric. */
 import { R, blurC, blurX, patchC, patchX } from './context';
 import { glSun } from './gl';
-import { W, H, FAB, PANES, XPANES, SCENE, projF, type Rect } from '../data/scene';
+import { W, H, FAB, PANES, XPANES, SCENE, projF, glass, type Rect } from '../data/scene';
 import { clamp, css, mix, sstep, type RGB } from '../util';
 import { state } from '../state';
 import type { Sun, Blend } from '../light/sun';
@@ -37,13 +37,13 @@ export function sunPatch(e: Sun, h1: number, h2: number, color: RGB, alpha: numb
   const ctx = R.ctx, A = SCENE.sunArea;
   const ta = Math.tan(Math.max(3, e.alt) * Math.PI / 180), tr = Math.tan(clamp(e.rel, -78, 78) * Math.PI / 180);
   const pt = (X: number, h: number) => { const D = Math.min(4.6, h / ta); return projF(X - D * tr, 0, D); };
-  const p = [pt(-1.13, h2), pt(1.13, h2), pt(1.13, h1), pt(-1.13, h1)];
+  const g = glass(), p = [pt(g.x0, h2), pt(g.x1, h2), pt(g.x1, h1), pt(g.x0, h1)];
   patchX.setTransform(1, 0, 0, 1, 0, 0); patchX.clearRect(0, 0, patchC.width, patchC.height);
   patchX.setTransform(patchC.width / W, 0, 0, patchC.height / H, 0, 0);
   patchX.fillStyle = css(color, 1); patchX.beginPath(); p.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
   // mullion shadow
   patchX.globalCompositeOperation = 'destination-out'; patchX.fillStyle = 'rgba(0,0,0,.9)';
-  const m = [pt(-0.025, h2), pt(0.025, h2), pt(0.025, h1), pt(-0.025, h1)]; patchX.beginPath(); m.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
+  const m = [pt(g.mid - 0.025, h2), pt(g.mid + 0.025, h2), pt(g.mid + 0.025, h1), pt(g.mid - 0.025, h1)]; patchX.beginPath(); m.forEach((q, i) => i ? patchX.lineTo(q[0], q[1]) : patchX.moveTo(q[0], q[1])); patchX.closePath(); patchX.fill();
   // feather the sides so the patch never ends in a hard edge near the sofa or the plant
   patchX.globalCompositeOperation = 'destination-in';
   const fm = patchX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
@@ -72,9 +72,9 @@ const bandX = bandC.getContext('2d') as CanvasRenderingContext2D;
 const bandT = document.createElement('canvas'); bandT.width = bandC.width; bandT.height = bandC.height;
 const bandTX = bandT.getContext('2d') as CanvasRenderingContext2D;
 export function sunBands(e: Sun, bands: number[][], color: RGB, alpha: number) {
-  sunRects(e, bands.map(([h1, h2]) => [-1.13, 1.13, h1, h2]), color, alpha);
+  const g = glass(); sunRects(e, bands.map(([h1, h2]) => [g.x0, g.x1, h1, h2]), color, alpha);
 }
-/* the same for any rectangles of the window opening: [X0, X1] metres across (window centre = 0, ±1.13 = edges),
+/* the same for any rectangles of the window opening: [X0, X1] metres across (camera axis = 0; glass() gives the edges),
    [h1, h2] metres up. Vertical louvers give tall narrow rectangles. */
 export function sunRects(e: Sun, rects: number[][], color: RGB, alpha: number) {
   if (e.direct <= 0 || alpha <= 0.004 || !rects.length) return;
@@ -91,7 +91,7 @@ export function sunRects(e: Sun, rects: number[][], color: RGB, alpha: number) {
   bandX.fill();
   bandX.globalCompositeOperation = 'destination-out'; bandX.fillStyle = 'rgba(0,0,0,.9)'; // mullion shadow
   const hMin = Math.min(...rects.map(b => b[2])), hMax = Math.max(...rects.map(b => b[3]));
-  bandX.beginPath(); poly(bandX, -0.025, 0.025, hMin, hMax); bandX.fill();
+  const gm = glass().mid; bandX.beginPath(); poly(bandX, gm - 0.025, gm + 0.025, hMin, hMax); bandX.fill();
   bandX.globalCompositeOperation = 'destination-in';
   const fm = bandX.createLinearGradient(A.x0, 0, A.x1, 0); fm.addColorStop(0, 'rgba(0,0,0,0)'); fm.addColorStop(0.14, 'rgba(0,0,0,1)'); fm.addColorStop(0.86, 'rgba(0,0,0,1)'); fm.addColorStop(1, 'rgba(0,0,0,0)');
   bandX.fillStyle = fm; bandX.fillRect(0, 0, W, H);
@@ -181,10 +181,10 @@ export function glassReflection(day: number) {
    - direct sun when it stands in front of this facade on a clear day: warm light on the wall, the eave's shadow on its
      top edge (deeper the higher the sun) and the window reveal's shadow on the sun side of the frame.
    The glass is left out: the blind and the room behind it are the product's to draw. Photo lines (scene px, measured):
-   sky above 172, eave 172..205, wall to 1370, garden below. */
-const SKY_Y = 172, EAVE_Y = 205, GROUND_Y = 1370;
+   per room (SCENE.facadeLines): the living room's facade has sky above 172, eave 172..205, wall to 1370, garden below. */
 export function facadeLight(e: Sun, day: number) {
   if (day < 0.01) return;
+  const { sky: SKY_Y, eave: EAVE_Y, ground: GROUND_Y } = SCENE.facadeLines;
   const ctx = R.ctx, low = 1 - sstep(1, 28, e.alt), dusk = 1 - sstep(-4, 6, e.alt);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
   for (const r of XPANES) ctx.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]);

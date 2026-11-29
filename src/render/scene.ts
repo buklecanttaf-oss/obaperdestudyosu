@@ -26,10 +26,26 @@ function camera(a: string, b: string, t: number) {
   const k = Math.abs(R.ctx.getTransform().a);
   setCam(measure(R.photos[a], a, k), measure(R.photos[b], b, k), t);
 }
+/* furniture in front of the window (SCENE.front): the room as drawn so far is kept and put back over the blind there */
+const frontC = document.createElement('canvas'), frontX = frontC.getContext('2d') as CanvasRenderingContext2D;
+function keepFront() {
+  if (!SCENE.front?.length) return false;
+  const c = R.ctx.canvas; if (frontC.width !== c.width || frontC.height !== c.height) { frontC.width = c.width; frontC.height = c.height; }
+  frontX.clearRect(0, 0, c.width, c.height); frontX.drawImage(c, 0, 0); return true;
+}
+function putFront() {
+  const ctx = R.ctx; ctx.save(); ctx.beginPath();
+  for (const p of SCENE.front) { for (let i = 0; i < p.length; i += 2) (i ? ctx.lineTo : ctx.moveTo).call(ctx, p[i], p[i + 1]); ctx.closePath(); }
+  ctx.clip(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(frontC, 0, 0); ctx.restore();
+}
 function drawInside(e: Sun, f: Fabric) {
   const pb = photoBlend(e), P = blendStats(pb);
   drawRoom(pb);
   paintWalls(state.wall || null, pb.a, pb.b, pb.t);
+  const front = keepFront();
+  try { return drawWindow(e, f, pb, P); } finally { if (front) putFront(); }
+}
+function drawWindow(e: Sun, f: Fabric, pb: ReturnType<typeof photoBlend>, P: ReturnType<typeof blendStats>) {
   camera(pb.a, pb.b, pb.t);
   mechLight.win = Math.min(1, P.sky / 0.68) * P.day; // daylight on the hardware's lower edge
   if (R.bare) { // the same room and hour with nothing on the window: the roller's light with the blind up, its drawing stopped there

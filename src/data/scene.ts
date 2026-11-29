@@ -17,20 +17,23 @@ export interface Scene {
   ceilingY: number;        // where the ceiling meets the window wall (a ceiling-mounted head hangs right under it)
   mobileView: number[]; // [x, y, w, h]: the part shown on narrow screens (same aspect ratio, closer to the window)
   walls: number[][];       // wall polygons (x, y, x, y, …) for repainting; refined per pixel by colour (render/wall.ts)
+  front: number[][];       // furniture standing in front of the window (an armchair's back, flowers): drawn back over the blind
   wallExclude: number[][]; // furniture in front of the walls (sofa, side table, pot) and the window frame
   wallPaintFrom: string;   // the daylight photo the wall's own paint colour is measured from
+  facadeLines: { sky: number; eave: number; ground: number }; // outside photo rows: sky above, eave band, wall down to the ground / balustrade
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
   photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }
 
-export type RoomId = 'living' | 'yatak';
+export type RoomId = 'living' | 'yatak' | 'otel';
 export const ROOMS = Object.keys(scenes) as RoomId[];
 export const SCENE: Scene = structuredClone((scenes as any).living);
 /* switch the room: every field copied into the live objects (arrays and records are refilled, not replaced) */
 export function setRoom(id: RoomId) {
   const n = (scenes as any)[id] as Scene, S = SCENE as any;
+  for (const k of Object.keys(S)) if (!(k in n)) delete S[k];
   for (const [k, v] of Object.entries(structuredClone(n))) {
     const cur = S[k];
     if (Array.isArray(cur)) cur.splice(0, cur.length, ...(v as unknown[]));
@@ -47,9 +50,15 @@ export function applyMount(mount: string) {
   const d = mount === 'tavan' ? SCENE.ceilingY + 2 - BASE.casY0 : 0; // cassette right under the ceiling line
   SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d;
 }
-/* height above the floor (m) of a scene row on the window wall: the photographed head is at 2.37 m, the fabric's lowest point at
-   0.54 m (window measured earlier); fixed to the wall, not to where the cassette is mounted */
-export const metresAt = (y: number) => 2.37 - (y - BASE.casY1) / (SCENE.FAB.bot - BASE.casY1) * (2.37 - 0.54);
+/* height above the floor (m) of a scene row on the window wall, from the camera (eye at camH, horizon row cy, pxPerM at the wall):
+   fixed to the wall, not to where the cassette is mounted */
+export const metresAt = (y: number) => SCENE.floor.camH - (y - SCENE.floor.cy) / SCENE.floor.pxPerM;
+/* the glass in metres: bottom / top above the floor, left / right edge and the centre mullion across (0 = camera axis).
+   Every room has its own window (the sun on the floor comes through this). */
+export function glass() {
+  const P = SCENE.PANES, F = SCENE.floor, xm = (x: number) => (x - F.cx) / F.pxPerM;
+  return { lo: metresAt(P[0][3]), hi: metresAt(P[0][1]), x0: xm(P[0][0]), x1: xm(P[P.length - 1][2]), mid: xm((P[0][2] + P[P.length - 1][0]) / 2) };
+}
 export const { W, H, FAB, CAS, PANES, XPANES, PH } = SCENE;
 export const PHOTO_KEYS = Object.keys(PH);
 

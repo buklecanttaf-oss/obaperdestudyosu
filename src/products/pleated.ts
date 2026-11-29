@@ -10,7 +10,7 @@
    From the catalogue: pleat/cell size, weight, thickness. Marked ASSUMPTION: profile sizes, face shading. */
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
-import { W, H, CAS, FAB, PANES, XPANES, SCENE, metresAt } from '../data/scene';
+import { W, H, CAS, FAB, PANES, XPANES, SCENE, metresAt, glass } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
 import { sunPatch, wallBounce, shadowBand, glassReflection } from '../render/room';
@@ -107,7 +107,7 @@ export const pleated: ProductRenderer = {
       ctx.clip('evenodd'); ctx.fillStyle = `rgba(12,10,8,${dim})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     // sun: freely through the open parts of the glass, softened and coloured through the cloth
-    const g0 = G[0], a = 0.85 * e.direct * P.day, hi = (y: number) => clamp(mAt(y), 0.56, 2.33);
+    const g0 = G[0], a = 0.85 * e.direct * P.day, GL = glass(), hi = (y: number) => clamp(mAt(y), GL.lo, GL.hi);
     sunPatch(e, hi(g0.yt), hi(g0.y0), e.sunCol, a);
     sunPatch(e, hi(g0.y1), hi(g0.yb), e.sunCol, a);
     sunPatch(e, hi(g0.yb), hi(g0.yt), mix(e.sunCol, f.c.rgb, 0.4), a * clamp(f.Tv * 2.2));
