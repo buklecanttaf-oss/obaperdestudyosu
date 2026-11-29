@@ -14,16 +14,19 @@ export interface Scene {
   floor: { Z0: number; pxPerM: number; cx: number; cy: number; camH: number }; // floor projection
   sunArea: { x0: number; x1: number; y0: number }; // where the sun patch may fall (floor in front of the window)
   chainBottom: number;
-  ceilingY: number;        // where the ceiling meets the window wall (a ceiling-mounted head hangs right under it)
+  ceilingY: number;
+  floorY: number;          // where the floor meets the window wall (a ceiling-to-floor blind ends there); 0 = not possible (worktop, roof slope)        // where the ceiling meets the window wall (a ceiling-mounted head hangs right under it)
   mobileView: number[]; // [x, y, w, h]: the part shown on narrow screens (same aspect ratio, closer to the window)
   walls: number[][];       // wall polygons (x, y, x, y, …) for repainting; refined per pixel by colour (render/wall.ts)
-  front: number[][];       // furniture standing in front of the window (an armchair's back, flowers): drawn back over the blind
+  front: number[][];
+  frontFloor?: number[][]; // what stands in front of a ceiling-to-floor blind (default: the furniture of wallExclude)       // furniture standing in front of the window (an armchair's back, flowers): drawn back over the blind
   wallExclude: number[][]; // furniture in front of the walls (sofa, side table, pot) and the window frame
   wallPaintFrom: string;   // the daylight photo the wall's own paint colour is measured from
   facadeLines: { sky: number; eave: number; ground: number }; // outside photo rows: sky above, eave band, wall down to the ground / balustrade
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
-  suits: string[];         // product types that suit this room's window best (marked "Önerilen" in the product step)
+  suits: string[];
+  mount: 'dis' | 'yer';    // how the blind is shown when the room is picked (the office's glass wall: ceiling to floor, user)         // product types that suit this room's window best (marked "Önerilen" in the product step)
   photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }
@@ -41,17 +44,23 @@ export function setRoom(id: RoomId) {
     else if (cur && typeof cur === 'object') { for (const q of Object.keys(cur)) delete cur[q]; Object.assign(cur, v); }
     else S[k] = v;
   }
-  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top }); mounted = ''; geoVer.n++;
+  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top, fabBot: SCENE.FAB.bot }); mounted = ''; geoVer.n++;
 }
 /* bumped whenever the window geometry changes (room, mount): what is built from it once (the 3D stages' shadow wall) rebuilds */
 export const geoVer = { n: 0 };
-/* the head as photographed (on the wall over the window); a ceiling mount lifts the cassette and the fabric's top to the ceiling */
-const BASE = { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top };
+/* the head as photographed (on the wall over the window); a ceiling mount lifts the cassette and the fabric's top to the ceiling, and
+   "tavandan yere" (ceiling to floor, user's photo of a floor-length wooden venetian) also takes the bottom down to the floor */
+const BASE = { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top, fabBot: SCENE.FAB.bot };
+export const floorDrop = () => mounted === 'yer';
+/* what is in front of the blind: furniture before the window, and with a floor-length blind also what stands at the wall */
+export const frontOf = () => floorDrop() ? [...SCENE.front, ...(SCENE.frontFloor ?? SCENE.wallExclude.slice(1))] : SCENE.front;
 let mounted = '';
 export function applyMount(mount: string) {
+  if (mount === 'yer' && !SCENE.floorY) mount = 'tavan'; // no floor-length blind here (worktop, roof slope): from the ceiling only
   if (mount === mounted) return; mounted = mount;
-  const d = mount === 'tavan' ? SCENE.ceilingY + 2 - BASE.casY0 : 0; // cassette right under the ceiling line
-  SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d; geoVer.n++;
+  const d = mount === 'tavan' || mount === 'yer' ? SCENE.ceilingY + 2 - BASE.casY0 : 0; // cassette right under the ceiling line
+  SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d;
+  SCENE.FAB.bot = mount === 'yer' ? SCENE.floorY - 4 : BASE.fabBot; geoVer.n++;
 }
 /* height above the floor (m) of a scene row on the window wall, from the camera (eye at camH, horizon row cy, pxPerM at the wall):
    fixed to the wall, not to where the cassette is mounted */

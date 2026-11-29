@@ -4,7 +4,7 @@ import { isSlatLike, typeOf } from '../data/catalog';
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
 import { R, viewXf } from './context';
 import { glState } from './gl';
-import { W, H, SCENE, applyMount } from '../data/scene';
+import { W, H, SCENE, applyMount, frontOf } from '../data/scene';
 import { measure, setCam, camOff } from './camera';
 import { paintWalls } from './wall';
 import { mechLight } from './mechanism';
@@ -29,13 +29,16 @@ function camera(a: string, b: string, t: number) {
 /* furniture in front of the window (SCENE.front): the room as drawn so far is kept and put back over the blind there */
 const frontC = document.createElement('canvas'), frontX = frontC.getContext('2d') as CanvasRenderingContext2D;
 function keepFront() {
-  if (!SCENE.front?.length) return false;
+  if (!frontOf().length) return false;
   const c = R.ctx.canvas; if (frontC.width !== c.width || frontC.height !== c.height) { frontC.width = c.width; frontC.height = c.height; }
   frontX.clearRect(0, 0, c.width, c.height); frontX.drawImage(c, 0, 0); return true;
 }
 function putFront() {
-  const ctx = R.ctx; ctx.save(); ctx.beginPath();
-  for (const p of SCENE.front) { for (let i = 0; i < p.length; i += 2) (i ? ctx.lineTo : ctx.moveTo).call(ctx, p[i], p[i + 1]); ctx.closePath(); }
+  const ctx = R.ctx; ctx.save();
+  // only where the blind is (outside it the room's own dimming must stay as drawn)
+  ctx.beginPath(); ctx.rect(SCENE.CAS.x0, SCENE.CAS.y0, SCENE.CAS.x1 - SCENE.CAS.x0, SCENE.FAB.bot + 40 - SCENE.CAS.y0); ctx.clip();
+  ctx.beginPath();
+  for (const p of frontOf()) { for (let i = 0; i < p.length; i += 2) (i ? ctx.lineTo : ctx.moveTo).call(ctx, p[i], p[i + 1]); ctx.closePath(); }
   ctx.clip(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(frontC, 0, 0); ctx.restore();
 }
 function drawInside(e: Sun, f: Fabric) {

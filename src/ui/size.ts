@@ -1,7 +1,8 @@
 /* Window size → blind size, checked against the catalogue for the selected product (Ölçü section).
    Allowances are ASSUMPTIONS (common practice, not Oba's rule) and shown as "estimated":
    on the wall outside the window +5 cm each side (width +10, drop +10); inside the window width −1 cm, drop as is; from the
-   ceiling width +10 and the drop as measured from the ceiling (the height box then asks for ceiling → below the sill). */
+   ceiling width +10 and the drop as measured from the ceiling (the height box then asks for ceiling → below the sill); ceiling to
+   floor width +10 and the room height −1 cm (clear of the floor). */
 import { state, save } from '../state';
 import { SERIES, typeOf, type Series, type Color } from '../data/catalog';
 import { $, pressGroup } from '../util';
@@ -9,7 +10,7 @@ import { t } from '../i18n';
 import { LOUVER_PITCH_RATIO } from '../light/slats';
 import { STACK_MM } from '../products/vertical';
 
-export const ALLOW = { dis: { w: 10, h: 10 }, ic: { w: -1, h: 0 }, tavan: { w: 10, h: 0 } };
+export const ALLOW = { dis: { w: 10, h: 10 }, ic: { w: -1, h: 0 }, tavan: { w: 10, h: 0 }, yer: { w: 10, h: -1 } };
 const est = () => `<span class="est">${t('est')}</span>`;
 
 /* the largest width (cm) a catalogue width text allows, and whether that largest one is "on demand" */
@@ -65,7 +66,7 @@ export function buildSize() {
   const a = ALLOW[state.win.mount], sg = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
   res.innerHTML = `<table class="spec">${head}${rows(s, c, b).map(([k, v, cls]) => `<tr class="sz-${cls}"><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     <p class="ok">${t('sz_allowShort', { w: sg(a.w), h: sg(a.h) })}</p>
-    <p class="note">${t(state.win.mount === 'dis' ? 'sz_allowDis' : state.win.mount === 'tavan' ? 'sz_allowTavan' : 'sz_allowIc')}</p>`;
+    <p class="note">${t(({ dis: 'sz_allowDis', tavan: 'sz_allowTavan', yer: 'sz_allowYer', ic: 'sz_allowIc' } as const)[state.win.mount])}</p>`;
 }
 
 export function bindSize(onChange: () => void) {
@@ -75,5 +76,5 @@ export function bindSize(onChange: () => void) {
     buildSize(); save(); onChange();
   };
   $('winW').addEventListener('input', read); $('winH').addEventListener('input', read);
-  $('mount').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (!b) return; state.win.mount = b.dataset.v as 'dis' | 'ic' | 'tavan'; buildSize(); save(); onChange(); });
+  $('mount').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (!b) return; state.win.mount = b.dataset.v as 'dis' | 'ic' | 'tavan' | 'yer'; buildSize(); save(); onChange(); });
 }

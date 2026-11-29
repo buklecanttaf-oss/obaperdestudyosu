@@ -11,8 +11,9 @@ import { lens, setLens } from '../render/lens';
 import { queueHash } from '../share';
 import { buildPanel } from './panel';
 import { syncControls } from './events';
+import { buildSize } from './size';
 
-interface Preset { id: string; a: string; back?: string; set: Partial<typeof state> }
+interface Preset { id: string; a: string; back?: string; mount?: 'tavan' | 'yer'; set: Partial<typeof state> }
 /* colour-matched to the studio room (warm greige walls, light oak floor, linen sofa, black window frames and lamp): each look picks up
    one of those — tonal warm neutrals, the black of the frames, or the wood of the floor — so it reads as designed, not as defaults */
 const P: Preset[] = [
@@ -25,6 +26,8 @@ const P: Preset[] = [
   // anthracite small square cassette + dark warm taupe screen: lines up with the frames, keeps the view (dark screens see through best)
   { id: 'kaset', a: 'niguel-8250', set: { ada: false, tul: false, mech: 'kaset', kasa: '5005', kapak: '', dual: false, mcol: 1, blind: 0.5 } },
   // Truwood as the user composed it (Kasım 2026): light grey-white TRU110, cream tapes, cream valance, slats at 45°
+  // ceiling to floor like the user's photo: warm reddish-brown 50 mm wood (Spruce), walnut tapes, slats a little open
+  { id: 'tavanYer', a: 'aj50-aj565', mount: 'yer', set: { ada: false, tul: false, dual: false, blind: 1, tilt: 30, ladder: 'bant', lcol: 6 } },
   { id: 'ahsapAda', a: 'tw50-tru110', set: { ada: true, acol: 3, tul: false, dual: false, blind: 0.7, tilt: 45, ladder: 'bant', lcol: 1 } },
 ];
 const sel = (id: string) => { const p = ID2[id]; return { series: p[0], color: p[1] }; };
@@ -33,11 +36,11 @@ const thumb = (id: string) => { const p = ID2[id], c = SERIES[p[0]].colors[p[1]]
 function apply(p: Preset) {
   // start clean: nothing left over from the previous view (motor, zoom, magnifier, the other layer's drop…)
   Object.assign(state, { motor: false, dual: false, ada: false, tul: false, kapak: '', bblind: 0, tilt: 25, kasa: '5001' }, p.set);
-  state.cmp = false; state.side = 'A'; state.view = 'in';
+  state.cmp = false; state.side = 'A'; state.view = 'in'; state.win.mount = p.mount ?? 'dis';
   if (lens.on) setLens(false);
   resetZoom();
   state.sel.A = sel(p.a); if (p.back) state.sel.K = sel(p.back);
-  syncControls(); buildPanel(); render(); save(); queueHash();
+  syncControls(); buildPanel(); buildSize(); render(); save(); queueHash();
   markPreset();
 }
 /* the card stays pressed while the view still is that combination */
