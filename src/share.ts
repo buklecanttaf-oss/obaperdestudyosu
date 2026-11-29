@@ -1,5 +1,5 @@
 /* Share link: the whole view as one #token.
-   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}
+   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}-r{living|yatak}
    A and B are fabric or slat-colour ids; d1 = double roller blind, then its back layer's fabric id and drop. New fields go at the END so old links keep opening. */
 import { state, dualOn, backCat } from './state';
 import { clamp } from './util';
@@ -13,7 +13,7 @@ export const SHARE_BASE = () => location.origin + location.pathname;
 export function token() {
   const m = Math.round(state.hour * 60);
   return ['v1', idOf(state.sel.A), state.cmp ? idOf(state.sel.B) : 'x', String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'),
-    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0), ...(dualOn() ? ['d1', idOf(state.sel.K), 'b' + Math.round(state.bblind * 100)] : ['d0']), 'k' + state.kasa, 'e' + state.etek, 'a' + (state.ada ? state.acol : 'x'), 'y' + (state.kapak || 'x'), 'u' + (state.tul ? 1 : 0)].join('-');
+    state.facade, state.season, state.weather, Math.round(state.blind * 100), state.mech + state.mcol, state.view, i18n.lang, Math.round(state.split * 100), state.cord + state.ccol, 't' + (Math.round(state.tilt) + 90), (state.ladder === 'bant' ? 'b' : 'i') + state.lcol, state.vside === 'sag' ? 'vr' : 'vl', 'w' + state.win.w + 'x' + state.win.h + (state.win.mount === 'ic' ? 'i' : 'd'), 'c' + (state.wall ? state.wall.slice(1).toLowerCase() : 'x'), 'p' + Math.round(state.ptop * 100), 'm' + (state.motor ? 1 : 0), ...(dualOn() ? ['d1', idOf(state.sel.K), 'b' + Math.round(state.bblind * 100)] : ['d0']), 'k' + state.kasa, 'e' + state.etek, 'a' + (state.ada ? state.acol : 'x'), 'y' + (state.kapak || 'x'), 'u' + (state.tul ? 1 : 0), 'r' + state.room].join('-');
 }
 export function applyToken(tok: string) {
   const p = String(tok || '').replace(/^#/, '').split('-'); if (p[0] !== 'v1') return false;
@@ -48,6 +48,7 @@ export function applyToken(tok: string) {
   if (state.ada) state.acol = +am[1];
   const ym = /^y(oval|kare|x)$/.exec(take() || ''); state.kapak = ym && ym[1] !== 'x' ? ym[1] : '';
   state.tul = take() === 'u1'; // representative sheer under the valance
+  const rm = /^r(living|yatak)$/.exec(take() || ''); state.room = rm ? rm[1] as 'living' | 'yatak' : 'living'; // the room (older links: the living room)
   const wm = /^w(\d{1,4})x(\d{1,4})([di])$/.exec(wi); if (wm) state.win = { w: +wm[1] <= 1000 ? +wm[1] : 0, h: +wm[2] <= 600 ? +wm[2] : 0, mount: wm[3] === 'i' ? 'ic' : 'dis' };
   return true;
 }

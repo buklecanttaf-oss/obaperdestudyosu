@@ -67,6 +67,8 @@ function measureNative(img: HTMLImageElement, key: string): Cam {
 }
 
 const cache = new Map<string, Cam>();
+/* another room's photos: measure again */
+export function resetCamera() { native.clear(); cache.clear(); }
 /* the photo's softness and grain in device px at scale k (device px per scene px) */
 export function measure(img: HTMLImageElement, key: string, k: number): Cam {
   const id = key + '|' + k.toFixed(4);

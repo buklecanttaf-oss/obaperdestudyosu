@@ -18,11 +18,12 @@ import { bindCompare } from './compare';
 import { bindLife, buildLife } from './life';
 import { bindSize, buildSize } from './size';
 import { token, applyToken, hash, SHARE_BASE, queueHash } from '../share';
+import { followRoom } from './room';
 
 export function syncControls() {
   $('hour').value = state.hour; $('blind').value = Math.round(state.blind * 100); $('bblind').value = Math.round(state.bblind * 100);
   $('tilt').value = state.tilt; $('ptop').value = Math.round(state.ptop * 100); pressGroup($('vside'), state.vside);
-  pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
+  pressGroup($('room'), state.room); pressGroup($('view'), state.view); pressGroup($('facade'), state.facade); pressGroup($('season'), state.season); pressGroup($('weather'), state.weather);
   $('cmpBtn').setAttribute('aria-pressed', String(state.cmp));
 }
 
@@ -63,7 +64,7 @@ export function bindEvents() {
   const cv = R.cv;
 
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!h || h === hash.last) return;
-    if (applyToken(h)) { hash.last = h; applyStatic(); syncControls(); buildPanel(); render(); } });
+    if (applyToken(h)) { hash.last = h; applyStatic(); syncControls(); buildPanel(); render(); followRoom(); } });
   $('shareBtn').addEventListener('click', () => {
     const url = SHARE_BASE() + '#' + token(), msg = $('shareMsg'), fld = $('shareField');
     fld.value = url; fld.hidden = false;

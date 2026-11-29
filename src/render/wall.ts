@@ -13,6 +13,8 @@ const masks = new Map<string, HTMLCanvasElement>();
 let paint: number[] | null = null; // the wall's own paint colour, linear 0..1 (measured once, daylight photo)
 
 const lin = (v: number) => srgbToLin(v / 255);
+/* another room's photos: measure again */
+export function resetWall() { masks.clear(); paint = null; }
 
 function polygons(x: CanvasRenderingContext2D, list: number[][], fill: string) {
   x.fillStyle = fill;
