@@ -4,7 +4,7 @@
    w·sin(φ − t)/cos φ high (its underside when > 0, its top when < 0). The gaps show the photo behind.
    Slats are a few device pixels apart, so the blind is drawn 4× taller off-screen and averaged down (no moiré).
    Values from the catalogue: slat width, stack heights (wood). Marked ASSUMPTION: everything else. */
-import { drawElcek, elcekColour, ELW } from '../render/cord';
+import { drawElcek, hardwareColour } from '../render/cord';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
 import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
@@ -214,19 +214,16 @@ function drawBlind(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, kx: 
 
 /* lift cord with its weight (right), room side only (no tilt wand: the user removed it). Like the roller's chain they are drawn a
    little heavier than life (a 2 mm cord would vanish at this scale) so they read clearly in the scene. */
-function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look, c: number) {
+function drawControls(o: CanvasRenderingContext2D, f: Fabric, G: Geo, L: Look) {
   const span = FAB.bot - G.top, lit = (rgb: RGB, k = 1) => [rgb[0] * L.mul[0] * k, rgb[1] * L.mul[1] * k, rgb[2] * L.mul[2] * k] as RGB;
   // lift cord: two strands down the right side ending in the weight, at a fixed length whatever the blind's position (user's choice)
-  const cx = FAB.x1 - 16, cy1 = G.top + span * 0.62; void c;
+  const cx = FAB.x1 - 16, cy1 = G.top + span * 0.62;
   const col = mix(f.c.rgb, [238, 234, 226], 0.45), lc = lit(col);
   o.lineCap = 'round';
   o.strokeStyle = 'rgba(0,0,0,.14)'; o.lineWidth = 3; o.beginPath(); o.moveTo(cx - 1, G.top + 4); o.lineTo(cx - 1, cy1 + 4); o.moveTo(cx + 5, G.top + 4); o.lineTo(cx + 5, cy1 + 4); o.stroke();
   o.strokeStyle = css(scale(lc, 0.7)); o.lineWidth = 2.6; o.beginPath(); o.moveTo(cx - 2.5, G.top); o.lineTo(cx - 2.5, cy1); o.moveTo(cx + 2.5, G.top); o.lineTo(cx + 2.5, cy1); o.stroke();
   o.strokeStyle = css(lc); o.lineWidth = 1.6; o.beginPath(); o.moveTo(cx - 2.8, G.top); o.lineTo(cx - 2.8, cy1); o.moveTo(cx + 2.2, G.top); o.lineTo(cx + 2.2, cy1); o.stroke();
-  const g = o.createLinearGradient(cx - 6, 0, cx + 6, 0); g.addColorStop(0, css(scale(lc, 0.7))); g.addColorStop(0.4, css(scale(lc, 1.1))); g.addColorStop(1, css(scale(lc, 0.6)));
-  if (state.elcek) { drawElcek(o, cx, cy1 - 4, ELW, lit(elcekColour([255, 255, 255], 1)), L.mul[1], state.elcek === 'oval'); return; } // Oba's elçek on the lift cord
-  o.fillStyle = 'rgba(0,0,0,.16)'; o.fillRect(cx - 4, cy1 + 4, 13, 30);
-  o.fillStyle = g; o.beginPath(); o.roundRect ? o.roundRect(cx - 6, cy1, 12, 28, 5) : o.rect(cx - 6, cy1, 12, 28); o.fill();
+  drawElcek(o, cx, cy1 - 4, lit(hardwareColour()), L.mul[1]); // Oba's elçek on the lift cord
 }
 
 const roomPhi = (y: number) => Math.atan2(SCENE.floor.cy - y, PXM * SCENE.floor.Z0); // elevation of a slat seen from the camera
@@ -265,10 +262,10 @@ export const venetian: ProductRenderer = {
     // the 3D stage when there is WebGL (real slats, tapes and cassette with their shadows), else the 2D drawing
     const in3D = drawBlind3D(f, { ...G, rail: G.rail / MM },
       { mul: L.mul, under: L.under }, dim);
-    if (in3D) { if (!motorOn()) layered(FAB.x1 - 40, G.top, FAB.x1 + 10, FAB.bot + 60, () => drawControls(R.ctx, f, G, L, c)); }
+    if (in3D) { if (!motorOn()) layered(FAB.x1 - 40, G.top, FAB.x1 + 10, FAB.bot + 60, () => drawControls(R.ctx, f, G, L)); }
     else supersampled(FAB.x0 - 8, CAS.y0 - 4, FAB.x1 + 8, FAB.bot + 40, (o, kx, ky) => {
       drawBlind(o, f, G, L, kx, ky, roomPhi, y => y, false);
-      if (!motorOn()) drawControls(o, f, G, L, c);
+      if (!motorOn()) drawControls(o, f, G, L);
     });
     // A6: the cassette shades the top slats, light through the slats tints the wall, the rail shades the sill
     shadowBand(FAB.x0, FAB.x1, CAS.y1, 20, 0.16 * (1 - dim * 0.5));

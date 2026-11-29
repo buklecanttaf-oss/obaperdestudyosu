@@ -1,5 +1,5 @@
 /* Share link: the whole view as one #token.
-   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}-h{kare|oval|x}
+   v1-{A}-{B|x}-{hhmm}-{facade}-{season}-{sky}-{blind%}-{mech}{colour}-{view}-{lang}-{split%}-{cord}{colour}-t{tilt+90}-{i|b}{tape colour}-v{l|r}-w{en}x{boy}{d|i}-c{rrggbb|x}-p{top%}-m{0|1}-d{0|1}[-{back}-b{back%}]-k{cassette}-e{bottom bar}-a{valance colour|x}-y{oval|kare|x}-u{0|1}
    A and B are fabric or slat-colour ids; d1 = double roller blind, then its back layer's fabric id and drop. New fields go at the END so old links keep opening. */
 import { state, dualOn, backCat } from './state';
 import { clamp } from './util';
@@ -48,7 +48,6 @@ export function applyToken(tok: string) {
   if (state.ada) state.acol = +am[1];
   const ym = /^y(oval|kare|x)$/.exec(take() || ''); state.kapak = ym && ym[1] !== 'x' ? ym[1] : '';
   state.tul = take() === 'u1'; // representative sheer under the valance
-  take(); // older links carried the elçek choice ('h…' / 'o…'): there is no choice any more
   const wm = /^w(\d{1,4})x(\d{1,4})([di])$/.exec(wi); if (wm) state.win = { w: +wm[1] <= 1000 ? +wm[1] : 0, h: +wm[2] <= 600 ? +wm[2] : 0, mount: wm[3] === 'i' ? 'ic' : 'dis' };
   return true;
 }

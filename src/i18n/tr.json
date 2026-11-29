@@ -305,9 +305,5 @@
  "infoH_dikey": "Teknik bilgiler",
  "sbInfo": "Teknik",
  "d3H": "3D görünüm",
- "fabSpec": "Tüm özellikler",
- "elcekLab": "Elçek (zincir ağırlığı)",
- "elcek_": "Yok",
- "elcek_kare": "Kare elçek",
- "elcek_oval": "Oval elçek"
+ "fabSpec": "Tüm özellikler"
 }

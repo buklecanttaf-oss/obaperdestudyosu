@@ -20,8 +20,7 @@ export const state = {
   dual: false, bblind: 0,
   kasa: '5001', etek: '2028',
   ada: false, acol: 0, tul: false, // tul: a representative sheer in front, under the Ada valance
-  kapak: '',
-  elcek: 'oval' as '' | 'kare' | 'oval', // always Oba's oval elçek: no choice offered (user) // chain weight (Ada Collection s.13 "elçek", ray kataloğu s.8 "zincir ağırlığı") at the foot of the bead chain // roller without cassette: decorative side caps 'oval' | 'kare' ('' = plain brackets) // Ada Collection valance in front of the mechanism, and its colour (index into MECH_COLORS) // roller blind: closed cassette model and bottom bar (Oba aluminium rail catalogue codes)
+  kapak: '', // roller without cassette: decorative side caps 'oval' | 'kare' ('' = plain brackets) // Ada Collection valance in front of the mechanism, and its colour (index into MECH_COLORS) // roller blind: closed cassette model and bottom bar (Oba aluminium rail catalogue codes)
   sel: { A: { series: 3, color: 1 }, B: { series: 3, color: 4 }, K: { series: 0, color: 0 } } as Record<Side, Sel>, side: 'A' as Side, cmp: false, split: 0.5,
   get series() { return this.sel[this.side].series }, set series(v) { this.sel[this.side].series = v },
   get color() { return this.sel[this.side].color }, set color(v) { this.sel[this.side].color = v },
