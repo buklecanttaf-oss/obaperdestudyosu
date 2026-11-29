@@ -13,7 +13,8 @@ import { buildPanel } from './panel';
 import { syncControls } from './events';
 import { buildSize } from './size';
 
-interface Preset { id: string; a: string; back?: string; mount?: 'tavan' | 'yer'; set: Partial<typeof state> }
+export interface Look { a: string; back?: string; mount?: 'dis' | 'tavan' | 'yer'; set: Partial<typeof state> }
+interface Preset extends Look { id: string }
 /* colour-matched to the studio room (warm greige walls, light oak floor, linen sofa, black window frames and lamp): each look picks up
    one of those — tonal warm neutrals, the black of the frames, or the wood of the floor — so it reads as designed, not as defaults */
 const P: Preset[] = [
@@ -33,7 +34,8 @@ const P: Preset[] = [
 const sel = (id: string) => { const p = ID2[id]; return { series: p[0], color: p[1] }; };
 const thumb = (id: string) => { const p = ID2[id], c = SERIES[p[0]].colors[p[1]]; return `url('${c.thumb}') center/cover, rgb(${c.rgb})`; };
 
-function apply(p: Preset) {
+/* a whole look at once (a ready look, or the blind that suits a room best when the room is picked: ui/room.ts) */
+export function applyLook(p: Look) {
   // start clean: nothing left over from the previous view (motor, zoom, magnifier, the other layer's drop…)
   Object.assign(state, { motor: false, dual: false, ada: false, tul: false, kapak: '', bblind: 0, tilt: 25, kasa: '5001' }, p.set);
   state.cmp = false; state.side = 'A'; state.view = 'in'; state.win.mount = p.mount ?? 'dis';
@@ -58,7 +60,7 @@ export function buildPresets() {
 }
 export function bindPresets() {
   buildPresets();
-  $('presets').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-v]'); if (!b) return; apply(P.find(p => p.id === b.dataset.v)!); });
+  $('presets').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-v]'); if (!b) return; applyLook(P.find(p => p.id === b.dataset.v)!); });
   document.addEventListener('oba:lang', buildPresets);
   // any change in the panel or the scene may leave the combination: re-mark after it
   for (const e of ['click', 'input', 'hashchange']) (e === 'hashchange' ? window : document).addEventListener(e, () => setTimeout(markPreset));

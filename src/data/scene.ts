@@ -26,7 +26,7 @@ export interface Scene {
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
   suits: string[];
-  mount: 'dis' | 'yer';    // how the blind is shown when the room is picked (the office's glass wall: ceiling to floor, user)         // product types that suit this room's window best (marked "Önerilen" in the product step)
+  look: { a: string; back?: string; mount?: 'dis' | 'tavan' | 'yer'; set: Record<string, unknown> }; // the blind that suits the room best, put up when the room is picked (user)         // product types that suit this room's window best (marked "Önerilen" in the product step)
   photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }

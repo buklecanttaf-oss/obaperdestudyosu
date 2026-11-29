@@ -11,7 +11,7 @@ import { render } from '../render/scene';
 import { resetWall } from '../render/wall';
 import { resetCamera } from '../render/camera';
 import { queueHash } from '../share';
-import { buildSize } from './size';
+import { applyLook } from './presets';
 
 const loaded: Partial<Record<RoomId, Record<string, HTMLImageElement>>> = {};
 let busy: Promise<void> | null = null, shown: RoomId | '' = '';
@@ -47,8 +47,8 @@ export function bindRoom() {
   $('room').addEventListener('click', ev => {
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b || b.dataset.v === state.room || busy) return;
     state.room = b.dataset.v as RoomId; pressGroup($('room'), state.room);
-    state.win.mount = (scenes as any)[state.room].mount; buildSize(); // each room starts with its own mounting (office: ceiling to floor)
-    busy = showRoom(state.room).then(() => { busy = null; render(); save(); queueHash(); })
+    // the room's own best-suited blind comes with it (fabric, hardware, mounting), like a ready look
+    busy = showRoom(state.room).then(() => { busy = null; applyLook((scenes as any)[state.room].look); })
       .catch(() => { busy = null; $('room').classList.remove('busy'); $('loading').textContent = t('loadFail'); $('loading').hidden = false; });
   });
 }

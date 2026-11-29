@@ -23,7 +23,7 @@
     "PH": {"gun-acik": {"sky": 0.681, "room": 0.655, "roomRGB": [180, 164, 152], "day": 1, "lamp": 0}, "sabah": {"sky": 0.615, "room": 0.595, "roomRGB": [162, 149, 142], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.649, "room": 0.65, "roomRGB": [176, 163, 151], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.468, "room": 0.401, "roomRGB": [132, 96, 71], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.28, "room": 0.376, "roomRGB": [107, 92, 93], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.102, "room": 0.56, "roomRGB": [177, 136, 104], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "",
     "suits": ["stor", "jaluzi"],
-    "mount": "dis"
+    "look": {"a": "leon-7120", "set": {"mech": "kaset", "kasa": "5005", "mcol": 1, "blind": 0.55}}
   },
   "yatak": {
     "W": 2528,
@@ -49,7 +49,7 @@
     "PH": {"gun-acik": {"sky": 0.602, "room": 0.705, "roomRGB": [193, 177, 168], "day": 1, "lamp": 0}, "sabah": {"sky": 0.561, "room": 0.564, "roomRGB": [153, 141, 142], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.613, "room": 0.623, "roomRGB": [167, 156, 148], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.481, "room": 0.413, "roomRGB": [143, 97, 68], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.295, "room": 0.338, "roomRGB": [90, 83, 92], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.088, "room": 0.324, "roomRGB": [116, 76, 50], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "yatak-",
     "suits": ["stor", "plise"],
-    "mount": "dis"
+    "look": {"a": "vera-1560", "set": {"ada": true, "acol": 3, "mech": "acik", "blind": 0.5}}
   },
   "otel": {
     "W": 2528,
@@ -75,7 +75,7 @@
     "PH": {"gun-acik": {"sky": 0.722, "room": 0.625, "roomRGB": [173, 156, 147], "day": 1, "lamp": 0}, "sabah": {"sky": 0.797, "room": 0.584, "roomRGB": [157, 146, 148], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.797, "room": 0.602, "roomRGB": [162, 151, 144], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.655, "room": 0.429, "roomRGB": [147, 101, 75], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.417, "room": 0.323, "roomRGB": [89, 79, 86], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.141, "room": 0.468, "roomRGB": [159, 111, 79], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "otel-",
     "suits": ["stor", "dikey"],
-    "mount": "dis"
+    "look": {"a": "leon-7110", "back": "noc-100", "set": {"mech": "kaset", "mcol": 1, "dual": true, "blind": 0.45, "bblind": 0.25}}
   },
   "ofis": {
     "W": 2528,
@@ -101,7 +101,7 @@
     "PH": {"gun-acik": {"sky": 0.567, "room": 0.712, "roomRGB": [192, 179, 173], "day": 1, "lamp": 0}, "sabah": {"sky": 0.516, "room": 0.571, "roomRGB": [153, 143, 143], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.573, "room": 0.594, "roomRGB": [160, 149, 141], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.415, "room": 0.394, "roomRGB": [139, 92, 66], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.271, "room": 0.323, "roomRGB": [93, 79, 80], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.099, "room": 0.418, "roomRGB": [146, 98, 68], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "ofis-",
     "suits": ["dikey", "stor"],
-    "mount": "yer"
+    "look": {"a": "dkd-702", "mount": "yer", "set": {"mcol": 0, "blind": 0.6}}
   },
   "mutfak": {
     "W": 2528,
@@ -127,7 +127,7 @@
     "PH": {"gun-acik": {"sky": 0.589, "room": 0.729, "roomRGB": [200, 182, 173], "day": 1, "lamp": 0}, "sabah": {"sky": 0.559, "room": 0.612, "roomRGB": [164, 153, 155], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.603, "room": 0.637, "roomRGB": [171, 160, 153], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.41, "room": 0.408, "roomRGB": [142, 96, 69], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.254, "room": 0.341, "roomRGB": [100, 83, 83], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.104, "room": 0.58, "roomRGB": [196, 139, 95], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "mutfak-",
     "suits": ["jaluzi", "plise", "stor"],
-    "mount": "dis"
+    "look": {"a": "aj25-25550", "set": {"mcol": 0, "blind": 0.45, "tilt": 25}}
   },
   "balkon": {
     "W": 2528,
@@ -154,7 +154,7 @@
     "PH": {"gun-acik": {"sky": 0.597, "room": 0.701, "roomRGB": [193, 175, 166], "day": 1, "lamp": 0}, "sabah": {"sky": 0.55, "room": 0.583, "roomRGB": [158, 146, 145], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.594, "room": 0.621, "roomRGB": [169, 155, 147], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.458, "room": 0.394, "roomRGB": [139, 92, 64], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.264, "room": 0.352, "roomRGB": [106, 85, 84], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.133, "room": 0.383, "roomRGB": [138, 90, 60], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "balkon-",
     "suits": ["dikey", "stor"],
-    "mount": "dis"
+    "look": {"a": "dkb-10701", "set": {"mcol": 0, "blind": 0.55}}
   },
   "cati": {
     "W": 2528,
@@ -180,6 +180,6 @@
     "PH": {"gun-acik": {"sky": 0.835, "room": 0.642, "roomRGB": [175, 161, 153], "day": 1, "lamp": 0}, "sabah": {"sky": 0.874, "room": 0.547, "roomRGB": [151, 136, 132], "day": 0.85, "lamp": 0}, "bulutlu": {"sky": 0.87, "room": 0.598, "roomRGB": [162, 150, 141], "day": 0.92, "lamp": 0}, "gunbatimi": {"sky": 0.745, "room": 0.411, "roomRGB": [143, 97, 67], "day": 0.68, "lamp": 0}, "alacakaranlik": {"sky": 0.462, "room": 0.349, "roomRGB": [91, 87, 96], "day": 0.22, "lamp": 0.7}, "gece": {"sky": 0.101, "room": 0.338, "roomRGB": [121, 79, 50], "day": 0, "lamp": 1}, "dis-gunduz": {}, "dis-gece": {}},
     "photoPrefix": "cati-",
     "suits": ["plise", "stor"],
-    "mount": "dis"
+    "look": {"a": "plv-1036", "set": {"mcol": 0, "blind": 0.6, "ptop": 0}}
   }
 }
