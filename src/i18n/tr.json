@@ -33,6 +33,8 @@
  "tip_otel": "Geniş otel penceresi: çift mekanizmalı stor (önde screen, arkada karartma) ya da dikey perde.",
  "room_ofis": "Ofis",
  "tip_ofis": "Boydan boya cam: dikey perde ya da geniş screen stor; ekranda parlamayı keser, bahçeyi gösterir.",
+ "room_mutfak": "Mutfak",
+ "tip_mutfak": "Küçük tek kanat: alüminyum jaluzi ya da plise, pencere içine; kolay silinir, tezgâha taşmaz.",
  "room_otel": "Otel odası",
  "room_yatak": "Yatak odası",
  "weatherLab": "Hava",
