@@ -113,8 +113,13 @@ export function bindEvents() {
   // Ada valance in front of the mechanism, and its colour
   // "Üst görünüm": cassette / open roll / the product's own headrail / Ada valance, one choice
   $('ust').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; const v = b.dataset.v;
+    if (v === 'cift') { // double roller in Oba's double cassette: the same as "Çift mekanizma" used to do
+      motorStop(); Object.assign(state, { dual: true, ada: false, mech: 'kaset', kapak: '', cmp: false }); fitDual(); if (state.bblind < 0.05) state.bblind = 0.35;
+      state.side = 'A'; syncControls(); selectAll(); queueHash(); return; }
+    const wasDual = dualOn(); state.dual = false; if (wasDual) state.side = 'A';
     state.ada = v === 'ada';
     if (v === 'kaset') { state.mech = 'kaset'; state.kapak = ''; } else if (v === 'acik') state.mech = 'acik';
+    if (wasDual) { syncControls(); selectAll(); queueHash(); return; }
     buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
   $('tul').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.tul = b.dataset.v === '1'; buildMech(); buildSpec(); render(); save(); });
   $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });

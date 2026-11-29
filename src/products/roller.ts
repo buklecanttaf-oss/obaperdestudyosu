@@ -138,7 +138,7 @@ const hemH = (c: number, top = fabricTop(c)) => metresAt(top + c * (FAB.bot - to
 
 export const roller: ProductRenderer = {
   id: 'stor',
-  controls: () => ['ust', ...(valanceOn() ? [] : [...(state.mech === 'kaset' ? (dualOn() ? [] : ['kasa']) : ['kapak']), 'mcol']), 'etek', 'dual', 'motor', ...(state.motor ? ['remote'] : ['cord', 'ccol']), 'blind', ...(dualOn() ? ['bblind'] : [])],
+  controls: () => ['ust', ...(valanceOn() ? [] : [...(state.mech === 'kaset' ? (dualOn() ? [] : ['kasa']) : ['kapak']), 'mcol']), 'etek', 'motor', ...(state.motor ? ['remote'] : ['cord', 'ccol']), 'blind', ...(dualOn() ? ['bblind'] : [])],
 
   drawInside(e, f, pb, P) {
     const ctx = R.ctx, c = state.blind;

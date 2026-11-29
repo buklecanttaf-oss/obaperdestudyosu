@@ -271,6 +271,8 @@
  "ustLab": "Top finish",
  "ust_kaset": "Cassette",
  "ust_acik": "Open roll",
+ "ust_cift": "Double roller",
+ "ustHint_cift": "Two rolls in one cassette: a screen or sheer in front for the day, a blackout behind for the night, each on its own chain (front blind on the right, back blind on the left).",
  "ust_ada": "Ada valance",
  "ust_std": "Standard headrail",
  "ustHint_kaset": "The blind rolls up inside a closed aluminium cassette.",

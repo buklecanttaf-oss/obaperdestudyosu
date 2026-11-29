@@ -271,6 +271,8 @@
  "ustLab": "Üst görünüm",
  "ust_kaset": "Kasalı",
  "ust_acik": "Açık rulo",
+ "ust_cift": "Çift mekanizma",
+ "ustHint_cift": "İki rulo tek kasada: önde gündüz için screen ya da tül, arkada gece için karartma; her biri kendi zinciriyle iner (ön perde sağda, arka perde solda).",
  "ust_ada": "Ada alınlık",
  "ust_std": "Standart başlık",
  "ustHint_kaset": "Perde, kapalı bir alüminyum kasanın içine sarılır.",

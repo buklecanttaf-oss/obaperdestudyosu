@@ -22,7 +22,7 @@ export function buildSummary() {
     out.push(chip('ust', `${t('ust_' + ustValue())} · ${mname(col)}`));
   } else out.push(chip('mcol', `${t('mcolLab')} · ${mname(MECH_COLORS[state.mcol])}`));
   if (curtainOn()) out.push(chip('tul', t('sp_tul')));
-  if (typeOf(SERIES[state.series]) === 'stor') out.push(chip('dual', t(dualOn() ? 'dual_1' : 'dual_0')));
+  if (typeOf(SERIES[state.series]) === 'stor') out.push(chip('ust', t(dualOn() ? 'dual_1' : 'dual_0')));
   if (!$('motor').closest('[data-ctl]')!.hasAttribute('hidden')) out.push(chip('motor', t(state.motor ? 'op_motor' : 'op_manual')));
   out.push(chip('winW', state.win.w && state.win.h ? `${state.win.w} × ${state.win.h} cm` : t('sumSize')));
   el.innerHTML = `<span class="sumlab">${t('sumLab')}</span>` + out.join('');
