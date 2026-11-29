@@ -5,7 +5,7 @@
    on the scene with the photo's softness and grain (putLayer). If WebGL is missing, the products keep their 2D drawing. */
 import * as THREE from 'three';
 import { R } from './context';
-import { SCENE, CAS, FAB, PANES } from '../data/scene';
+import { SCENE, CAS, FAB, PANES, geoVer } from '../data/scene';
 import { putLayer } from './layer';
 import { srgbToLin as lin } from '../util';
 import { POWDER, type MechColor } from '../data/options';
@@ -102,24 +102,28 @@ export function finish(m: THREE.MeshStandardMaterial, C: MechColor, env: () => T
 /* the room's light on a 3D stage: hemisphere + key light from above in front (casts the shadows) + the window's light from below
    behind (faces turned down towards the glass), and the wall round the window taking the shadows (not the glass: the light behind
    it is far brighter). One rig for every product so "light once" lives in one place. */
-export interface Stage { scene: THREE.Scene; hemi: THREE.HemisphereLight; key: THREE.DirectionalLight; win: THREE.DirectionalLight; wall: THREE.Mesh }
+export interface Stage { scene: THREE.Scene; hemi: THREE.HemisphereLight; key: THREE.DirectionalLight; win: THREE.DirectionalLight; wall: THREE.Mesh; ver?: number }
+/* the wall round the window that takes the shadows, with the glass cut out (built for the room's window; rebuilt when it changes) */
+function wallShape() {
+  const z = 0.0015, sh = new THREE.Shape();
+  sh.moveTo(wx(FAB.x0 - 300, z), wy(CAS.y0 - 220, z)); sh.lineTo(wx(FAB.x1 + 300, z), wy(CAS.y0 - 220, z));
+  sh.lineTo(wx(FAB.x1 + 300, z), wy(FAB.bot + 220, z)); sh.lineTo(wx(FAB.x0 - 300, z), wy(FAB.bot + 220, z));
+  for (const r of PANES) { const hole = new THREE.Path(); hole.moveTo(wx(r[0], z), wy(r[1], z)); hole.lineTo(wx(r[0], z), wy(r[3], z)); hole.lineTo(wx(r[2], z), wy(r[3], z)); hole.lineTo(wx(r[2], z), wy(r[1], z)); sh.holes.push(hole); }
+  return new THREE.ShapeGeometry(sh);
+}
 export function makeStage(shadow: { size: [number, number]; box: [number, number] }): Stage {
   const scene = new THREE.Scene(), hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, UNIT), key = new THREE.DirectionalLight(0xffffff, UNIT), win = new THREE.DirectionalLight(0xffffff, UNIT);
   key.castShadow = true; key.shadow.mapSize.set(...shadow.size); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.002; key.shadow.radius = 4;
   Object.assign(key.shadow.camera, { left: -shadow.box[0], right: shadow.box[0], top: shadow.box[1], bottom: -shadow.box[1], near: 0.5, far: 8 });
-  const z = 0.0015, P = [PANES[0][0], PANES[0][1], PANES[PANES.length - 1][2], PANES[0][3]], sh = new THREE.Shape();
-  sh.moveTo(wx(FAB.x0 - 300, z), wy(CAS.y0 - 220, z)); sh.lineTo(wx(FAB.x1 + 300, z), wy(CAS.y0 - 220, z));
-  sh.lineTo(wx(FAB.x1 + 300, z), wy(FAB.bot + 220, z)); sh.lineTo(wx(FAB.x0 - 300, z), wy(FAB.bot + 220, z));
-  const hole = new THREE.Path(); hole.moveTo(wx(P[0], z), wy(P[1], z)); hole.lineTo(wx(P[0], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[3], z)); hole.lineTo(wx(P[2], z), wy(P[1], z));
-  sh.holes.push(hole);
-  const wall = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.ShadowMaterial({ opacity: 0.3 })); wall.position.z = z; wall.receiveShadow = true;
+  const wall = new THREE.Mesh(wallShape(), new THREE.ShadowMaterial({ opacity: 0.3 })); wall.position.z = 0.0015; wall.receiveShadow = true;
   scene.add(hemi, key, key.target, win, win.target, wall);
-  return { scene, hemi, key, win, wall };
+  return { scene, hemi, key, win, wall, ver: geoVer.n };
 }
 /* mul: the front light (frontLight(), 0..1 per channel) as hemisphere sky 0.64 / ground `under` + key light 0.45, so in linear light a
    face turned up gets 1, one turned down `under`, one facing the room ≈ the 2D level; win: daylight reaching the hardware (0 at night).
    (xc, yc, zc): the middle of what is lit */
 export function lightStage(st: Stage, mul: number[], under: number, win: number, xc: number, yc: number, zc: number) {
+  if (st.ver !== geoVer.n) { st.wall.geometry.dispose(); st.wall.geometry = wallShape(); st.ver = geoVer.n; }
   const L = lightColor(mul);
   // EXPOSURE: matched to the room photo — a white profile facing the room reads a little lighter than the lit wall beside it, not
   // optical white (at 0.64 / 0.45 a white headrail sat at 250 next to a 176 wall and looked pasted on; user, Kasım 2026)

@@ -37,6 +37,8 @@
  "tip_mutfak": "Küçük tek kanat: alüminyum jaluzi ya da plise, pencere içine; kolay silinir, tezgâha taşmaz.",
  "room_balkon": "Balkon kapısı",
  "tip_balkon": "Balkon kapısı + pencere: tek geniş dikey perde ikisini birden kapatır, kapı açılınca yana toplanır; stor da kapı boyunda iner.",
+ "room_cati": "Çatı katı",
+ "tip_cati": "Çatı penceresi: kanada oturan plise ya da çatı storu; eğimde sarkmaz, güneşi keser.",
  "room_otel": "Otel odası",
  "room_yatak": "Yatak odası",
  "weatherLab": "Hava",

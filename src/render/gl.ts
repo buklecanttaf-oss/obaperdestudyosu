@@ -310,8 +310,10 @@ export function glFabric(ctx: CanvasRenderingContext2D, pattern: CanvasPattern |
   gl.uniform1f(u.edgeW, geo && camera ? Math.max(1.5, 2.2 * camera.blur + 1) : 0);
   gl.uniform1f(u.glowA, glow ? glow.a : 0); gl.uniform1f(u.glowTex, glow && glow.tex ? glow.tex : 0);
   if (glow) {
-    gl.uniform4fv(u.pane, glow.panes.flat());
-    gl.uniform3fv(u.glow, glow.stops.flat(2).map(v => Math.max(0, Math.min(255, v)) / 255));
+    // the shader takes two panes: a single-sash window repeats its one (else the last room's second pane would stay set)
+    const two = <T,>(a: T[]) => [a[0], a[a.length > 1 ? 1 : 0]];
+    gl.uniform4fv(u.pane, two(glow.panes).flat());
+    gl.uniform3fv(u.glow, two(glow.stops).flat(2).map(v => Math.max(0, Math.min(255, v)) / 255));
   }
   end(ctx, B.dx0, B.dy0);
   return true;

@@ -41,15 +41,17 @@ export function setRoom(id: RoomId) {
     else if (cur && typeof cur === 'object') { for (const q of Object.keys(cur)) delete cur[q]; Object.assign(cur, v); }
     else S[k] = v;
   }
-  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top }); mounted = '';
+  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top }); mounted = ''; geoVer.n++;
 }
+/* bumped whenever the window geometry changes (room, mount): what is built from it once (the 3D stages' shadow wall) rebuilds */
+export const geoVer = { n: 0 };
 /* the head as photographed (on the wall over the window); a ceiling mount lifts the cassette and the fabric's top to the ceiling */
 const BASE = { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top };
 let mounted = '';
 export function applyMount(mount: string) {
   if (mount === mounted) return; mounted = mount;
   const d = mount === 'tavan' ? SCENE.ceilingY + 2 - BASE.casY0 : 0; // cassette right under the ceiling line
-  SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d;
+  SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d; geoVer.n++;
 }
 /* height above the floor (m) of a scene row on the window wall, from the camera (eye at camH, horizon row cy, pxPerM at the wall):
    fixed to the wall, not to where the cassette is mounted */
