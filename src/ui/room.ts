@@ -60,6 +60,9 @@ export function markSuits() {
   $('customForm').hidden = !SCENE.custom; (($('view').querySelector('button[data-v=out]')) as HTMLElement).hidden = !!SCENE.custom;
   if (SCENE.custom && state.view === 'out') { state.view = 'in'; pressGroup($('view'), 'in'); }
   if (SCENE.custom) fillCustomForm();
+  // the wall colours sit in the form here (the user missed them in the small "Duvar rengi" button), back in the button elsewhere
+  const slot = SCENE.custom ? $('cuWallSlot') : $('wallPop').querySelector('.popbody')!; if ($('wallc').parentElement !== slot) slot.appendChild($('wallc'));
+  ($('wallPop') as HTMLElement).hidden = !!SCENE.custom;
 }
 /* the window form of "Kendi odan" */
 function fillCustomForm() {
