@@ -33,6 +33,10 @@ if (location.hash.length > 1 && applyToken(location.hash)) { hash.last = locatio
 let seen = false; try { seen = localStorage.getItem('oba-intro') === '1'; } catch (e) { }
 applyStatic(); syncControls();
 new ResizeObserver(() => { sizeCanvas(); render(); }).observe($('box'));
+/* the scene column sticks while the panel scrolls; when it is taller than the window (room tabs, the window form) it sticks with
+   its bottom in view instead of hiding it (user: scrolling got stuck) */
+const stage = document.querySelector<HTMLElement>('.stage')!, fitStage = () => { stage.style.top = Math.min(12, innerHeight - stage.offsetHeight - 12) + 'px'; };
+new ResizeObserver(fitStage).observe(stage); addEventListener('resize', fitStage);
 new ResizeObserver(() => drawLoupe()).observe(loupeCanvas);
 sizeCanvas(); buildPanel();
 initTheme(); initLenses(); initIntro(!shared && !seen);

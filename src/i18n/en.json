@@ -334,7 +334,7 @@
  "m_tiltNoteV": "Privacy follows the louver angle, judged from someone passing by; it rises as the louvers close.",
  "zoomAria": "Zoom",
  "zoomOut": "Zoom out",
- "zoomIn": "Zoom in",
+ "zoomIn": "Zoom in (Ctrl + wheel or pinch)",
  "zoomReset": "Show all",
  "zoomHint": "Drag to look around · double-click to go back",
  "infoH": "Technical details",

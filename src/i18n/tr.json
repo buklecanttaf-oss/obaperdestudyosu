@@ -334,7 +334,7 @@
  "m_tiltNoteV": "Mahremiyet kanat açısına göre değişir: yandan geçen birine göre hesaplanır; kanatlar kapandıkça artar.",
  "zoomAria": "Yakınlaştırma",
  "zoomOut": "Uzaklaştır",
- "zoomIn": "Yakınlaştır",
+ "zoomIn": "Yakınlaştır (Ctrl + tekerlek ya da iki parmak)",
  "zoomReset": "Tamamını göster",
  "zoomHint": "Gezinmek için sürükleyin · çift tıklayınca geri döner",
  "infoH": "Teknik bilgiler",

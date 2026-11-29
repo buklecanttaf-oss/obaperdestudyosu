@@ -1,6 +1,6 @@
 /* Zooming into the room (up to ×8): the scene itself is redrawn for the smaller view, so the fabric, the hardware's 3D and the
    light are drawn at that size (not a blown-up picture). Wheel / trackpad pinch / two-finger pinch zoom round the pointer,
-   a double click zooms in there (or back out), + / − buttons on the scene; while zoomed in a drag moves round the room instead
+   a double click zooms in there (or back out); the plain wheel scrolls the page unless already zoomed in, + / − buttons on the scene; while zoomed in a drag moves round the room instead
    of moving the blind (the blind's slider still works). The magnifier stays for macro detail of the weave. */
 import { $ } from '../util';
 import { t } from '../i18n';
@@ -34,7 +34,9 @@ export function bindZoom() {
   $('zoomIn').addEventListener('click', () => zoomTo(R.zoom.z * 1.6));
   $('zoomOut').addEventListener('click', () => zoomTo(R.zoom.z / 1.6));
   $('zoomVal').addEventListener('click', () => zoomTo(1));
-  c.addEventListener('wheel', ev => { if (lens.on) return; ev.preventDefault();
+  // the wheel scrolls the page (user: scrolling got stuck over the scene); Ctrl + wheel and a trackpad pinch (ctrlKey) zoom,
+  // and once zoomed in the wheel zooms too (out again)
+  c.addEventListener('wheel', ev => { if (lens.on || (!ev.ctrlKey && !ev.metaKey && !zoomed())) return; ev.preventDefault();
     zoomTo(R.zoom.z * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.012 : 0.0025)), ev.clientX, ev.clientY); }, { passive: false });
   c.addEventListener('dblclick', ev => { if (lens.on) return; zoomTo(zoomed() ? 1 : 2.5, ev.clientX, ev.clientY); });
   // capture phase: these run before the blind's own drag (ui/events.ts) and stop it while panning / pinching
