@@ -3,7 +3,7 @@ import type { ProductRenderer } from './types';
 import { frontLight, type Sun, type Light } from '../light/sun';
 import type { Fabric } from '../light/fabric';
 import { R, glowC, glowX, blurC } from '../render/context';
-import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
+import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt } from '../data/scene';
 import { state, motorOn, dualOn, withSide } from '../state';
 import { fabric } from '../light/fabric';
 import { clamp, css, mix, scale, sstep, type RGB } from '../util';
@@ -134,7 +134,7 @@ function asBack<T>(B: Back, fn: () => T): T {
 /* light a fabric holds back as it comes down in daylight (room dimming) */
 const block = (f: Fabric) => f.blackout ? 0.62 : (1 - Math.min(1, f.Tv * 2.4)) * 0.38;
 /* window height (m) the hem of a blind lowered c sits at, for the sun patch on the floor */
-const hemH = (c: number) => 2.37 - c * (2.37 - 0.54);
+const hemH = (c: number, top = fabricTop(c)) => metresAt(top + c * (FAB.bot - top));
 
 export const roller: ProductRenderer = {
   id: 'stor',
@@ -165,7 +165,7 @@ export const roller: ProductRenderer = {
       sunPatch(e, 0.56, hc, e.sunCol, sun);
       sunPatch(e, Math.max(0.56, hc), 2.33, mix(e.sunCol, f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2));
     } else { // open below both hems; between them only the lower one; above both through both fabrics
-      const hF = hemH(c), hB = hemH(B.c), lo = Math.min(hF, hB), hi = Math.max(hF, hB), one = hF < hB ? f : B.f;
+      const hF = hemH(c), hB = hemH(B.c, B.top), lo = Math.min(hF, hB), hi = Math.max(hF, hB), one = hF < hB ? f : B.f;
       sunPatch(e, 0.56, lo, e.sunCol, sun);
       sunPatch(e, Math.max(0.56, lo), hi, mix(e.sunCol, one.c.rgb, 0.4), sun * clamp(one.Tv * 2.2));
       sunPatch(e, Math.max(0.56, hi), 2.33, mix(mix(e.sunCol, B.f.c.rgb, 0.4), f.c.rgb, 0.4), sun * clamp(f.Tv * 2.2) * clamp(B.f.Tv * 2.2));

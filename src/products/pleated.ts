@@ -10,7 +10,7 @@
    From the catalogue: pleat/cell size, weight, thickness. Marked ASSUMPTION: profile sizes, face shading. */
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
-import { W, H, CAS, FAB, PANES, XPANES, SCENE } from '../data/scene';
+import { W, H, CAS, FAB, PANES, XPANES, SCENE, metresAt } from '../data/scene';
 import { state } from '../state';
 import { clamp, css, mix, scale, type RGB } from '../util';
 import { sunPatch, wallBounce, shadowBand, glassReflection } from '../render/room';
@@ -24,7 +24,7 @@ const PROF_MM = 16;   // ASSUMPTION: moving top / bottom profile
 const MIN_GAP = 0.04; // the two profiles never meet: the folded pack sits between them (share of the pane)
 
 /* window opening height in metres at scene y (same scale as the other blinds' sun patch) */
-const mAt = (y: number) => 2.37 - (y - CAS.y1) / (FAB.bot - CAS.y1) * (2.37 - 0.54);
+const mAt = metresAt;
 
 interface PG { x0: number; x1: number; y0: number; y1: number; yt: number; yb: number; ft: number; fb: number; n: number; e: number }
 /* one pane's pleat: head at the top of the glass, profiles at ptop / blind */

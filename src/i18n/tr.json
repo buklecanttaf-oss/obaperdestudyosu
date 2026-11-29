@@ -142,6 +142,8 @@
  "sz_pcs": "adet",
  "sz_vstack": "Toplanınca paket genişliği",
  "sz_allowDis": "Duvara montajda pencereden her yana 5 cm, boyda 10 cm taşma payı eklendi. Bu pay genel uygulamadır, Oba'nın kesin ölçü kuralı değildir; sipariş öncesi bayi ölçüsü esas alınır.",
+ "mount_tavan": "Tavana",
+ "sz_allowTavan": "Tavana montajda kasa tavanın hemen altına vidalanır; perde tavandan iner. Boy olarak tavandan pencerenin altına kadar olan mesafeyi girin; enden her yana 5 cm pay eklendi. Bu pay genel uygulamadır, Oba'nın kesin ölçü kuralı değildir; sipariş öncesi bayi ölçüsü esas alınır.",
  "sz_allowIc": "Pencere içine montajda enden 1 cm pay bırakıldı. Bu pay genel uygulamadır, Oba'nın kesin ölçü kuralı değildir; sipariş öncesi bayi ölçüsü esas alınır.",
  "sz_allowShort": "Perde ölçüsü pencereye göre eninde {w} cm, boyunda {h} cm farkla hesaplandı.",
  "wallLab": "Duvar rengi",

@@ -7,7 +7,7 @@
 import { drawElcek, hardwareColour } from '../render/cord';
 import type { ProductRenderer } from './types';
 import { R } from '../render/context';
-import { W, H, FAB, CAS, PANES, XPANES, SCENE } from '../data/scene';
+import { W, H, FAB, CAS, PANES, XPANES, SCENE, metresAt } from '../data/scene';
 import { state, motorOn } from '../state';
 import { clamp, css, mix, scale, hex, type RGB } from '../util';
 import { TAPE_COLORS } from '../data/options';
@@ -32,7 +32,7 @@ export const hasLadderChoice = (s: Series) => s.cat === 'ahsap' || s.cat === 'tr
 const SS = 4;                                     // vertical supersampling
 
 /* window opening height in metres at scene y (same scale as the roller blind's sun patch) */
-const mAt = (y: number) => 2.37 - (y - CAS.y1) / (FAB.bot - CAS.y1) * (2.37 - 0.54);
+const mAt = metresAt;
 
 /* stack height (cm) for a drop (cm): catalogue table for wood; aluminium has none in the catalogue */
 const ALU_STACK_PER_SLAT_MM = 0.75; // ASSUMPTION: 0.2 mm slat + ladder rungs, packed

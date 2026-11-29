@@ -14,6 +14,7 @@ export interface Scene {
   floor: { Z0: number; pxPerM: number; cx: number; cy: number; camH: number }; // floor projection
   sunArea: { x0: number; x1: number; y0: number }; // where the sun patch may fall (floor in front of the window)
   chainBottom: number;
+  ceilingY: number;        // where the ceiling meets the window wall (a ceiling-mounted head hangs right under it)
   mobileView: number[]; // [x, y, w, h]: the part shown on narrow screens (same aspect ratio, closer to the window)
   walls: number[][];       // wall polygons (x, y, x, y, …) for repainting; refined per pixel by colour (render/wall.ts)
   wallExclude: number[][]; // furniture in front of the walls (sofa, side table, pot) and the window frame
@@ -36,7 +37,19 @@ export function setRoom(id: RoomId) {
     else if (cur && typeof cur === 'object') { for (const q of Object.keys(cur)) delete cur[q]; Object.assign(cur, v); }
     else S[k] = v;
   }
+  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top }); mounted = '';
 }
+/* the head as photographed (on the wall over the window); a ceiling mount lifts the cassette and the fabric's top to the ceiling */
+const BASE = { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top };
+let mounted = '';
+export function applyMount(mount: string) {
+  if (mount === mounted) return; mounted = mount;
+  const d = mount === 'tavan' ? SCENE.ceilingY + 2 - BASE.casY0 : 0; // cassette right under the ceiling line
+  SCENE.CAS.y0 = BASE.casY0 + d; SCENE.CAS.y1 = BASE.casY1 + d; SCENE.FAB.top = BASE.fabTop + d;
+}
+/* height above the floor (m) of a scene row on the window wall: the photographed head is at 2.37 m, the fabric's lowest point at
+   0.54 m (window measured earlier); fixed to the wall, not to where the cassette is mounted */
+export const metresAt = (y: number) => 2.37 - (y - BASE.casY1) / (SCENE.FAB.bot - BASE.casY1) * (2.37 - 0.54);
 export const { W, H, FAB, CAS, PANES, XPANES, PH } = SCENE;
 export const PHOTO_KEYS = Object.keys(PH);
 

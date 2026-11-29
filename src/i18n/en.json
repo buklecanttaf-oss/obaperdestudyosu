@@ -142,6 +142,8 @@
  "sz_pcs": "pcs",
  "sz_vstack": "Stack width when drawn",
  "sz_allowDis": "On the wall, 5 cm is added on each side and 10 cm in height. This is common practice, not Oba's exact rule; the dealer's measurement before ordering is what counts.",
+ "mount_tavan": "Ceiling",
+ "sz_allowTavan": "With a ceiling mount the cassette is fixed right under the ceiling and the blind drops from there. For the height, enter the distance from the ceiling to below the window; 5 cm a side was added to the width. This is common practice, not Oba's exact rule; the dealer's measurement before ordering is what counts.",
  "sz_allowIc": "Inside the window, 1 cm is taken off the width. This is common practice, not Oba's exact rule; the dealer's measurement before ordering is what counts.",
  "sz_allowShort": "The blind size is the window size with {w} cm in width and {h} cm in height.",
  "wallLab": "Wall colour",

@@ -4,7 +4,7 @@ import { isSlatLike, typeOf } from '../data/catalog';
    In compare mode side B is drawn on its own canvas and copied in right of the split. */
 import { R, viewXf } from './context';
 import { glState } from './gl';
-import { W, H, SCENE } from '../data/scene';
+import { W, H, SCENE, applyMount } from '../data/scene';
 import { measure, setCam, camOff } from './camera';
 import { paintWalls } from './wall';
 import { mechLight } from './mechanism';
@@ -52,6 +52,7 @@ export function drawScene(e: Sun, f: Fabric): any { return state.view === 'in' ?
 const cmpC = document.createElement('canvas'), cmpX = cmpC.getContext('2d') as CanvasRenderingContext2D;
 export function render() {
   if (!R.ready) return;
+  applyMount(state.win.mount);
   if (!R.cv.clientWidth) return; // studio hidden (intro on screen): nothing to draw, and a 0-px canvas would stall the texture scaling
   glState.uses = 0;
   const cv = R.cv;
