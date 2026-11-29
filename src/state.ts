@@ -4,6 +4,7 @@ import { SERIES, CAT, typeOf } from './data/catalog';
 import { MECH_COLORS, TAPE_COLORS, CASSETTES, BOTTOM_BARS, VALANCE_COLORS } from './data/options';
 import { i18n } from './i18n';
 import { ROOMS, type RoomId } from './data/scene';
+import { fitCustom, type Custom } from './render/custom';
 
 export interface Sel { series: number; color: number }
 export type Side = 'A' | 'B' | 'K'; // K: back layer of the double roller blind
@@ -14,7 +15,8 @@ export const state = {
   motor: false, // motorised (D'elite): no chain/cord, a motor head on the headrail, moved by the remote (roller, venetian, vertical)
   vside: 'sol', // vertical blind: side the louvers stack on ('sol' left | 'sag' right)
   win: { w: 0, h: 0, mount: 'dis' as 'dis' | 'ic' | 'tavan' | 'yer' }, // window size in cm (0 = not given) and mounting
-  room: 'living' as RoomId, // the room photographed (data/scenes.json)
+  room: 'living' as RoomId,
+  custom: { w: 180, h: 140, sill: 85, n: 2, frame: 'beyaz' } as Custom, // "Kendi odan": the user's window (cm, sashes, frame colour) // the room photographed (data/scenes.json)
   wall: '', // wall colour '#rrggbb', '' = the photo's own
   ptop: 0, // pleated blind: top profile as a share of the pane (state.blind is the bottom profile)
   // double roller blind (stor only, not in compare mode): sel.A is the front (room side) sheer/screen, sel.K the back
@@ -49,6 +51,7 @@ try {
   if (s && (s.vside === 'sol' || s.vside === 'sag')) state.vside = s.vside;
   if (s && typeof s.ptop === 'number' && s.ptop >= 0 && s.ptop < 1) state.ptop = s.ptop;
   if (s && (ROOMS as string[]).includes(s.room)) state.room = s.room;
+  if (s && s.custom && typeof s.custom === 'object') state.custom = fitCustom({ ...state.custom, ...s.custom });
   if (s && typeof s.wall === 'string' && /^(#[0-9a-f]{6})?$/i.test(s.wall)) state.wall = s.wall;
   if (s && s.win && +s.win.w >= 0 && +s.win.h >= 0 && ['dis', 'ic', 'tavan', 'yer'].includes(s.win.mount)) state.win = { w: +s.win.w | 0, h: +s.win.h | 0, mount: s.win.mount };
 } catch (e) { }
@@ -73,7 +76,7 @@ export function withSide<T>(side: Side, fn: () => T): T { const keep = state.sid
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, tul: state.tul, kapak: state.kapak, win: state.win, room: state.room, wall: state.wall, ptop: state.ptop }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, tul: state.tul, kapak: state.kapak, win: state.win, room: state.room, custom: state.custom, wall: state.wall, ptop: state.ptop }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

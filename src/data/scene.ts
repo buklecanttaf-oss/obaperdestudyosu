@@ -27,11 +27,12 @@ export interface Scene {
   inside: string[]; outside: { day: string; night: string };
   suits: string[];
   look: { a: string; back?: string; mount?: 'dis' | 'tavan' | 'yer'; set: Record<string, unknown> }; // the blind that suits the room best, put up when the room is picked (user)         // product types that suit this room's window best (marked "Önerilen" in the product step)
-  photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
+  photoPrefix: string;
+  custom?: boolean;        // the user's own window drawn on an empty wall (render/custom.ts): the geometry below is replaced     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }
 
-export type RoomId = 'living' | 'yatak' | 'otel' | 'ofis' | 'mutfak' | 'balkon' | 'cati';
+export type RoomId = 'living' | 'yatak' | 'otel' | 'ofis' | 'mutfak' | 'balkon' | 'cati' | 'kendi';
 export const ROOMS = Object.keys(scenes) as RoomId[];
 export const SCENE: Scene = structuredClone((scenes as any).living);
 /* switch the room: every field copied into the live objects (arrays and records are refilled, not replaced) */
@@ -44,6 +45,13 @@ export function setRoom(id: RoomId) {
     else if (cur && typeof cur === 'object') { for (const q of Object.keys(cur)) delete cur[q]; Object.assign(cur, v); }
     else S[k] = v;
   }
+  Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top, fabBot: SCENE.FAB.bot }); mounted = ''; geoVer.n++;
+}
+/* the user's own window (render/custom.ts): its geometry in place of the photographed one */
+export function setGeometry(g: { PANES: number[][]; FAB: Scene['FAB']; CAS: Scene['CAS']; chainBottom: number; reveal: number[] }) {
+  SCENE.PANES.splice(0, SCENE.PANES.length, ...g.PANES); Object.assign(SCENE.FAB, g.FAB); Object.assign(SCENE.CAS, g.CAS);
+  SCENE.chainBottom = g.chainBottom;
+  const [x0, y0, x1, y1] = g.reveal; SCENE.wallExclude[0] = [x0, y0, x1, y0, x1, y1, x0, y1];
   Object.assign(BASE, { casY0: SCENE.CAS.y0, casY1: SCENE.CAS.y1, fabTop: SCENE.FAB.top, fabBot: SCENE.FAB.bot }); mounted = ''; geoVer.n++;
 }
 /* bumped whenever the window geometry changes (room, mount): what is built from it once (the 3D stages' shadow wall) rebuilds */
