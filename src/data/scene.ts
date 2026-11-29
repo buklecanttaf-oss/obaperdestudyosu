@@ -20,7 +20,7 @@ export interface Scene {
   wallPaintFrom: string;   // the daylight photo the wall's own paint colour is measured from
   facadeGlow: { x: number; y0: number; r0: number; y1: number; r1: number }; // warm light spilling onto the facade
   inside: string[]; outside: { day: string; night: string };
-  photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (the facade photos are shared)
+  photoPrefix: string;     // the room's photo file names: photo/<prefix><key>-<w>.avif (inside and facade)
   PH: Record<string, { sky?: number; room?: number; roomRGB?: number[]; day?: number; lamp?: number }>; // measured light per photo
 }
 

@@ -1,5 +1,5 @@
 /* The room the blind is shown in (Salon / Yatak odası). Each room is its own set of photographs (data/scenes.json); a room's
-   photos are loaded the first time it is chosen and kept, the facade photos are shared. Switching swaps the photos and the
+   photos (inside and its own facade) are loaded the first time it is chosen and kept. Switching swaps the photos and the
    scene's measurements, and drops what was measured on the other room's photos (wall mask, camera grain). */
 import { $, pressGroup } from '../util';
 import { t } from '../i18n';
@@ -13,7 +13,6 @@ import { resetCamera } from '../render/camera';
 import { queueHash } from '../share';
 
 const loaded: Partial<Record<RoomId, Record<string, HTMLImageElement>>> = {};
-const shared: Record<string, HTMLImageElement> = {}; // the facade photos, the same for every room
 let busy: Promise<void> | null = null, shown: RoomId | '' = '';
 
 /* the size the screen needs (1280 or 2528 px wide), AVIF, else WebP, else the old JPEG (REALISM.md A8) */
@@ -23,10 +22,8 @@ function photo(file: string) {
 }
 async function photosOf(id: RoomId) {
   if (loaded[id]) return loaded[id]!;
-  const S = (scenes as any)[id], outside = Object.values(S.outside) as string[], out: Record<string, HTMLImageElement> = {};
-  await Promise.all(PHOTO_KEYS.map(async k => {
-    out[k] = outside.includes(k) ? (shared[k] ??= await photo(k)) : await photo(S.photoPrefix + k);
-  }));
+  const pre = (scenes as any)[id].photoPrefix as string, out: Record<string, HTMLImageElement> = {};
+  await Promise.all(PHOTO_KEYS.map(async k => { out[k] = await photo(pre + k); }));
   return (loaded[id] = out);
 }
 /* show the room: its photos first (the old room stays on screen while they load), then the scene's measurements */

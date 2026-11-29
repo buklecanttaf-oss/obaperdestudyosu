@@ -622,3 +622,12 @@ body.intro-on .stepbar{display:none!important}
 .presets .cardhint{margin:0 0 4px}.presets .precards{padding-left:0;padding-right:0}
 /* the 3D close-up step disappears when there is nothing to show (its figure hidden) */
 .step3d:has(> #detailBox[hidden]){display:none}
+/* room tabs above the scene (ui/room.ts): big, with a picture of each room, so the choice is seen at once */
+.rooms{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.rooms .rlab{font:600 13px/1 var(--f);color:var(--muted);margin-right:2px;flex:none}
+.rooms button{flex:none;display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 var(--f);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.rooms button i{width:60px;height:40px;border-radius:9px;background:var(--sunk) center/cover no-repeat}
+.rooms button:hover{border-color:var(--muted)}
+.rooms button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rooms.busy button{cursor:progress;opacity:.7}
+@media (max-width:560px){.rooms .rlab{display:none}.rooms button{font-size:13px;padding-right:12px}.rooms button i{width:48px;height:32px}}
