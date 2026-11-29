@@ -35,6 +35,8 @@
  "tip_ofis": "Floor-to-ceiling glass: vertical blinds or a wide screen roller; cuts screen glare and keeps the garden in view.",
  "room_mutfak": "Kitchen",
  "tip_mutfak": "Small single sash: an aluminium venetian or a pleated blind inside the window; easy to wipe, clears the worktop.",
+ "room_balkon": "Balcony door",
+ "tip_balkon": "Balcony door + window: one wide vertical blind covers both and stacks aside for the door; a roller can drop to door length.",
  "room_otel": "Hotel room",
  "room_yatak": "Bedroom",
  "weatherLab": "Sky",

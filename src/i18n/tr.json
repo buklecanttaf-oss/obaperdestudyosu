@@ -35,6 +35,8 @@
  "tip_ofis": "Boydan boya cam: dikey perde ya da geniş screen stor; ekranda parlamayı keser, bahçeyi gösterir.",
  "room_mutfak": "Mutfak",
  "tip_mutfak": "Küçük tek kanat: alüminyum jaluzi ya da plise, pencere içine; kolay silinir, tezgâha taşmaz.",
+ "room_balkon": "Balkon kapısı",
+ "tip_balkon": "Balkon kapısı + pencere: tek geniş dikey perde ikisini birden kapatır, kapı açılınca yana toplanır; stor da kapı boyunda iner.",
  "room_otel": "Otel odası",
  "room_yatak": "Yatak odası",
  "weatherLab": "Hava",
