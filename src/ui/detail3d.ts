@@ -34,7 +34,7 @@ function init(cv: HTMLCanvasElement) {
   key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0004; Object.assign(key.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 3 });
   scene.add(key, new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 0.5));
   // a piece of painted wall behind it, to take its shadow (and show how far it stands off the wall)
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ color: 0xe9e5de, roughness: 0.95 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ color: 0xc9c1b4, roughness: 0.95 })); // greige: white and cream hardware still stands out (it vanished on near-white)
   wall.position.set(0, -0.15, 0); wall.receiveShadow = true; scene.add(wall);
   camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.01, 10);
   controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false;

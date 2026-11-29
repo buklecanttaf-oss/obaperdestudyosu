@@ -1,5 +1,5 @@
 {
- "title": "Deneyim Stüdyosu",
+ "title": "Experience Studio",
  "proto": "Concept prototype",
  "lede": "Choose a blind and slide through the day: see the light it lets in, how it looks from outside and the texture of the fabric.",
  "sceneAria": "Roller blind simulation on a room photograph",
@@ -210,7 +210,7 @@
  "navAria": "Page navigation",
  "themeAria": "Dark theme",
  "modelsH": "Blind models",
- "modelsP": "Four models, one room. Pick one and start the studio with it.",
+ "modelsP": "Four models, eight rooms, or enter your own window. Pick one and start the studio with it.",
  "tryBtn": "Try it",
  "tryP": "In Deneyim Stüdyosu you see the fabrics in this room, from morning to night.",
  "introFoot": "Concept prototype. Room images are AI-generated; product names, colours and technical data come from Oba's catalogues.",
