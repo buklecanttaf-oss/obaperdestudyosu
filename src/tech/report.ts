@@ -14,7 +14,7 @@ const MEAS: (keyof Site)[] = ['winW', 'winH', 'topClear', 'wallAbove', 'ceilingH
 export function openReport(o: { site: Site; results: Result[]; project: string; client: string }) {
   const s = o.site, en = i18n.lang === 'en', date = new Date().toLocaleDateString(en ? 'en-GB' : 'tr-TR');
   const unknown = MEAS.filter(k => s[k] === null).map(k => tt('me_' + (k as string)));
-  const body = `<header class="rhead"><img src="${location.origin}${import.meta.env.BASE_URL}logo-oba.png" alt="Oba" height="36"><div><h1>${tt('techTitle')} — ${en ? 'Technical report' : 'Teknik rapor'}</h1>
+  const body = `<header class="rhead"><img src="${location.origin}${import.meta.env.BASE_URL}logo-oba-mavi.png" alt="Oba" height="36"><div><h1>${tt('techTitle')} — ${en ? 'Technical report' : 'Teknik rapor'}</h1>
     <p>${esc(o.project) || '—'} · ${esc(o.client) || '—'} · ${date}</p></div></header>
     <p class="rwarn">${tt('disclaimer')}</p>
     <h2>${en ? 'Site' : 'Mekân'}</h2><table class="ttable"><tr><th>${tt('step1')}</th><td>${tt('w_' + s.window)}</td><th>${tt('step3')}</th><td>${tt('m_' + s.mount)}</td></tr>

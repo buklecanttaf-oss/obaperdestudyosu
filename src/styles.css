@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,.split:focus-visi
 /* ── top bar: logo + name, one quiet line of help, prototype tag and language ── */
 header.top{max-width:calc(var(--sw) + 540px);margin-inline:auto;display:flex;align-items:center;gap:8px 24px;padding:14px 0 12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;flex:none}
-.brand .mark{display:block;flex:none;height:34px;aspect-ratio:433/312;background:var(--accent);
+.brand .mark{display:block;flex:none;height:34px;aspect-ratio:433/312;background:var(--oba,var(--accent));
   -webkit-mask:url(/logo-oba.png) center/contain no-repeat;mask:url(/logo-oba.png) center/contain no-repeat}
 .brand h1{margin:0;font-weight:600;font-size:24px;line-height:1;letter-spacing:-.025em;white-space:nowrap}
 .lede{margin:0;flex:1 1 320px;max-width:62ch;color:var(--muted);font-size:13.5px;line-height:1.45;padding-left:24px;border-left:1px solid var(--line)}
@@ -415,7 +415,7 @@ body.intro-on{padding:0}
 .inav{position:fixed;z-index:50;top:14px;left:0;right:0;padding:0 var(--pad);pointer-events:none}
 .gbar{pointer-events:auto;max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-radius:99px}
 .gbrand{display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;color:inherit;text-decoration:none;font-weight:600;font-size:14.5px;letter-spacing:-.015em;white-space:nowrap}
-.gbrand .mark{display:block;height:20px;aspect-ratio:433/312;background:var(--accent);-webkit-mask:url(/logo-oba.png) center/contain no-repeat;mask:url(/logo-oba.png) center/contain no-repeat}
+.gbrand .mark{display:block;height:20px;aspect-ratio:433/312;background:var(--oba,var(--accent));-webkit-mask:url(/logo-oba.png) center/contain no-repeat;mask:url(/logo-oba.png) center/contain no-repeat}
 .glinks{display:flex;margin:0 auto}
 .glinks a{padding:9px 16px;border-radius:99px;color:inherit;text-decoration:none;font-size:14px;font-weight:500;opacity:.72;white-space:nowrap}
 .glinks a[aria-current="true"],.glinks a:hover{opacity:1}
@@ -689,3 +689,8 @@ body.intro-on .stepbar{display:none!important}
 .detail #dFrom{border:0;background:none;color:var(--accent);font:600 12px var(--f);cursor:pointer;padding:4px}
 .detail .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.kat-on .stepbar{display:none!important} body.kat-on{padding-bottom:0}
+
+/* Oba's own logo blue (#1C407C, measured on the printed catalogues); on the dark theme the logo keeps the light accent */
+:root{--oba:#1c407c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oba:var(--accent)}}
+:root[data-theme="dark"]{--oba:var(--accent)}

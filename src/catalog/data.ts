@@ -56,4 +56,7 @@ export const CATALOGS: Catalog[] = [
 ];
 export const catalogById = (id: string) => CATALOGS.find(c => c.id === id) ?? null;
 export const coverOf = (c: Catalog) => `katalog/${c.id}.webp`;
+/* the example picture of a series (scripts/make-catalog-series.mjs): the blind in a room, in the series' middle colour */
+export const exampleColor = (n: number) => Math.floor(n / 2);
+export const exampleOf = (k: string) => `katalog/s/${k}.webp`;
 export const pdfOf = (c: Catalog, lang: string) => `katalog/oba-${c.id}${lang === 'en' ? '-en' : ''}.pdf`;

@@ -2,7 +2,7 @@
    which). The same page prints as the catalogue's PDF (catalog.css @media print; scripts/make-catalog-pdfs.mjs). */
 import './catalog.css';
 import type * as THREE from 'three';
-import { CATALOGS, catalogById, coverOf, pdfOf, type Catalog, type Txt } from './data';
+import { CATALOGS, catalogById, coverOf, pdfOf, exampleColor, exampleOf, type Catalog, type Txt } from './data';
 import { SERIES, type Series } from '../data/catalog';
 import { CASSETTES, DUAL_CASSETTE, BOTTOM_BARS, MECH_COLORS, VALANCES, VALANCE, VALANCE_COLORS, SIDE_CAPS, SIDE_CAP_COLORS, TAPE_COLORS, CONTACT_EMAIL, type Cassette } from '../data/options';
 import { cassetteShape, valanceShape, capShape } from '../render/profiles';
@@ -57,7 +57,7 @@ function page(c: Catalog) {
   const body = c.kind === 'rail' ? rail() : c.kind === 'ada' ? ada() : c.kind === 'tape' ? tapes() : S.map(({ s, i }) => series(s, i, c)).join('');
   return `<div class="ktop" id="kTop"><button type="button" class="kback" data-back>← ${t('nav_studio')}</button><a href="#katalog" class="kcrumb">${L('Tüm kataloglar', 'All catalogues')}</a>
     <a class="kbtn" href="${BASE}${pdfOf(c, i18n.lang)}" download>${L('PDF indir', 'Download PDF')}</a></div>
-  <section class="kcover"><div class="kctext"><img class="klogo" src="${BASE}logo-oba.png" alt="Oba" height="40"><p class="kkick">${esc(x(c.kicker))}</p><h1>${esc(x(c.title))}</h1>
+  <section class="kcover"><div class="kctext"><img class="klogo" src="${BASE}logo-oba-mavi.png" alt="Oba" height="40"><p class="kkick">${esc(x(c.kicker))}</p><h1>${esc(x(c.title))}</h1>
       <p class="klede">${esc(x(c.lede))}</p>
       <dl class="kfacts">${n.a ? `<div><dt>${n.la}</dt><dd>${n.a}</dd></div>` : ''}<div><dt>${L('renk', 'colours')}</dt><dd>${n.b}</dd></div>${facts(c)}</dl></div>
     <figure class="kcimg"><img src="${BASE}${coverOf(c)}" alt="" width="1200" height="900"></figure></section>
@@ -91,10 +91,16 @@ function stackTable(s: Series) {
   return `<div class="kstack"><h4>${t('sp_stack')}</h4><table><tr><th>${L('Perde boyu', 'Blind drop')}</th>${st.map(([d]) => `<td>${d} cm</td>`).join('')}</tr>
     <tr><th>${L('Toplama', 'Stack')}</th>${st.map(([, v]) => `<td>${v} cm</td>`).join('')}</tr></table></div>`;
 }
+/* the series in a room (studio picture), as Oba's catalogues show each fabric applied */
+function example(s: Series, si: number) {
+  const ci = exampleColor(s.colors.length), col = s.colors[ci];
+  return `<figure class="kex"><button type="button" class="kexb" data-s="${si}" data-c="${ci}"><img src="${BASE}${exampleOf(s.k)}" alt="" loading="lazy" width="1200" height="900" onerror="this.closest('figure').remove()"></button>
+    <figcaption>${L('Örnek uygulama', 'Example')} · ${esc(col.code)} <span>${L('Deneyim Stüdyosu görseli', 'Experience Studio image')}</span></figcaption></figure>`;
+}
 function series(s: Series, si: number, c: Catalog) {
   const big = c.kind === 'slat' || c.kind === 'vertical';
   return `<section class="kser" id="k-${s.k}"><header><div><p class="kkick">${esc(x(c.kicker))}</p><h2>${esc(tv(s.name))}</h2></div><span class="kcount">${s.colors.length} ${L('renk', 'colours')}</span></header>
-    ${specs(s)}${stackTable(s)}
+    <div class="kserin"><div class="kserl">${specs(s)}${stackTable(s)}</div>${example(s, si)}</div>
     <div class="ksw ${big ? 'wide' : ''}">${s.colors.map((col, ci) => `<button type="button" class="kchip" data-s="${si}" data-c="${ci}">
       <span class="kimg" style="background-color:${rgb(col.rgb)}"><img src="${BASE}${col.thumb}" alt="" loading="lazy" onerror="this.remove()"></span>
       <b>${esc(col.code)}</b>${(col as any).name ? `<small>${esc(tv((col as any).name))}</small>` : ''}${(col as any).width ? `<small class="kw">${esc(tv((col as any).width))}</small>` : ''}</button>`).join('')}</div></section>`;
@@ -134,7 +140,7 @@ function tapes() {
     <p class="kmuted">${L('Ahşap ve Truwood jaluzilerde merdiven ipinin yerine kullanılır.', 'Used instead of the ladder cord on wood and Truwood venetians.')}</p></section>`;
 }
 function foot(c: Catalog | null) {
-  return `<footer class="kfoot"><img src="${BASE}logo-oba.png" alt="Oba" height="28"><div>
+  return `<footer class="kfoot"><img class="klogo2" src="${BASE}logo-oba-mavi.png" alt="Oba" height="28"><div>
     <p>${L('Renkler ekranda ve baskıda farklı görünebilir; kesin renk için numune isteyin. Teknik değerler OBA kataloglarından alınmıştır.', 'Colours may look different on screen and in print; ask for a sample for the exact colour. Technical values are from OBA\'s catalogues.')}
     ${c ? `${L('Kaynak', 'Source')}: OBA “${esc(c.src)}”.` : ''}</p><p><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> · obaperdesan.com.tr</p></div></footer>`;
 }
@@ -144,7 +150,7 @@ function click(ev: Event) {
   const el = ev.target as HTMLElement;
   if (el.closest('[data-back]')) return onBack();
   const j = el.closest<HTMLElement>('[data-jump]'); if (j) { ev.preventDefault(); document.getElementById(j.dataset.jump!)?.scrollIntoView({ behavior: 'smooth' }); return; }
-  const b = el.closest<HTMLElement>('.kchip'); if (b) return zoom(+b.dataset.s!, +b.dataset.c!);
+  const b = el.closest<HTMLElement>('.kchip, .kexb'); if (b) return zoom(+b.dataset.s!, +b.dataset.c!);
   const tr = el.closest<HTMLElement>('[data-try]'); if (tr) { (root.querySelector('#kZoom') as HTMLDialogElement)?.close(); const [s, c] = tr.dataset.try!.split(',').map(Number); onTry({ series: s, color: c }); }
   if (el.closest('[data-close]') || el.id === 'kZoom') (root.querySelector('#kZoom') as HTMLDialogElement)?.close();
 }
