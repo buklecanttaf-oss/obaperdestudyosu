@@ -27,6 +27,10 @@ const fmt = (f: F<any>) => f.v === null ? '—' : Array.isArray(f.v) ? (Array.is
 const unitVal = (v: number | null) => v === null ? '' : U.unit === 'cm' ? String(Math.round(v) / 10) : String(Math.round(v));
 
 let root: HTMLElement;
+/* opened from the studio: its window size, mounting and blind family arrive here; values the studio does not know stay as they are */
+export function techPreset(pre: { site?: Partial<Site>; scope?: string; tab?: Tab }) {
+  if (pre.site) Object.assign(U.site, pre.site); if (pre.scope) U.scope = pre.scope; if (pre.tab) U.tab = pre.tab; U.open = ''; keep(); if (root) draw();
+}
 export function mountTech(el: HTMLElement) { root = el; draw(); document.addEventListener('oba:lang', () => { if (!root.hidden) draw(); }); }
 
 function draw() {

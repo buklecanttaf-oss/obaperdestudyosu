@@ -25,7 +25,8 @@ export function buildSummary() {
   if (typeOf(SERIES[state.series]) === 'stor') out.push(chip('ust', t(dualOn() ? 'dual_1' : 'dual_0')));
   if (!$('motor').closest('[data-ctl]')!.hasAttribute('hidden')) out.push(chip('motor', t(state.motor ? 'op_motor' : 'op_manual')));
   out.push(chip('winW', state.win.w && state.win.h ? `${state.win.w} × ${state.win.h} cm` : t('sumSize')));
-  el.innerHTML = `<span class="sumlab">${t('sumLab')}</span>` + out.join('');
+  // the way into the Technical Studio, where people already look (user: Teknik was hard to find); handled in tech/nav.ts
+  el.innerHTML = `<span class="sumlab">${t('sumLab')}</span>` + out.join('') + `<button class="techchip" type="button" data-tech="1">${t('techChip')} →</button>`;
 }
 /* scroll the panel to the setting and flash it */
 export function go(id: string) {

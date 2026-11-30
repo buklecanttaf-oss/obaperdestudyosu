@@ -654,3 +654,24 @@ body.intro-on .stepbar{display:none!important}
 #wallPop>summary:hover{box-shadow:inset 0 0 0 1px var(--muted)}
 /* the wall colour now opens from the left end of the bar */
 #wallPop .popbody{right:auto;left:0}
+
+/* Technical Studio entry points (user: hard to find for someone who doesn't know it) */
+.snav .navtech,.glinks .navtech{position:relative;color:var(--accent);font-weight:600}
+.snav .navtech::after,.glinks .navtech::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--sun)}
+.techcta{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;
+  border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;background:var(--accent-soft,rgba(29,63,143,.07));transition:border-color .15s,transform .15s}
+.techcta:hover{border-color:var(--accent);transform:translateY(-1px)}
+.techcta .tcico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--accent-ink,#fff)}
+.techcta .tctx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0} .techcta b{font-size:14.5px}
+.techcta .tctx span{font-size:12.5px;color:var(--muted);line-height:1.4} .techcta .tcgo{flex:none;font-size:20px;color:var(--accent)}
+.itech{max-width:var(--maxw);margin:0 auto;padding:40px var(--pad) 8px;scroll-margin-top:70px}
+.itechin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 48px;align-items:center;padding:40px;border-radius:32px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.itkick{margin:0 0 10px;font:600 12.5px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.itech h2{margin:0 0 12px;font-weight:600;font-size:clamp(28px,3vw,44px);letter-spacing:-.04em;line-height:1.05}
+.itech p{margin:0 0 20px;color:var(--muted);font-size:16px;line-height:1.5;max-width:46ch}
+.itlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.itlist li{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:16px;background:var(--sunk)}
+.itlist b{font-size:15.5px} .itlist span{color:var(--muted);font-size:13.5px;line-height:1.4}
+@media (max-width:760px){.itechin{grid-template-columns:minmax(0,1fr);padding:24px;border-radius:24px}}
+.summary .techchip{margin-left:auto;padding:6px 13px;background:var(--accent);color:var(--accent-ink,#fff);box-shadow:none;font-weight:600}
+.summary .techchip:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
