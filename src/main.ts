@@ -22,6 +22,7 @@ import { bindRoom, showRoom } from './ui/room';
 import { applyToken, hash } from './share';
 import { initTheme, initLenses } from './ui/glass';
 import { initIntro } from './ui/intro';
+import { bindTechNav } from './tech/nav';
 
 buildCats();
 bindEvents(); bindPresets(); bindSummary(); bindGuide(); bindStepbar(); bindZoom(); bindRoom();
@@ -39,7 +40,7 @@ const stage = document.querySelector<HTMLElement>('.stage')!, fitStage = () => {
 new ResizeObserver(fitStage).observe(stage); addEventListener('resize', fitStage);
 new ResizeObserver(() => drawLoupe()).observe(loupeCanvas);
 sizeCanvas(); buildPanel();
-initTheme(); initLenses(); initIntro(!shared && !seen);
+initTheme(); initLenses(); initIntro(!shared && !seen); bindTechNav();
 showRoom(state.room).then(() => { R.ready = true; $('loading').hidden = true; render(); startGuide(); })
   .catch(() => { $('loading').textContent = t('loadFail'); });
 
