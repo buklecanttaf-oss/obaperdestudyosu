@@ -1,6 +1,8 @@
-/* Close-up of the chosen hardware (panel, "Mechanism" step): one end of it, as in the catalogue photos, on a piece of wall, turned
-   with a drag (zoom with the wheel / a pinch). From a room 5 m away a 9 cm cassette or a 2.5 cm side cap is a strip; here its
-   cross-section, end cap and finish can be seen. Built from the same catalogue profiles as the room scene (render/profiles.ts). */
+/* 3D view of the chosen blind (panel, "3D görünüm" step): the whole blind on a window, at the size entered in the size step
+   (120 × 150 cm when none), turned with a drag, zoomed with the wheel / a pinch. "Mekanizma ucu" flies to one end, where the
+   cassette's cross-section, end cap and finish show (it used to show only that 34 cm end piece — user: looked broken).
+   Built from the same catalogue profiles as the room scene (render/profiles.ts). The blind can be downloaded (GLB / OBJ) for
+   architects' own models, at real size in metres. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -19,28 +21,28 @@ import { css } from '../util';
 import type { Color } from '../data/catalog';
 import type { MechColor } from '../data/options';
 
-const L = 0.34; // length of the piece shown, m
+let L = 1.3; // width of the blind shown, m (set in build)
 let renderer: THREE.WebGLRenderer | null = null, camera: THREE.PerspectiveCamera, controls: OrbitControls, failed = false;
-const scene = new THREE.Scene(), group = new THREE.Group(); scene.add(group);
+const scene = new THREE.Scene(), group = new THREE.Group(), env = new THREE.Group(); scene.add(group, env); group.name = 'Oba perde';
 const texCache: Record<string, THREE.Texture> = {}; // one texture per image (the fabric's own, loaded once by render/fabric.ts)
-let lastKey = '', retry = 0;
+let lastKey = '', retry = 0, key: THREE.DirectionalLight;
+const views = { all: { t: new THREE.Vector3(), p: new THREE.Vector3() }, end: { t: new THREE.Vector3(), p: new THREE.Vector3() } };
 
 function init(cv: HTMLCanvasElement) {
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { failed = true; return; }
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(0.5, 0.9, 0.9); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0004; Object.assign(key.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 3 });
-  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 0.5));
-  // a piece of painted wall behind it, to take its shadow (and show how far it stands off the wall)
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ color: 0xc9c1b4, roughness: 0.95 })); // greige: white and cream hardware still stands out (it vanished on near-white)
-  wall.position.set(0, -0.15, 0); wall.receiveShadow = true; scene.add(wall);
-  camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.01, 10);
+  key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(0.9, 1.4, 1.6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004;
+  scene.add(key, key.target, new THREE.HemisphereLight(0xffffff, 0xd8d2c8, 0.5));
+  camera = new THREE.PerspectiveCamera(30, 4 / 3, 0.01, 30);
   controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.enablePan = false;
-  controls.minDistance = 0.18; controls.maxDistance = 0.9; controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2; controls.maxPolarAngle = Math.PI * 0.62;
+  controls.minDistance = 0.15; controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2; controls.maxPolarAngle = Math.PI * 0.62;
   controls.addEventListener('change', draw);
   new ResizeObserver(() => size()).observe(cv);
+  $('detailBox').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+    if (b.dataset.dv) look(b.dataset.dv as 'all' | 'end'); else if (b.dataset.dl) download(b.dataset.dl as 'glb' | 'obj'); });
 }
 function size() {
   if (!renderer) return; const cv = renderer.domElement, w = cv.clientWidth, h = Math.round(w * 0.75); if (!w) return;
@@ -70,67 +72,132 @@ function cloth(f: ReturnType<typeof fabric>, x0: number, w: number, y0: number, 
 /* what is shown, and a key to rebuild only on change */
 function spec() {
   const s = SERIES[state.series], type = typeOf(s), V = valanceOn() ? valanceFor() : null;
-  return { type, V, key: [state.series, state.color, state.mech, state.kasa, state.etek, state.kapak, state.mcol, state.acol, state.ada, state.dual, state.sel.K.series, state.sel.K.color, state.lcol, state.ladder, type, !!V].join('|') };
+  return { type, V, key: [state.series, state.color, state.mech, state.kasa, state.etek, state.kapak, state.mcol, state.acol, state.ada, state.dual, state.sel.K.series, state.sel.K.color, state.lcol, state.ladder, type, !!V, state.win.w, state.win.h, state.win.mount].join('|') };
+}
+
+/* the window the blind hangs on: wall with an opening, its reveals, a white frame and the glass (not part of the download) */
+function windowOn(W: number, H: number, yTop: number, D: number) {
+  for (const c of [...env.children]) { env.remove(c); const m = c as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material)?.dispose(); }
+  const x0 = -W / 2, x1 = W / 2, y1 = yTop, y0 = yTop - H;
+  const sh = new THREE.Shape([new THREE.Vector2(-8, -6), new THREE.Vector2(8, -6), new THREE.Vector2(8, 3), new THREE.Vector2(-8, 3)]);
+  sh.holes.push(new THREE.Path([new THREE.Vector2(x0, y0), new THREE.Vector2(x0, y1), new THREE.Vector2(x1, y1), new THREE.Vector2(x1, y0)]));
+  const wm = new THREE.MeshStandardMaterial({ color: 0xc9c1b4, roughness: 0.95 }); // greige: white and cream hardware still stands out
+  const put = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.receiveShadow = o.castShadow = true; env.add(o); return o; };
+  put(new THREE.ShapeGeometry(sh), wm, 0, 0, 0);
+  const rm = new THREE.MeshStandardMaterial({ color: 0xbfb6a8, roughness: 0.95 }); // the reveals, a shade darker
+  put(new THREE.BoxGeometry(0.01, H, D), rm, x0 - 0.005, (y0 + y1) / 2, -D / 2); put(new THREE.BoxGeometry(0.01, H, D), rm, x1 + 0.005, (y0 + y1) / 2, -D / 2);
+  put(new THREE.BoxGeometry(W + 0.02, 0.01, D), rm, 0, y1 + 0.005, -D / 2); put(new THREE.BoxGeometry(W + 0.06, 0.025, D + 0.04), new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.5 }), 0, y0 - 0.0125, -D / 2 + 0.02); // sill
+  const fm = new THREE.MeshStandardMaterial({ color: 0xf4f3f0, roughness: 0.45 }), fw = 0.06, fz = -D + 0.035, fd = 0.07;
+  put(new THREE.BoxGeometry(W, fw, fd), fm, 0, y1 - fw / 2, fz); put(new THREE.BoxGeometry(W, fw, fd), fm, 0, y0 + fw / 2, fz);
+  put(new THREE.BoxGeometry(fw, H, fd), fm, x0 + fw / 2, (y0 + y1) / 2, fz); put(new THREE.BoxGeometry(fw, H, fd), fm, x1 - fw / 2, (y0 + y1) / 2, fz);
+  if (W > 1) put(new THREE.BoxGeometry(fw * 1.3, H, fd), fm, 0, (y0 + y1) / 2, fz); // two sashes on a wide window
+  const glass = put(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ color: 0xcfe3f2, roughness: 0.15, metalness: 0, emissive: 0xbfd8ee, emissiveIntensity: 0.55 }), 0, (y0 + y1) / 2, fz - 0.01);
+  glass.castShadow = false;
 }
 
 function build() {
   for (const c of [...group.children]) { // free what the last build made: geometry, material, the material's texture clone
     group.remove(c); const m = c as THREE.Mesh, mt = m.material as THREE.MeshStandardMaterial; m.geometry?.dispose(); mt?.map?.dispose(); mt?.dispose(); }
   const { type, V } = spec(), mc = MECH_COLORS[state.mcol], f = fabric(), mm = 0.001;
-  let label = '', focus = new THREE.Vector3(L, -0.06, 0.05), far = 1; // far: step the camera back for a large part
+  // the window: the size step's (cm), else a common 120 × 150; mounted on the wall (blind 5 cm wider each side, above the frame)
+  // or inside the recess (blind 1 cm narrower, recessed with its depth showing)
+  const W = (state.win.w || 120) / 100, H = (state.win.h || 150) / 100, inside = state.win.mount === 'ic', D = inside ? 0.22 : 0.08;
+  L = inside ? W - 0.01 : W + 0.1;
+  const yTop = inside ? 0 : -0.07;
+  windowOn(W, H, yTop, D);
+  group.position.set(-L / 2, 0, inside ? -D + 0.075 : 0);
+  const drop = H * 0.62; // the blind part-way down, so the window shows under it
+  let low = yTop - H; // the lowest point shown (window sill or the blind's foot), for framing
+  let label = '', end = new THREE.Vector3(L, -0.06, 0.05), far = 1; // end: the right end's close-up focus; far: back off for a big part
   if (type === 'stor') {
-    if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at the end by a cap of the same shape
+    if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at both ends by a cap of the same shape
       const K = activeCassette(), h = K.h * mm;
       add(new THREE.Mesh(extrudeX(cassetteShape(K), L), satin(mc))).position.set(0, -h, 0);
-      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), new THREE.MeshStandardMaterial({ color: new THREE.Color(mc.surf?.f0 || mc.hex).multiplyScalar(0.92), roughness: 0.6 }))).position.set(L, -h, 0);
+      const capM = new THREE.MeshStandardMaterial({ color: new THREE.Color(mc.surf?.f0 || mc.hex).multiplyScalar(0.92), roughness: 0.6 });
+      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), capM)).position.set(L, -h, 0);
+      add(new THREE.Mesh(extrudeX(cassetteShape(K), 0.003, 0.0005), capM.clone())).position.set(-0.003, -h, 0);
       const zc = K.w * mm * 0.55;
-      if (dualOn()) { const b = withSide('K', fabric); cloth(b, 0.004, L - 0.008, -h, 0.2, zc * 0.55); cloth(f, 0.004, L - 0.008, -h, 0.2, zc * 1.15); }
-      else cloth(f, 0.004, L - 0.008, -h, 0.2, zc);
-      label = `${i18n.lang === 'en' ? K.en : K.name} · ${K.id}`; focus.set(L, -h * 0.6, K.w * mm * 0.5);
-      bottomBar(L, -h - 0.2, zc * (dualOn() ? 1.15 : 1), V ? MECH_COLORS[state.acol] : mc);
+      if (dualOn()) { const b = withSide('K', fabric); cloth(b, 0.004, L - 0.008, -h, drop, zc * 0.55); cloth(f, 0.004, L - 0.008, -h, drop, zc * 1.15); }
+      else cloth(f, 0.004, L - 0.008, -h, drop, zc);
+      label = `${i18n.lang === 'en' ? K.en : K.name} · ${K.id}`; end.set(L, -h * 0.6, K.w * mm * 0.5);
+      bottomBar(L, -h - drop, zc * (dualOn() ? 1.15 : 1), V ? MECH_COLORS[state.acol] : mc);
     } else { // open roll: a tube of rolled fabric, on plain brackets or in the decorative side caps (fabric then leaves it in front)
       const dual = dualOn(), r = 0.021, zr = 0.045, rollY = -0.05;
       const rolls = dual ? [[rollY + 0.032, zr - 0.012, withSide('K', fabric)], [rollY - 0.016, zr + 0.01, f]] as const : [[rollY, zr, f]] as const;
       for (const [y, z, ff] of rolls) {
         const tube = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, L - 0.004, 40), new THREE.MeshStandardMaterial({ map: tex(ff.c, 100, 2 * Math.PI * r, L), roughness: 0.9 })));
         tube.rotation.z = Math.PI / 2; tube.position.set(L / 2, y, z);
-        cloth(ff, 0.002, L - 0.004, y, 0.2, z + (state.kapak ? r : -r) * 0.98);
+        cloth(ff, 0.002, L - 0.004, y, drop, z + (state.kapak ? r : -r) * 0.98);
       }
-      if (state.kapak) { const oval = state.kapak === 'oval', ch = (dual ? CAP.hDual : CAP.h) * mm;
-        add(new THREE.Mesh(capGeometry(oval, dual, -1), satin(mc))).position.set(L + CAP.out * mm, (dual ? rollY + 0.008 : rollY) - ch / 2, 0); // the right end's cap
+      if (state.kapak) { const oval = state.kapak === 'oval', ch = (dual ? CAP.hDual : CAP.h) * mm, cy = (dual ? rollY + 0.008 : rollY) - ch / 2;
+        add(new THREE.Mesh(capGeometry(oval, dual, -1), satin(mc))).position.set(L + CAP.out * mm, cy, 0); // right end
+        add(new THREE.Mesh(capGeometry(oval, dual, 1), satin(mc))).position.set(-CAP.out * mm, cy, 0); // left end
         const C = SIDE_CAPS.find(c => c.id === state.kapak)!; label = (i18n.lang === 'en' ? C.en : C.name) + ` (${t(dual ? 'kapakCift' : 'kapakTek')})`;
-      } else { // plain bracket: an L plate screwed to the wall, the roll's pin in it
-        const br = add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.07, 0.07), satin(mc))); br.position.set(L + 0.002, rollY, 0.035);
+      } else { // plain bracket: an L plate screwed to the wall at each end, the roll's pin in it
+        for (const x of [L + 0.002, -0.002]) add(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.07, 0.07), satin(mc))).position.set(x, rollY, 0.035);
         label = t('kapak_');
       }
-      focus.set(L, rollY, 0.04); if (state.kapak) far = dual ? 1.6 : 1.25; // the side caps are large (a double one most)
-      bottomBar(L, rollY - 0.2, zr + (state.kapak ? r : -r), V ? MECH_COLORS[state.acol] : mc);
+      end.set(L, rollY, 0.04); if (state.kapak) far = dual ? 1.6 : 1.25; // the side caps are large (a double one most)
+      bottomBar(L, rollY - drop, zr + (state.kapak ? r : -r), V ? MECH_COLORS[state.acol] : mc);
     }
   } else if (type === 'jaluzi') {
-    const K = BLIND_CASSETTE, h = K.h * mm, w = SERIES[state.series].slat! * mm;
+    const K = BLIND_CASSETTE, h = K.h * mm, w = SERIES[state.series].slat! * mm, pitch = w * 0.86, n = Math.min(80, Math.max(4, Math.floor((drop - 0.04) / pitch)));
     add(new THREE.Mesh(new THREE.BoxGeometry(L, h, K.w * mm), satin(mc))).position.set(L / 2, -h / 2, K.w * mm / 2);
-    const st = slatMap(f, L, false), sm = new THREE.MeshStandardMaterial({ map: st, color: st ? 0xffffff : css(f.c.rgb), roughness: 0.6 });
-    for (let i = 0; i < 6; i++) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(L - 0.01, 0.0026, w), sm)); s.position.set(L / 2, -h - 0.02 - i * w * 0.86, 0.045); s.rotation.x = 0.45; }
+    const st = slatMap(f, L, false), sm = new THREE.MeshStandardMaterial({ map: st, color: st ? 0xffffff : css(f.c.rgb), roughness: 0.6 }), sg = new THREE.BoxGeometry(L - 0.01, 0.0026, w);
+    for (let i = 0; i < n; i++) { const s = add(new THREE.Mesh(sg, sm)); s.position.set(L / 2, -h - 0.02 - i * pitch, 0.045); s.rotation.x = 0.45; }
+    add(new THREE.Mesh(new THREE.BoxGeometry(L - 0.01, 0.012, w * 0.9), satin(mc))).position.set(L / 2, -h - 0.03 - n * pitch, 0.045); // bottom rail
     const taped = state.ladder === 'bant' && (f.s.cat === 'ahsap' || f.s.cat === 'truwood'), tc = taped ? TAPE_COLORS[state.lcol].hex : '#e8e4dc';
-    const tape = add(new THREE.Mesh(new THREE.PlaneGeometry(taped ? 0.038 : 0.002, 6 * w * 0.86 + 0.02), new THREE.MeshStandardMaterial({ color: tc, roughness: 0.95, side: THREE.DoubleSide })));
-    tape.position.set(L - 0.08, -h - 0.02 - 2.5 * w * 0.86, 0.045 + w / 2 + 0.002);
-    label = `${mname(MECH_COLORS[state.mcol])} ${t('kaset').toLowerCase()}`; focus.set(L, -h, 0.05);
+    const nt = Math.max(2, Math.round(L / 0.55)), tm = new THREE.MeshStandardMaterial({ color: tc, roughness: 0.95, side: THREE.DoubleSide }), tg = new THREE.PlaneGeometry(taped ? 0.038 : 0.002, n * pitch + 0.02);
+    for (let i = 0; i < nt; i++) { const tp = add(new THREE.Mesh(tg, tm)); tp.position.set(0.1 + i * (L - 0.2) / (nt - 1), -h - 0.02 - (n - 1) * pitch / 2, 0.045 + w / 2 + 0.002); }
+    label = `${mname(MECH_COLORS[state.mcol])} ${t('kaset').toLowerCase()}`; end.set(L, -h, 0.05);
   } else if (type === 'dikey') {
+    const Hl = H + (inside ? -0.04 : 0.1), n = Math.max(3, Math.floor(L / 0.075));
     const rail = add(new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, 0.045), satin(mc))); rail.position.set(L / 2, -0.015, 0.035);
-    const lt = slatMap(f, 0.3, true), lm = new THREE.MeshStandardMaterial({ map: lt, color: lt ? 0xffffff : css(f.c.rgb), roughness: 0.55, side: THREE.DoubleSide });
-    for (let i = 0; i < 3; i++) { const l = add(new THREE.Mesh(new THREE.PlaneGeometry(0.089, 0.3), lm)); l.position.set(L - 0.06 - i * 0.08, -0.18, 0.04); l.rotation.y = 0.9; }
-    label = t('rail_open'); focus.set(L - 0.1, -0.05, 0.04);
+    const lt = slatMap(f, Hl, true), lm = new THREE.MeshStandardMaterial({ map: lt, color: lt ? 0xffffff : css(f.c.rgb), roughness: 0.55, side: THREE.DoubleSide }), lg = new THREE.PlaneGeometry(0.089, Hl);
+    for (let i = 0; i < n; i++) { const l = add(new THREE.Mesh(lg, lm)); l.position.set(0.04 + i * (L - 0.08) / (n - 1), -0.035 - Hl / 2, 0.04); l.rotation.y = 0.9; }
+    low = Math.min(low, -0.035 - Hl);
+    label = t('rail_open'); end.set(L - 0.1, -0.05, 0.04);
   }
-  if (V) { // Ada valance in front, 13 cm off the wall on its bracket
+  if (V) { // Ada valance in front, 13 cm off the wall on its brackets, a little longer than the blind
     const zf = VALANCE.bracket * mm, h = VALANCE.h * mm, yb = -0.075;
-    add(new THREE.Mesh(extrudeX(valanceShape(), L + 0.025), satin(MECH_COLORS[state.acol]))).position.set(0, yb, zf);
-    const arm = add(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, zf), satin(MECH_COLORS[state.acol]))); arm.position.set(L - 0.03, yb + h - 0.006, zf / 2);
-    label = `${V.name} · ${mname(MECH_COLORS[state.acol])} · 92 mm`; focus.set(L, yb + h / 2, zf);
+    add(new THREE.Mesh(extrudeX(valanceShape(), L + 0.05), satin(MECH_COLORS[state.acol]))).position.set(-0.025, yb, zf);
+    for (const x of [0.03, L - 0.03]) add(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, zf), satin(MECH_COLORS[state.acol]))).position.set(x, yb + h - 0.006, zf / 2);
+    label = `${V.name} · ${mname(MECH_COLORS[state.acol])} · 92 mm`; end.set(L, yb + h / 2, zf);
   }
   if (!V && type !== 'dikey') label += ` · ${mname(mc)}`;
-  $('detailName').textContent = label;
-  controls.target.copy(focus); camera.position.copy(focus).add(new THREE.Vector3(0.24, -0.06, 0.36).multiplyScalar(far)); controls.update();
+  $('detailName').textContent = `${label} · ${Math.round(L * 100)} × ${Math.round(H * 100)} cm`;
+  // light and shadow cover the whole blind
+  const yMid = (0.03 + low) / 2, span = Math.max(L, 0.1 - low);
+  key.target.position.set(0, yMid, 0); key.position.set(span * 0.7, yMid + span * 1.1, span * 1.3);
+  Object.assign(key.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.1, far: span * 5 }); key.shadow.camera.updateProjectionMatrix();
+  // two views: the whole blind, and the right end close up (the old view)
+  // far enough that the whole height and width fit the 30° view (4:3 frame), with a margin
+  const dist = Math.max(0.1 - low, (L + 0.1) / (4 / 3)) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * 1.25;
+  views.all.t.set(0, yMid + 0.05, group.position.z + 0.05); views.all.p.copy(views.all.t).add(new THREE.Vector3(0.35, 0.12, 1).normalize().multiplyScalar(dist));
+  views.end.t.copy(end).add(group.position); views.end.p.copy(views.end.t).add(new THREE.Vector3(0.24, -0.06, 0.36).multiplyScalar(far));
+  controls.maxDistance = dist * 1.5;
+  look(mode);
 }
+let mode: 'all' | 'end' = 'all';
+function look(m: 'all' | 'end') {
+  mode = m; controls.target.copy(views[m].t); camera.position.copy(views[m].p); controls.update(); draw();
+  document.querySelectorAll('#detailBox [data-dv]').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.dv === m)));
+}
+/* the blind as a file for an architect's model: GLB (with colours and textures) or OBJ (geometry), real size in metres */
+async function download(kind: 'glb' | 'obj') {
+  const name = `oba-${(SERIES[state.series].name || 'perde').toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-')}-${Math.round(L * 100)}x${(state.win.h || 150)}cm`;
+  const save = (blob: Blob, ext: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${name}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const copy = group.clone(); copy.position.set(-L / 2, 0, 0); // standing on the wall plane, centred on x
+  if (kind === 'glb') {
+    const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
+    const out = await new GLTFExporter().parseAsync(copy, { binary: true, onlyVisible: true });
+    save(new Blob([out as ArrayBuffer], { type: 'model/gltf-binary' }), 'glb');
+  } else {
+    const { OBJExporter } = await import('three/examples/jsm/exporters/OBJExporter.js');
+    copy.updateMatrixWorld(true); save(new Blob([new OBJExporter().parse(copy)], { type: 'text/plain' }), 'obj');
+  }
+}
+
 /* slat / louver texture: the prepared image (length along x, 60 % of the slat's width across); null while it loads (the room
    scene's render then calls the panel again). `upright`: a vertical louver (length along the plane's v) */
 function slatMap(f: ReturnType<typeof fabric>, len: number, upright: boolean) {
