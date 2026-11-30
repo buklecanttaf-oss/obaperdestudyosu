@@ -688,3 +688,4 @@ body.intro-on .stepbar{display:none!important}
 .detail .dsize .seg{margin-left:auto} .detail .dsize .seg button{padding:6px 11px;font-size:12.5px}
 .detail #dFrom{border:0;background:none;color:var(--accent);font:600 12px var(--f);cursor:pointer;padding:4px}
 .detail .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.kat-on .stepbar{display:none!important} body.kat-on{padding-bottom:0}

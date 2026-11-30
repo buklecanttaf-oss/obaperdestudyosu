@@ -346,6 +346,12 @@ Montaj / uygunluk danışmanı. Stüdyo menüsündeki ve giriş sayfasındaki "T
 - **Videolar** (`videos.ts`): OBA YouTube kanalından 31 video (montaj / ürün / motorlu / aksesuar), tıklayınca youtube-nocookie ile sayfada oynar. Liste kanalın herkese açık sayfasından alındı (30.11.2026); videolar izlenmedi, içlerinden ölçü alınmadı.
 - Erişilemeyenler (30.11.2026): sitedeki 4 PDF katalog bağlantısı 404; YouTube montaj videoları izlenemedi (zaman kodu yok, "izlenmedi" diye işaretli). NEOWOOD sitede yok.
 
+### 5.5 Dijital kataloglar (Kasım 2026) — `src/catalog/`, `#katalog`, `#katalog/<id>`
+OBA'nın 13 PDF kataloğu sitenin verisinden yeniden üretildi (Blackout, Düz, Tül, Screen, Plise, Honeycomb, Alüminyum/Ahşap/Truwood jaluzi, Dikey PVC, Alüminyum Ray, Ada Collection, Kurdelalar). `data.ts` hangi kataloğun hangi gruptan beslendiğini söyler; metinler yalnız ürün tipini anlatır, veride olmayan değer yazılmaz. Seri, teknik değer ve renkler `src/data/*.json` ve `options.ts`'ten gelir: veri değişince katalog da değişir.
+- Kapaklar: `node scripts/make-catalog-covers.mjs [id]` (stüdyonun kendi odası + o ürün; ray/kurdele 3B görünüm) → `public/katalog/<id>.webp`.
+- PDF: `node scripts/make-catalog-pdfs.mjs [id]` ve `LANG_CAT=en …` → `public/katalog/oba-<id>[-en].pdf` (sayfanın @media print kuralları, A4). Veri veya tasarım değişince ikisini yeniden çalıştırın (dev sunucu açık olmalı).
+- NEOWOOD: dizinde "Yakında" kartı; OBA verisi gelince `data.ts` + veri dosyalarına eklenir.
+
 ## 6. Yol haritası
 
 ### 6.1 Önce: kod tabanını düzenle (görünüm değişmeden)

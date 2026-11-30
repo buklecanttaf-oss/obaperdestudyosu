@@ -10,8 +10,9 @@ let from: 'studio' | 'intro' = 'studio', loaded: Promise<void> | null = null;
 type Pre = Parameters<typeof import('./ui').techPreset>[0];
 export async function showTech(pre?: Pre) {
   if ($('tech').hidden) from = introOn() ? 'intro' : 'studio';
+  if (/^#katalog/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   loaded ??= import('./ui').then(m => m.mountTech($('tech')));
-  $('intro').hidden = true; $('studio').hidden = true; document.body.classList.remove('intro-on'); document.body.classList.add('tech-on'); $('tech').hidden = false;
+  $('intro').hidden = true; $('studio').hidden = true; $('katalog').hidden = true; document.body.classList.remove('intro-on', 'kat-on'); document.body.classList.add('tech-on'); $('tech').hidden = false;
   await loaded;
   if (pre) (await import('./ui')).techPreset(pre);
   if (location.hash !== '#teknik') history.replaceState(null, '', '#teknik');
