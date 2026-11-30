@@ -10,10 +10,12 @@ import { sideSection, frontView, planView, hint } from './draw';
 import { openReport } from './report';
 import { tt, tx } from './i18n';
 import { i18n } from '../i18n';
+import { easy, easyStart } from './easy';
+import { VIDEOS, bindVideos, videoCard, type VideoKind } from './videos';
 
-type Tab = 'home' | 'lib' | 'check' | 'plan' | 'missing' | 'admin';
+type Tab = 'easy' | 'videos' | 'lib' | 'check' | 'plan' | 'missing' | 'admin';
 const U = {
-  tab: 'home' as Tab, lib: 'stor-kasa-5010', libTab: 'ov', site: load('oba-tech-site', emptySite()) as Site, unit: 'mm' as 'mm' | 'cm',
+  tab: 'easy' as Tab, lib: 'stor-kasa-5010', libTab: 'ov', site: load('oba-tech-site', emptySite()) as Site, unit: 'mm' as 'mm' | 'cm',
   scope: 'all', priority: 'none', compare: [] as string[], open: '' as string, planProduct: 'stor-kasa-5010', planView: 'side', project: '', client: '',
 };
 function load(k: string, d: any) { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return d; } }
@@ -29,32 +31,38 @@ const unitVal = (v: number | null) => v === null ? '' : U.unit === 'cm' ? String
 let root: HTMLElement;
 /* opened from the studio: its window size, mounting and blind family arrive here; values the studio does not know stay as they are */
 export function techPreset(pre: { site?: Partial<Site>; scope?: string; tab?: Tab }) {
-  if (pre.site) Object.assign(U.site, pre.site); if (pre.scope) U.scope = pre.scope; if (pre.tab) U.tab = pre.tab; U.open = ''; keep(); if (root) draw();
+  if (pre.site) Object.assign(U.site, pre.site); if (pre.scope) U.scope = pre.scope; if (pre.tab) U.tab = pre.tab; if (U.tab === 'easy') easyStart(0); U.open = ''; keep(); if (root) draw();
 }
 export function mountTech(el: HTMLElement) { root = el; draw(); document.addEventListener('oba:lang', () => { if (!root.hidden) draw(); }); }
 
 function draw() {
-  const tabs: Tab[] = ['home', 'lib', 'check', 'plan', 'missing', 'admin'];
+  const tabs: Tab[] = ['easy', 'videos', 'lib', 'check', 'plan', 'missing', 'admin'];
+  const TL: Record<Tab, string> = { easy: 'tabEasy', videos: 'tabVideos', lib: 'tabLib', check: 'tabCheck', plan: 'tabPlan', missing: 'tabMissing', admin: 'tabAdmin' };
   root.innerHTML = `<header class="ttop"><div class="brand"><span class="mark" role="img" aria-label="Oba"></span><h1>${tt('techTitle')}</h1></div>
     <p class="lede">${tt('techLede')}</p>
     <div class="topright"><button class="tback" id="tBack">← ${tt('backStudio')}</button>
     <div class="seg langseg" id="tLang"><button data-v="tr" aria-pressed="${i18n.lang === 'tr'}">TR</button><button data-v="en" aria-pressed="${i18n.lang === 'en'}">EN</button></div></div></header>
-    <nav class="ttabs" role="tablist">${tabs.map(k => `<button role="tab" data-tab="${k}" aria-selected="${U.tab === k}">${tt({ home: 'tabHome', lib: 'tabLib', check: 'tabCheck', plan: 'tabPlan', missing: 'tabMissing', admin: 'tabAdmin' }[k])}</button>`).join('')}</nav>
+    <nav class="ttabs" role="tablist">${tabs.map(k => `${k === 'lib' ? `<span class="ttsep">${tt('expertLbl')}</span>` : ''}<button role="tab" data-tab="${k}" aria-selected="${U.tab === k}" class="${k === 'easy' || k === 'videos' ? 'tmaintab' : ''}">${tt(TL[k])}</button>`).join('')}</nav>
     <main class="tmain" id="tMain"></main>
     <footer class="tfoot"><p>${tt('disclaimer')}</p><p class="tmuted">${tt('dataNote')}</p></footer>`;
   root.querySelector('#tBack')!.addEventListener('click', () => (window as any).obaShowStudio());
   root.querySelector('#tLang')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (b) (document.querySelector(`#lang [data-v="${b.dataset.v}"]`) as HTMLElement)?.click(); });
   root.querySelector('.ttabs')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) { U.tab = b.dataset.tab as Tab; draw(); window.scrollTo(0, 0); } });
   const main = root.querySelector<HTMLElement>('#tMain')!;
-  ({ home, lib, check, plan, missing, admin } as Record<Tab, (m: HTMLElement) => void>)[U.tab](main);
+  ({ easy: easyTab, videos, lib, check, plan, missing, admin } as Record<Tab, (m: HTMLElement) => void>)[U.tab](main);
 }
 
-/* ── start ── */
-function home(m: HTMLElement) {
-  m.innerHTML = `<div class="thome">${(['lib', 'check', 'plan'] as Tab[]).map((k, i) => `<button class="tcard" data-go="${k}"><span class="tnum">0${i + 1}</span><b>${tt({ lib: 'homeLib', check: 'homeCheck', plan: 'homePlan' }[k])}</b><span>${tt({ lib: 'homeLibP', check: 'homeCheckP', plan: 'homePlanP' }[k])}</span></button>`).join('')}</div>
-    <section class="tpanel"><h2>${tt('status')}</h2><div class="tlegend">${(['oba', 'video', 'industry', 'prelim', 'calc', 'pending'] as Status[]).map(badge).join('')}</div>
-    <div class="tlegend">${(['ok', 'cond', 'no', 'verify'] as Verdict[]).map(vchip).join('')}</div></section>`;
-  m.querySelector('.thome')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-go]'); if (b) { U.tab = b.dataset.go as Tab; draw(); } });
+/* ── easy check (for everyone) and the video library ── */
+function easyTab(m: HTMLElement) {
+  easy(m, { site: U.site, scope: () => U.scope, setScope: v => { U.scope = v; }, results, fields: () => fieldsFor(U.site, U.scope === 'all' ? FAM : [U.scope as Family]),
+    save: keep, redraw: draw, expert: id => { U.tab = 'check'; U.open = id; draw(); window.scrollTo(0, 0); },
+    report: r => openReport({ site: U.site, results: r, project: U.project, client: U.client }) });
+}
+function videos(m: HTMLElement) {
+  const K: VideoKind[] = ['montaj', 'urun', 'motor', 'aksesuar'];
+  m.innerHTML = `<p class="ezlead">${tt('ez_videosP')}</p>${K.map(k => `<section class="tvids"><h2>${tt('vk_' + k)}</h2><div class="tytgrid">${VIDEOS.filter(v => v.kind === k).map(v => videoCard(v, esc(tx(v.title)))).join('')}</div></section>`).join('')}
+    <p class="tmuted">${tt('ez_vidNote')} <a href="${CHANNEL}" target="_blank" rel="noopener">${tt('channel')}</a></p>`;
+  bindVideos(m);
 }
 
 /* ── library ── */
@@ -66,6 +74,7 @@ function lib(m: HTMLElement) {
     <section class="tdetail"><h2>${esc(tx(p.productName))}</h2><div class="tsub">${badge(p.portfolio.s)} <span>${tt('portfolio')}${p.portfolio.note ? ' · ' + esc(p.portfolio.note) : ''}</span></div>
     <nav class="tsubtabs">${tabs.map(k => `<button data-lt="${k}" aria-selected="${U.libTab === k}">${tt(k)}</button>`).join('')}</nav><div class="tlt">${libTab(p)}</div></section></div>`;
   m.querySelector('.tlist')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-p]'); if (b) { U.lib = b.dataset.p!; draw(); } });
+  bindVideos(m);
   m.querySelector('.tsubtabs')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-lt]'); if (b) { U.libTab = b.dataset.lt!; draw(); } });
 }
 function libTab(p: Product): string {
@@ -82,8 +91,11 @@ function libTab(p: Product): string {
     case 'guide': return `<ol class="tsteps">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<li><b>${String(i).padStart(2, '0')} · ${tt('g' + i)}</b><span>${tt('g' + i + 'p')}</span></li>`).join('')}</ol><p class="tmuted">${tt('guideNote')}</p>`;
     case 'drawings': { const s: Site = { ...emptySite(), mount: 'wall', winW: 1400, winH: 1500 }; return `<div class="tdraws">${sideSection(s, p, null)}${frontView(s, p, null)}${planView(s, p, null)}</div>`; }
     case 'warn': return [...p.warnings, ...p.safety].map(w => `<p class="twarn">${esc(tx(w))}</p>`).join('') || '—';
-    case 'video': return (p.videos.length ? p.videos.map(v => `<div class="tvid"><b>${esc(tx(v.title))}</b> ${badge(v.s)}${v.url ? ` <a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.url)}</a>` : ''}<br><small>${esc(v.note ?? '')} ${tt('notWatched')}</small></div>`).join('') : `<p>${tt('videoNone')}</p>`)
-      + `<p><a href="${CHANNEL}" target="_blank" rel="noopener">${tt('channel')}</a></p>`;
+    case 'video': {
+      const own = VIDEOS.filter(v => v.products?.includes(p.productId) || (!v.products && v.family === p.productFamily && v.kind !== 'aksesuar'));
+      return (own.length ? `<div class="tytgrid">${own.map(v => videoCard(v, esc(tx(v.title)))).join('')}</div>` : `<p>${tt('videoNone')}</p>`)
+        + `<p class="tmuted">${tt('ez_vidNote')} ${p.videos[0]?.note ? esc(p.videos[0].note) : ''}</p><p><a href="${CHANNEL}" target="_blank" rel="noopener">${tt('channel')}</a></p>`;
+    }
     case 'docs': return `<ul class="tsrc">${p.sources.map(s => `<li>${esc(s)}</li>`).join('') || '<li>—</li>'}</ul><p class="tmuted">${tt('dataNote')}</p>`;
   }
   return '';

@@ -30,11 +30,11 @@ export function bindTechNav() {
   // "Bu perde pencerenize uyar mı?" in the size step: carries the size (cm → mm), mounting and blind family to the check
   const fromStudio = () => {
     const w = state.win, M = { dis: 'wall', ic: 'recess', tavan: 'ceiling', yer: 'ceiling' } as const;
-    showTech({ tab: 'check', scope: typeOf(SERIES[state.series]), site: { mount: M[w.mount], ...(w.w ? { winW: w.w * 10 } : {}), ...(w.h ? { winH: w.h * 10 } : {}) } });
+    showTech({ tab: 'easy', scope: typeOf(SERIES[state.series]), site: { mount: M[w.mount], ...(w.w ? { winW: w.w * 10 } : {}), ...(w.h ? { winH: w.h * 10 } : {}) } });
   };
   $('techCta').addEventListener('click', fromStudio);
   $('summary').addEventListener('click', ev => { if ((ev.target as HTMLElement).closest('[data-tech]')) fromStudio(); });
-  $('itechBtn').addEventListener('click', () => showTech({ tab: 'check' }));
+  $('itechBtn').addEventListener('click', () => showTech({ tab: 'easy' }));
   addEventListener('hashchange', () => { if (location.hash === '#teknik') showTech(); });
   if (location.hash === '#teknik') showTech();
 }

@@ -342,6 +342,8 @@ Montaj / uygunluk danışmanı. Stüdyo menüsündeki ve giriş sayfasındaki "T
 - `draw.ts`: parametrik SVG (yan kesit, ön, plan) + ölçü ipucu çizimleri; kırmızı = çakışma, turuncu = uyarı, gri kesikli = bilinmiyor. "ŞEMATİK" etiketi zorunlu.
 - `ui.ts` (6 sekme), `report.ts` (yeni pencerede yazdırılabilir rapor → PDF), `db.ts` (Veri Yönetimi: tarayıcıda localStorage + geçmiş; ekip çapında kalıcılık için JSON dışa aktarılıp `library.ts`'e işlenmeli), `i18n.ts` (TR/EN).
 - Test: `node scripts/tech-tests.mjs` (brief §31'deki 10 senaryo).
+- **Kolay kontrol** (`easy.ts`, varsayılan sekme): vatandaş için 5 adım (pencere tipi → takma yeri → perde → ölçü cm + yüzey → sonuç). Aynı motor; "doğrulama gerekli" ikiye ayrılır: "Birkaç ölçü daha gerekli" (kullanıcının boş bıraktığı ölçü) / "Sizin taraf tamam, OBA onayı gerekli" (ürün verisi bekliyor). Sık mesajların sade karşılıkları `PLAIN` tablosunda. Stüdyodaki "Pencereme uyar mı?" düğmeleri buraya ölçüyle gelir.
+- **Videolar** (`videos.ts`): OBA YouTube kanalından 31 video (montaj / ürün / motorlu / aksesuar), tıklayınca youtube-nocookie ile sayfada oynar. Liste kanalın herkese açık sayfasından alındı (30.11.2026); videolar izlenmedi, içlerinden ölçü alınmadı.
 - Erişilemeyenler (30.11.2026): sitedeki 4 PDF katalog bağlantısı 404; YouTube montaj videoları izlenemedi (zaman kodu yok, "izlenmedi" diye işaretli). NEOWOOD sitede yok.
 
 ## 6. Yol haritası

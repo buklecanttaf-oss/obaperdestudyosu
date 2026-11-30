@@ -30,12 +30,14 @@ const txt = (tr: string, en: string): Txt => ({ tr, en });
 const M = (c: Potential, w: Potential, r: Potential, s: Potential, h: Potential): Partial<Record<MountId, F<Potential>>> =>
   ({ ceiling: pre(c), wall: pre(w), recess: pre(r), sash: pre(s), concealed: pre(h), frame: pend('Profil ve mekanizma uyumu doğrulanmalı'), bead: pend(), nodrill: { v: 'no', s: 'prelim', src: SRC.brief, note: 'Delmeden montaj yalnızca destekleyen mekanizmada gösterilir' } });
 
+/* official OBA installation videos (links + titles from the public channel, 30.11.2026); not watched → no values or time codes taken */
+const VN = 'Resmî OBA YouTube kanalı; bağlantı ve başlık kanaldan alındı (30.11.2026). İçerik izlenmedi — ölçü veya zaman kodu çıkarılmadı.';
 const SITE_VIDEOS: Record<string, Video> = {
-  stor: { title: txt('Stor Perde Montajı', 'Roller blind installation'), url: 'https://www.youtube.com/watch?v=FRM6jVklzXE', s: 'pending', note: 'Sayfa başlığı "Stor Perde Montaj"; kanal, açıklama ve zaman kodları okunamadı — izlenmedi' },
-  zebra: { title: txt('Techno, Zebra Perde Montajı', 'Zebra blind installation'), url: null, s: 'pending', note: 'OBA üretim sayfasında başlığı var; video bağlantısı metinden okunamadı' },
-  dikey: { title: txt('Dikey Perde Montajı', 'Vertical blind installation'), url: null, s: 'pending', note: 'OBA üretim sayfasında başlığı var; bağlantı okunamadı' },
-  j25: { title: txt('25mm Ahşap Jaluzi/Truwood Montajı', '25 mm wood / Truwood venetian installation'), url: null, s: 'pending', note: 'OBA üretim sayfasında başlığı var; bağlantı okunamadı' },
-  j50: { title: txt('50mm Ahşap Jaluzi Montajı', '50 mm wood venetian installation'), url: null, s: 'pending', note: 'OBA üretim sayfasında başlığı var; bağlantı okunamadı' },
+  stor: { title: txt('Stor Perde Montaj', 'Roller blind installation'), url: 'https://www.youtube.com/watch?v=FRM6jVklzXE', s: 'pending', note: VN },
+  zebra: { title: txt('Zebra Perde Montaj', 'Zebra blind installation'), url: 'https://www.youtube.com/watch?v=Xp_WUy5dAxY', s: 'pending', note: VN },
+  dikey: { title: txt('Dikey Perde Montajı', 'Vertical blind installation'), url: 'https://www.youtube.com/watch?v=vVvoQvj93Ms', s: 'pending', note: VN },
+  j25: { title: txt('25mm Ahşap Jaluzi / Truwood Montaj', '25 mm wood / Truwood venetian installation'), url: 'https://www.youtube.com/watch?v=yu9sl3WPBA4', s: 'pending', note: VN },
+  j50: { title: txt('50mm Ahşap Jaluzi Montaj', '50 mm wood venetian installation'), url: 'https://www.youtube.com/watch?v=pnxMh-Xhe7Q', s: 'pending', note: VN },
 };
 export const CHANNEL = 'https://www.youtube.com/@obaperdesan';
 
@@ -158,7 +160,7 @@ export const MISSING: Txt[] = [
   ['Dikey perde paket genişliği tabloları', 'Vertical blind stack width tables'], ['Plise cam çıtası montaj gereksinimleri', 'Pleated glazing-bead mounting requirements'],
   ['TRUWOOD ağırlık, nem ve ısı verileri', 'TRUWOOD weight, moisture and heat data'], ['NEOWOOD teknik özellikleri (portföyde olup olmadığı dahil)', 'NEOWOOD technical data (incl. whether it is offered)'],
   ['Motorlu sistemlerin motor, tork ve boru verileri', 'Motor, torque and tube data'], ['Montaj ve üretim toleransları', 'Installation and production tolerances'],
-  ['Güncel montaj kılavuzları ve video bağlantıları (zaman kodlarıyla)', 'Current installation guides and video links (with time codes)'],
+  ['Güncel montaj kılavuzları ve montaj videolarındaki adımların teknik onayı (zaman kodlarıyla); video bağlantıları eklendi', 'Current installation guides and technical sign-off of the steps in the videos (with time codes); video links added'],
   ['Çocuk güvenliği uygulamaları (zincir sabitleyici tipi, kordonsuz seçenekler)', 'Child safety practice (chain tensioner type, cordless options)'], ['Bakım ve servis mesafeleri', 'Service clearances'],
   ['2021 parça / stor / mini sistem / plise kataloglarının güncel bağlantıları (eski bağlantılar 404)', 'Current links to the 2021 parts / roller / mini system / pleated catalogues (old links 404)'],
 ].map(([tr, en]) => ({ tr, en }));
