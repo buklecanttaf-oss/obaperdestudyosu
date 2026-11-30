@@ -334,6 +334,16 @@ parçası üzerinde, sürükleyerek döner. Odadan 5 m'de 9 cm'lik parçalar oku
 Henüz kullanılmayan: orta kapaklar, 2104/2105 etek çıtaları, renkli metal zincir, kare/oval elçek, 35 mm metal blackout jaluzi, honeycomb redüktörlü/cordless, şarjlı
 motorlar + güneş paneli (s.13–15).
 
+### 5.4 Teknik Stüdyo (Kasım 2026) — `src/tech/`, `#teknik`
+Montaj / uygunluk danışmanı. Stüdyo menüsündeki ve giriş sayfasındaki "Teknik" bağlantısından açılır; modül ilk kullanımda ayrı dosya olarak yüklenir (`tech/nav.ts`).
+- `types.ts`: her ölçü alan düzeyinde `F<T> = {v, s, src, note, date}`. Durumlar: oba / video / industry / prelim / calc / pending. **Bilinmeyen = null, asla 0.**
+- `library.ts`: TEK veri kaynağı (ürünler, montaj matrisi, toplama tabloları, aksesuarlar, MISSING listesi). Arayüze değer yazmayın, buraya ekleyin. Doğrulanan değerler yalnızca projedeki OBA kataloglarından (ray kataloğu kasa kesitleri, Ada, kumaş topu eni, jaluzi max en/toplama). `DEMO_PRODUCT` yalnızca testlerde kullanılır.
+- `engine.ts`: `evaluate(p, site)` → UYGUN / KOŞULLU / UYGUN DEĞİL / TEKNİK DOĞRULAMA GEREKLİ. Yalnızca `oba`/`calc` veriler kesin geçti/kaldı üretir; ön planlama değerleri sadece uyarır.
+- `draw.ts`: parametrik SVG (yan kesit, ön, plan) + ölçü ipucu çizimleri; kırmızı = çakışma, turuncu = uyarı, gri kesikli = bilinmiyor. "ŞEMATİK" etiketi zorunlu.
+- `ui.ts` (6 sekme), `report.ts` (yeni pencerede yazdırılabilir rapor → PDF), `db.ts` (Veri Yönetimi: tarayıcıda localStorage + geçmiş; ekip çapında kalıcılık için JSON dışa aktarılıp `library.ts`'e işlenmeli), `i18n.ts` (TR/EN).
+- Test: `node scripts/tech-tests.mjs` (brief §31'deki 10 senaryo).
+- Erişilemeyenler (30.11.2026): sitedeki 4 PDF katalog bağlantısı 404; YouTube montaj videoları izlenemedi (zaman kodu yok, "izlenmedi" diye işaretli). NEOWOOD sitede yok.
+
 ## 6. Yol haritası
 
 ### 6.1 Önce: kod tabanını düzenle (görünüm değişmeden)
