@@ -265,9 +265,14 @@
           <figure class="detail" id="detailBox" hidden>
             <canvas id="detailCv" data-ia="detailAria" aria-label="Seçili mekanizmanın yakın görünümü"></canvas>
             <figcaption><b id="detailName"></b><span data-i="detailHint">Döndürmek için sürükleyin</span></figcaption>
-            <div class="dtools"><div class="seg"><button type="button" data-dv="all" aria-pressed="true" data-i="d_all">Tamamı</button><button type="button" data-dv="end" aria-pressed="false" data-i="d_end">Mekanizma ucu</button></div>
+            <div class="dtools"><div class="dsize"><span data-i="d_size">Perde ölçüsü</span>
+                <label><span class="sr" data-i="d_w">En</span><input id="dW" type="number" inputmode="numeric" min="20" max="600" step="1"></label><span aria-hidden="true">×</span>
+                <label><span class="sr" data-i="d_h">Boy</span><input id="dH" type="number" inputmode="numeric" min="20" max="600" step="1"></label><span>cm</span>
+                <button type="button" class="linkbtn" id="dFrom" hidden data-i="d_from">Ölçü adımından al</button>
+                <div class="seg"><button type="button" data-dd="full" aria-pressed="false" data-i="d_full">İnik</button><button type="button" data-dd="half" aria-pressed="true" data-i="d_half">Yarı açık</button></div></div>
+              <div class="seg"><button type="button" data-dv="all" aria-pressed="true" data-i="d_all">Tamamı</button><button type="button" data-dv="end" aria-pressed="false" data-i="d_end">Mekanizma ucu</button></div>
               <span class="dldl"><span data-i="d_dl">3D indir</span><button type="button" class="btn sm" data-dl="glb">GLB</button><button type="button" class="btn sm" data-dl="obj">OBJ</button></span>
-              <p class="dnote" data-i="d_note">Mimari projeler için gerçek ölçüde (metre) temsili model; üretim çizimi değildir. GLB renk ve dokuyu taşır, OBJ yalnızca geometridir.</p></div>
+              <p class="dnote" data-i="d_note">Ölçüyü yazıp Enter'a basın; model o ölçüde kurulur ve öyle iner. Mimari projeler için gerçek ölçüde (metre) temsili model; üretim çizimi değildir. GLB renk ve dokuyu taşır, OBJ yalnızca geometridir.</p></div>
           </figure>
         </li>
       </ol>

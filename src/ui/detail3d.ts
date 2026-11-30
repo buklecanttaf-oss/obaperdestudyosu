@@ -18,6 +18,7 @@ import { fabric } from '../light/fabric';
 import { slatImage } from '../render/slatTexture';
 import { loadTex } from '../render/fabric';
 import { css } from '../util';
+import { ALLOW, blindSize } from './size';
 import type { Color } from '../data/catalog';
 import type { MechColor } from '../data/options';
 
@@ -26,6 +27,8 @@ let renderer: THREE.WebGLRenderer | null = null, camera: THREE.PerspectiveCamera
 const scene = new THREE.Scene(), group = new THREE.Group(), env = new THREE.Group(); scene.add(group, env); group.name = 'Oba perde';
 const texCache: Record<string, THREE.Texture> = {}; // one texture per image (the fabric's own, loaded once by render/fabric.ts)
 let lastKey = '', retry = 0, key: THREE.DirectionalLight;
+/* the blind size typed in the 3D box (cm; null = follow the size step) and whether it hangs fully down or half way */
+let typed: { w: number; h: number } | null = null, dropMode: 'half' | 'full' = 'half', headFix = 0.06; // headFix: head + bottom bar height, measured after a build
 const views = { all: { t: new THREE.Vector3(), p: new THREE.Vector3() }, end: { t: new THREE.Vector3(), p: new THREE.Vector3() } };
 
 function init(cv: HTMLCanvasElement) {
@@ -42,7 +45,9 @@ function init(cv: HTMLCanvasElement) {
   controls.addEventListener('change', draw);
   new ResizeObserver(() => size()).observe(cv);
   $('detailBox').addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
-    if (b.dataset.dv) look(b.dataset.dv as 'all' | 'end'); else if (b.dataset.dl) download(b.dataset.dl as 'glb' | 'obj'); });
+    if (b.dataset.dv) look(b.dataset.dv as 'all' | 'end'); else if (b.dataset.dl) download(b.dataset.dl as 'glb' | 'obj');
+    else if (b.dataset.dd) { dropMode = b.dataset.dd as 'half' | 'full'; updateDetail(); } else if (b.id === 'dFrom') { typed = null; updateDetail(); } });
+  for (const id of ['dW', 'dH']) { const i = $(id); i.addEventListener('change', readSize); i.addEventListener('keydown', e => { if ((e as KeyboardEvent).key === 'Enter') readSize(); }); }
 }
 function size() {
   if (!renderer) return; const cv = renderer.domElement, w = cv.clientWidth, h = Math.round(w * 0.75); if (!w) return;
@@ -72,7 +77,7 @@ function cloth(f: ReturnType<typeof fabric>, x0: number, w: number, y0: number, 
 /* what is shown, and a key to rebuild only on change */
 function spec() {
   const s = SERIES[state.series], type = typeOf(s), V = valanceOn() ? valanceFor() : null;
-  return { type, V, key: [state.series, state.color, state.mech, state.kasa, state.etek, state.kapak, state.mcol, state.acol, state.ada, state.dual, state.sel.K.series, state.sel.K.color, state.lcol, state.ladder, type, !!V, state.win.w, state.win.h, state.win.mount].join('|') };
+  return { type, V, key: [state.series, state.color, state.mech, state.kasa, state.etek, state.kapak, state.mcol, state.acol, state.ada, state.dual, state.sel.K.series, state.sel.K.color, state.lcol, state.ladder, type, !!V, state.win.w, state.win.h, state.win.mount, typed?.w, typed?.h, dropMode].join('|') };
 }
 
 /* the window the blind hangs on: wall with an opening, its reveals, a white frame and the glass (not part of the download) */
@@ -95,19 +100,24 @@ function windowOn(W: number, H: number, yTop: number, D: number) {
   glass.castShadow = false;
 }
 
-function build() {
+function build(again = true) {
   for (const c of [...group.children]) { // free what the last build made: geometry, material, the material's texture clone
     group.remove(c); const m = c as THREE.Mesh, mt = m.material as THREE.MeshStandardMaterial; m.geometry?.dispose(); mt?.map?.dispose(); mt?.dispose(); }
   const { type, V } = spec(), mc = MECH_COLORS[state.mcol], f = fabric(), mm = 0.001;
   // the window: the size step's (cm), else a common 120 × 150; mounted on the wall (blind 5 cm wider each side, above the frame)
   // or inside the recess (blind 1 cm narrower, recessed with its depth showing)
-  const W = (state.win.w || 120) / 100, H = (state.win.h || 150) / 100, inside = state.win.mount === 'ic', D = inside ? 0.22 : 0.08;
-  L = inside ? W - 0.01 : W + 0.1;
+  // the blind's size: typed here, else the size step's (window + the mounting's allowance), else a 120 × 150 window;
+  // the window drawn behind it is that size minus the allowance
+  const a = ALLOW[state.win.mount], bs = typed ?? blindSize() ?? { w: 120 + a.w, h: 150 + a.h };
+  showSize(bs);
+  L = bs.w / 100; const Hb = bs.h / 100, W = Math.max(0.2, (bs.w - a.w) / 100), H = Math.max(0.2, (bs.h - a.h) / 100);
+  const inside = state.win.mount === 'ic', D = inside ? 0.22 : 0.08;
   const yTop = inside ? 0 : -0.07;
   windowOn(W, H, yTop, D);
   group.position.set(-L / 2, 0, inside ? -D + 0.075 : 0);
-  const drop = H * 0.62; // the blind part-way down, so the window shows under it
-  let low = yTop - H; // the lowest point shown (window sill or the blind's foot), for framing
+  // fully down: the whole blind height under its head; half: part-way, so the window shows under it
+  const drop = dropMode === 'full' ? Math.max(0.1, Hb - headFix) : H * 0.62;
+  let low = Math.min(yTop - H, -drop - 0.08); // the lowest point shown (window sill or the blind's foot), for framing
   let label = '', end = new THREE.Vector3(L, -0.06, 0.05), far = 1; // end: the right end's close-up focus; far: back off for a big part
   if (type === 'stor') {
     if (state.mech === 'kaset') { // closed cassette: the catalogue cross-section, closed at both ends by a cap of the same shape
@@ -151,7 +161,7 @@ function build() {
     for (let i = 0; i < nt; i++) { const tp = add(new THREE.Mesh(tg, tm)); tp.position.set(0.1 + i * (L - 0.2) / (nt - 1), -h - 0.02 - (n - 1) * pitch / 2, 0.045 + w / 2 + 0.002); }
     label = `${mname(MECH_COLORS[state.mcol])} ${t('kaset').toLowerCase()}`; end.set(L, -h, 0.05);
   } else if (type === 'dikey') {
-    const Hl = H + (inside ? -0.04 : 0.1), n = Math.max(3, Math.floor(L / 0.075));
+    const Hl = Hb - 0.035, n = Math.max(3, Math.floor(L / 0.075));
     const rail = add(new THREE.Mesh(new THREE.BoxGeometry(L, 0.03, 0.045), satin(mc))); rail.position.set(L / 2, -0.015, 0.035);
     const lt = slatMap(f, Hl, true), lm = new THREE.MeshStandardMaterial({ map: lt, color: lt ? 0xffffff : css(f.c.rgb), roughness: 0.55, side: THREE.DoubleSide }), lg = new THREE.PlaneGeometry(0.089, Hl);
     for (let i = 0; i < n; i++) { const l = add(new THREE.Mesh(lg, lm)); l.position.set(0.04 + i * (L - 0.08) / (n - 1), -0.035 - Hl / 2, 0.04); l.rotation.y = 0.9; }
@@ -165,7 +175,7 @@ function build() {
     label = `${V.name} · ${mname(MECH_COLORS[state.acol])} · 92 mm`; end.set(L, yb + h / 2, zf);
   }
   if (!V && type !== 'dikey') label += ` · ${mname(mc)}`;
-  $('detailName').textContent = `${label} · ${Math.round(L * 100)} × ${Math.round(H * 100)} cm`;
+  $('detailName').textContent = `${label} · ${bs.w} × ${bs.h} cm`;
   // light and shadow cover the whole blind
   const yMid = (0.03 + low) / 2, span = Math.max(L, 0.1 - low);
   key.target.position.set(0, yMid, 0); key.position.set(span * 0.7, yMid + span * 1.1, span * 1.3);
@@ -176,6 +186,9 @@ function build() {
   views.all.t.set(0, yMid + 0.05, group.position.z + 0.05); views.all.p.copy(views.all.t).add(new THREE.Vector3(0.35, 0.12, 1).normalize().multiplyScalar(dist));
   views.end.t.copy(end).add(group.position); views.end.p.copy(views.end.t).add(new THREE.Vector3(0.24, -0.06, 0.36).multiplyScalar(far));
   controls.maxDistance = dist * 1.5;
+  // fully down, the model's overall height must be the size typed: measure what head and bottom bar added, build once more
+  if (dropMode === 'full' && again) { const bx = new THREE.Box3().setFromObject(group), over = bx.max.y - bx.min.y - Hb;
+    if (Math.abs(over) > 0.002) { headFix += over; return build(false); } }
   look(mode);
 }
 let mode: 'all' | 'end' = 'all';
@@ -183,9 +196,20 @@ function look(m: 'all' | 'end') {
   mode = m; controls.target.copy(views[m].t); camera.position.copy(views[m].p); controls.update(); draw();
   document.querySelectorAll('#detailBox [data-dv]').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.dv === m)));
 }
+/* the size fields show what is built; "from the size step" when nothing was typed */
+function showSize(bs: { w: number; h: number }) {
+  for (const [id, v] of [['dW', bs.w], ['dH', bs.h]] as const) { const i = $(id) as HTMLInputElement; if (document.activeElement !== i) i.value = String(v); }
+  $('dFrom').hidden = !typed;
+  document.querySelectorAll('#detailBox [data-dd]').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.dd === dropMode)));
+}
+function readSize() {
+  const w = Math.round(+($('dW') as HTMLInputElement).value), h = Math.round(+($('dH') as HTMLInputElement).value);
+  if (w >= 20 && w <= 600 && h >= 20 && h <= 600) { typed = { w, h }; updateDetail(); }
+}
 /* the blind as a file for an architect's model: GLB (with colours and textures) or OBJ (geometry), real size in metres */
 async function download(kind: 'glb' | 'obj') {
-  const name = `oba-${(SERIES[state.series].name || 'perde').toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-')}-${Math.round(L * 100)}x${(state.win.h || 150)}cm`;
+  const bs = typed ?? blindSize() ?? { w: 120 + ALLOW[state.win.mount].w, h: 150 + ALLOW[state.win.mount].h };
+  const name = `oba-${(SERIES[state.series].name || 'perde').toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-')}-${bs.w}x${bs.h}cm${dropMode === 'full' ? '' : '-yari'}`;
   const save = (blob: Blob, ext: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${name}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const copy = group.clone(); copy.position.set(-L / 2, 0, 0); // standing on the wall plane, centred on x
   if (kind === 'glb') {

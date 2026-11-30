@@ -681,3 +681,10 @@ body.intro-on .stepbar{display:none!important}
 .detail .dldl{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--muted)}
 .detail .dldl .btn{padding:6px 11px;font-size:12.5px}
 .detail .dnote{flex-basis:100%;margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.detail .dsize{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:var(--muted)}
+.detail .dsize>span:first-child{font-weight:600;color:var(--ink)}
+.detail .dsize input{width:74px;font:600 14px var(--f);padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.detail .dsize input:focus{outline:none;border-color:var(--accent)}
+.detail .dsize .seg{margin-left:auto} .detail .dsize .seg button{padding:6px 11px;font-size:12.5px}
+.detail #dFrom{border:0;background:none;color:var(--accent);font:600 12px var(--f);cursor:pointer;padding:4px}
+.detail .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
