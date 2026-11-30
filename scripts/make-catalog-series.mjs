@@ -1,6 +1,6 @@
 // One example picture per series for the catalogues, as in Oba's own catalogues (the blind in a room, in that series' fabric):
 // `node scripts/make-catalog-series.mjs [catalogue id]` (dev server on :5173) → public/katalog/s/<series key>.webp
-// The studio draws it: the series' middle colour (src/catalog/data.ts exampleColor), the rooms of that catalogue in turn.
+// The studio draws it: the series' middle colour (src/catalog/data.ts exampleColor), all in the living room (user: one setting for every catalogue).
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import fs from 'node:fs';
@@ -10,11 +10,11 @@ const ALL = [...J('fabrics'), ...J('blinds'), ...J('verticals'), ...J('pleats'),
 const exampleColor = n => Math.floor(n / 2); // keep in step with src/catalog/data.ts
 // catalogue → its groups and the rooms its pictures use, in turn (keep in step with CATALOGS[].cats)
 const CATS = {
-  blackout: [['stor'], ['yatak', 'otel', 'living', 'cati']], duz: [['duz'], ['living', 'mutfak', 'ofis', 'yatak']],
-  tul: [['tul'], ['otel', 'living', 'yatak', 'balkon']], screen: [['screen'], ['ofis', 'balkon', 'living']],
-  plise: [['plise'], ['cati', 'living', 'mutfak', 'yatak']], honeycomb: [['petek', 'petekbo'], ['yatak', 'otel', 'cati']],
-  alu: [['alu'], ['mutfak', 'ofis', 'living', 'balkon']], ahsap: [['ahsap'], ['living', 'yatak']], truwood: [['truwood'], ['balkon', 'living']],
-  dikey: [['dkpvc'], ['ofis', 'balkon', 'living', 'otel', 'mutfak']],
+  blackout: [['stor'], ['living']], duz: [['duz'], ['living']],
+  tul: [['tul'], ['living']], screen: [['screen'], ['living']],
+  plise: [['plise'], ['living']], honeycomb: [['petek', 'petekbo'], ['living']],
+  alu: [['alu'], ['living']], ahsap: [['ahsap'], ['living']], truwood: [['truwood'], ['living']],
+  dikey: [['dkpvc'], ['living']],
 };
 const jobs = [];
 for (const [id, [cats, rooms]] of Object.entries(CATS)) {

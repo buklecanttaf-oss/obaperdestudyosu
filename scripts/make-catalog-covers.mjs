@@ -10,18 +10,18 @@ const idx = (k, code) => { const s = ALL.findIndex(x => x.k === k); if (s < 0) t
 const first = (cat, ci = 0) => { const s = ALL.findIndex(x => x.cat === cat); return { series: s, color: ci }; };
 
 const COVERS = [
-  { id: 'blackout', room: 'yatak', sel: first('stor', 3), blind: 0.7 },
+  { id: 'blackout', room: 'living', sel: first('stor', 3), blind: 0.7 },
   { id: 'duz', room: 'living', sel: first('duz', 2), blind: 0.6 },
-  { id: 'tul', room: 'otel', sel: first('tul', 1), blind: 0.75 },
-  { id: 'screen', room: 'ofis', sel: first('screen', 2), blind: 0.7 },
-  { id: 'plise', room: 'cati', sel: first('plise', 1), blind: 0.65 },
-  { id: 'honeycomb', room: 'yatak', sel: first('petek', 1), blind: 0.65 },
-  { id: 'alu', room: 'mutfak', sel: idx('al25'), blind: 0.75 },
+  { id: 'tul', room: 'living', sel: first('tul', 1), blind: 0.75 },
+  { id: 'screen', room: 'living', sel: first('screen', 2), blind: 0.7 },
+  { id: 'plise', room: 'living', sel: first('plise', 1), blind: 0.65 },
+  { id: 'honeycomb', room: 'living', sel: first('petek', 1), blind: 0.65 },
+  { id: 'alu', room: 'living', sel: idx('al25'), blind: 0.75 },
   { id: 'ahsap', room: 'living', sel: idx('aj50', 'AJ560'), blind: 0.7, ladder: 'bant', lcol: 5 },
-  { id: 'truwood', room: 'balkon', sel: idx('tw50', 'TRU80'), blind: 0.7 },
-  { id: 'dikey', room: 'ofis', sel: first('dkpvc', 0), blind: 1 },
+  { id: 'truwood', room: 'living', sel: idx('tw50', 'TRU80'), blind: 0.7 },
+  { id: 'dikey', room: 'living', sel: first('dkpvc', 0), blind: 1 },
   { id: 'ray', room: 'living', sel: first('duz', 0), mech: 'kaset', mcol: 1, detail: 'end' },
-  { id: 'ada', room: 'otel', sel: first('stor', 1), ada: true, acol: 1, blind: 0.6 },
+  { id: 'ada', room: 'living', sel: first('stor', 1), ada: true, acol: 1, blind: 0.6 },
   { id: 'kurdele', room: 'living', sel: idx('aj50', 'AJ550'), mcol: 0, ladder: 'bant', lcol: 6, detail: 'all' },
 ];
 const only = process.argv[2];

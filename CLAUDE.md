@@ -349,7 +349,7 @@ Montaj / uygunluk danışmanı. Stüdyo menüsündeki ve giriş sayfasındaki "T
 ### 5.5 Dijital kataloglar (Kasım 2026) — `src/catalog/`, `#katalog`, `#katalog/<id>`
 OBA'nın 13 PDF kataloğu sitenin verisinden yeniden üretildi (Blackout, Düz, Tül, Screen, Plise, Honeycomb, Alüminyum/Ahşap/Truwood jaluzi, Dikey PVC, Alüminyum Ray, Ada Collection, Kurdelalar). `data.ts` hangi kataloğun hangi gruptan beslendiğini söyler; metinler yalnız ürün tipini anlatır, veride olmayan değer yazılmaz. Seri, teknik değer ve renkler `src/data/*.json` ve `options.ts`'ten gelir: veri değişince katalog da değişir.
 - Kapaklar: `node scripts/make-catalog-covers.mjs [id]` (stüdyonun kendi odası + o ürün; ray/kurdele 3B görünüm) → `public/katalog/<id>.webp`.
-- Seri örnek görselleri (her seri bir odada, orta rengiyle; orijinal kataloglardaki uygulama fotoğrafları gibi): `node scripts/make-catalog-series.mjs [katalog id]` → `public/katalog/s/<seri>.webp`. Logo kataloglarda Oba mavisi `#1C407C` (`public/logo-oba-mavi.png`; basılı kataloglardan ölçüldü), site başlığında `--oba`.
+- Seri örnek görselleri (her seri salonda, orta rengiyle — kullanıcı: bütün kataloglarda tek ortam; orijinal kataloglardaki uygulama fotoğrafları gibi): `node scripts/make-catalog-series.mjs [katalog id]` → `public/katalog/s/<seri>.webp`. Logo kataloglarda Oba mavisi `#1C407C` (`public/logo-oba-mavi.png`; basılı kataloglardan ölçüldü), site başlığında `--oba`.
 - PDF: `node scripts/make-catalog-pdfs.mjs [id]` ve `LANG_CAT=en …` → `public/katalog/oba-<id>[-en].pdf` (sayfanın @media print kuralları, A4). Veri veya tasarım değişince ikisini yeniden çalıştırın (dev sunucu açık olmalı).
 - NEOWOOD: dizinde "Yakında" kartı; OBA verisi gelince `data.ts` + veri dosyalarına eklenir.
 
