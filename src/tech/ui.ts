@@ -16,6 +16,7 @@ import { VIDEOS, bindVideos, videoCard, type VideoKind } from './videos';
 type Tab = 'easy' | 'videos' | 'lib' | 'check' | 'plan' | 'missing' | 'admin';
 const U = {
   tab: 'easy' as Tab, lib: 'stor-kasa-5010', libTab: 'ov', site: load('oba-tech-site', emptySite()) as Site, unit: 'mm' as 'mm' | 'cm',
+  expert: false, // the professional tools' row (Teknik Kütüphane, Detaylı kontrol, …) is open
   scope: 'all', priority: 'none', compare: [] as string[], open: '' as string, planProduct: 'stor-kasa-5010', planView: 'side', project: '', client: '',
 };
 function load(k: string, d: any) { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return d; } }
@@ -35,19 +36,25 @@ export function techPreset(pre: { site?: Partial<Site>; scope?: string; tab?: Ta
 }
 export function mountTech(el: HTMLElement) { root = el; draw(); document.addEventListener('oba:lang', () => { if (!root.hidden) draw(); }); }
 
+/* everyone sees two tabs (the easy check and the videos); the professional tools sit behind one "Uzman araçları" button
+   (user, Aralık 2026: the technical side was hard to follow) */
+const MAIN: Tab[] = ['easy', 'videos'], EXPERT: Tab[] = ['lib', 'check', 'plan', 'missing', 'admin'];
+const TL: Record<Tab, string> = { easy: 'tabEasy', videos: 'tabVideos', lib: 'tabLib', check: 'tabCheck', plan: 'tabPlan', missing: 'tabMissing', admin: 'tabAdmin' };
 function draw() {
-  const tabs: Tab[] = ['easy', 'videos', 'lib', 'check', 'plan', 'missing', 'admin'];
-  const TL: Record<Tab, string> = { easy: 'tabEasy', videos: 'tabVideos', lib: 'tabLib', check: 'tabCheck', plan: 'tabPlan', missing: 'tabMissing', admin: 'tabAdmin' };
+  const pro = U.expert || EXPERT.includes(U.tab);
   root.innerHTML = `<header class="ttop"><div class="brand"><span class="mark" role="img" aria-label="Oba"></span><h1>${tt('techTitle')}</h1></div>
-    <p class="lede">${tt('techLede')}</p>
+    <p class="lede">${tt(pro ? 'techLede' : 'techLedeEasy')}</p>
     <div class="topright"><button class="tback" id="tBack">← ${tt('backStudio')}</button>
     <div class="seg langseg" id="tLang"><button data-v="tr" aria-pressed="${i18n.lang === 'tr'}">TR</button><button data-v="en" aria-pressed="${i18n.lang === 'en'}">EN</button></div></div></header>
-    <nav class="ttabs" role="tablist">${tabs.map(k => `${k === 'lib' ? `<span class="ttsep">${tt('expertLbl')}</span>` : ''}<button role="tab" data-tab="${k}" aria-selected="${U.tab === k}" class="${k === 'easy' || k === 'videos' ? 'tmaintab' : ''}">${tt(TL[k])}</button>`).join('')}</nav>
+    <nav class="ttabs" role="tablist">${MAIN.map(k => `<button role="tab" data-tab="${k}" aria-selected="${U.tab === k}" class="tmaintab">${tt(TL[k])}</button>`).join('')}
+      <button type="button" class="tpro" id="tPro" aria-expanded="${pro}">${tt('expertBtn')} <span aria-hidden="true">${pro ? '▴' : '▾'}</span></button></nav>
+    ${pro ? `<nav class="ttabs tprotabs" role="tablist">${EXPERT.map(k => `<button role="tab" data-tab="${k}" aria-selected="${U.tab === k}">${tt(TL[k])}</button>`).join('')}</nav>` : ''}
     <main class="tmain" id="tMain"></main>
-    <footer class="tfoot"><p>${tt('disclaimer')}</p><p class="tmuted">${tt('dataNote')}</p></footer>`;
+    <footer class="tfoot"><p>${tt('footShort')}</p><details><summary>${tt('footMore')}</summary><p>${tt('disclaimer')}</p><p class="tmuted">${tt('dataNote')}</p></details></footer>`;
   root.querySelector('#tBack')!.addEventListener('click', () => (window as any).obaShowStudio());
   root.querySelector('#tLang')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (b) (document.querySelector(`#lang [data-v="${b.dataset.v}"]`) as HTMLElement)?.click(); });
-  root.querySelector('.ttabs')!.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) { U.tab = b.dataset.tab as Tab; draw(); window.scrollTo(0, 0); } });
+  root.querySelectorAll('.ttabs').forEach(n => n.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) { U.tab = b.dataset.tab as Tab; if (MAIN.includes(U.tab)) U.expert = false; draw(); window.scrollTo(0, 0); } }));
+  root.querySelector('#tPro')!.addEventListener('click', () => { U.expert = !pro; if (!U.expert && EXPERT.includes(U.tab)) U.tab = 'easy'; else if (U.expert && MAIN.includes(U.tab)) U.tab = 'lib'; draw(); });
   const main = root.querySelector<HTMLElement>('#tMain')!;
   ({ easy: easyTab, videos, lib, check, plan, missing, admin } as Record<Tab, (m: HTMLElement) => void>)[U.tab](main);
 }

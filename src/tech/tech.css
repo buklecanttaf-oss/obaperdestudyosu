@@ -242,3 +242,38 @@ body.tech-on .stepbar{display:none!important} body.tech-on{padding-bottom:0}
 .ezchips{display:flex;flex-wrap:wrap;gap:6px}
 .ezchips button{border:1.5px solid var(--line);background:var(--sunk);color:var(--ink);font:500 13.5px var(--f);padding:9px 14px;border-radius:99px;cursor:pointer}
 .ezchips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+
+/* simpler frame (Aralık 2026): two tabs for everyone, the professional tools behind one button, a one-line note */
+.ttabs .tpro{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:500 13px var(--f);padding:7px 13px;border-radius:99px;cursor:pointer;align-self:center;white-space:nowrap}
+.ttabs .tpro[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
+.ttabs .tmaintab{font-size:15px;padding:12px 14px}
+.tprotabs{margin-top:-8px;background:var(--sunk);border-radius:12px;border-bottom:0;padding:2px 6px}
+.tprotabs button{font-size:13px;padding:9px 10px}
+.tfoot details{margin-top:4px} .tfoot summary{cursor:pointer;color:var(--accent);font-weight:600}
+
+/* the easy result (Aralık 2026): one sentence, the best blind big, the others as rows that open */
+.ezhead{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
+.ezhead>i{flex:none;font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font-size:20px;font-weight:700;background:var(--ver)}
+.ezhead h2{margin:2px 0 4px;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;line-height:1.15} .ezhead p{margin:0;color:var(--muted);font-size:14.5px}
+.ezhead.k-ok>i{background:var(--ok)} .ezhead.k-cond>i,.ezhead.k-you>i{background:var(--cond)} .ezhead.k-no>i{background:var(--no)}
+.ezfill{padding:14px 16px;border-radius:16px;background:var(--condbg);margin-bottom:14px} .ezfill>b{display:block;margin-bottom:10px;font-size:14px}
+.ezfill .ezm{background:var(--surface)}
+.ezbig{border-left-width:5px}
+.ezrows{display:grid;gap:8px}
+.ezrow{border:1px solid var(--line);border-left:4px solid var(--ver);border-radius:14px;background:var(--surface)}
+.ezrow.v-ok{border-left-color:var(--ok)} .ezrow.v-cond,.ezrow.k-you{border-left-color:var(--cond)} .ezrow.v-no{border-left-color:var(--no)}
+.ezrow>summary{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none}
+.ezrow>summary::-webkit-details-marker{display:none}
+.ezrow>summary .ezpic{width:56px;flex:none} .ezrow>summary .ezpic img,.ezrow>summary .ezpic span{height:42px;border-radius:8px}
+.ezrow>summary b{flex:1;font-size:14.5px}
+.ezpill{font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:var(--verbg);color:var(--ver);white-space:nowrap}
+.ezrow.v-ok .ezpill{background:var(--okbg);color:var(--ok)} .ezrow.v-cond .ezpill,.ezrow.k-you .ezpill{background:var(--condbg);color:var(--cond)} .ezrow.v-no .ezpill{background:var(--nobg);color:var(--no)}
+.ezrow>.ezrt{padding:0 14px 14px 80px}
+.ezans{margin:18px 0 0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ezans button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 12.5px var(--f);padding:5px 10px;border-radius:99px;cursor:pointer}
+.ezans button:hover{border-color:var(--accent);color:var(--accent)}
+.ezmore{margin-top:12px} .ezmore>summary{cursor:pointer;font-weight:600;color:var(--accent);padding:8px 0}
+@media (max-width:760px){ .ezrow>.ezrt{padding:0 12px 12px} .ezpill{font-size:11px} }
+
+.tfoot{display:block;columns:auto;max-width:none} .tfoot>p{margin:0 0 4px} /* the studio's footer rule sets 2 columns */
+@media (max-width:760px){ .ttabs:not(.tprotabs){flex-wrap:wrap;overflow:visible} .ttabs .tpro{margin:6px 0 8px auto} }
