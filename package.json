@@ -22,5 +22,8 @@
   "dependencies": {
     "@types/three": "0.180.0",
     "three": "0.180.0"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }
