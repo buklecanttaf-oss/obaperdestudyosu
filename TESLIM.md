@@ -20,6 +20,8 @@ Bu belge, projeyi canlıya alacak ve alan adına bağlayacak yazılımcı içind
 
 ---
 
+> **Önemli:** Sitedeki `index.html` dosyasına bilgisayarda çift tıklayarak (`file://`) açmak işe yaramaz. Tarayıcılar bu şekilde açılan dosyalarda sitenin JavaScript modüllerini ve fotoğraflarını yüklemeyi engeller; sayfa "Fotoğraflar yükleniyor…" yazısında kalır. Site bir web sunucusundan açılmalıdır (canlı sunucu ya da aşağıdaki `npm run preview`).
+
 ## 2. Yerelde çalıştırma ve derleme
 
 Gereken: Node.js **20.19 veya üstü**. `.nvmrc` dosyasında 22 yazar.
