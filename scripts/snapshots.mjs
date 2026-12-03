@@ -1,5 +1,6 @@
 // Before/after screenshots: the same states rendered from two builds, compared pixel by pixel.
-//   node scripts/snapshots.mjs capture ref  work/snap/ref    original prototype (reference/index.html)
+//   node scripts/snapshots.mjs capture ref  work/snap/ref    original prototype (reference/index.html — removed from the repo in Dec 2026 so nobody opens it
+//   by mistake; restore it with  git show d284043:reference/index.html > reference/index.html  to use this mode)
 //   node scripts/snapshots.mjs capture dist work/snap/new    production build (run `npm run build` first)
 //   node scripts/snapshots.mjs compare work/snap/ref work/snap/new
 // `npm run snapshots` does all of it (build + both captures + compare).

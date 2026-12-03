@@ -80,7 +80,7 @@ public/tex/<kod>.jpg       Doku (300 dpi'ın %80'i): yakın çekim (loupe), büy
 public/thumb/<kod>.jpg     Paneldeki renk düğmesi önizlemesi (≤300 px, `tools/make_thumbs.mjs`); büyük doku yalnızca seçilince iner.
 public/tilehi/<kod>.jpg    Sahnede kullanılan dikişsiz karo (tam numune genişliği, 4 sıra istif).
 public/logo-oba.png        Oba logosu, katalog sayfasındaki vektörden çıkarılmış saydam maske; CSS'te vurgu rengiyle boyanır (açık/koyu tema)
-reference/index.html       taşıma öncesi tek dosyalık prototip (karşılaştırma için; değiştirmeyin)
+reference/index.html       (Aralık 2026'da depodan kaldırıldı: teslimde yanlışlıkla açıldı. Gerekirse: git show d284043:reference/index.html)
 scripts/snapshots.mjs      önce/sonra ekran görüntüsü karşılaştırması (§4.8)
 tools/                     Doku üretim ve kontrol betikleri (Python). legacy/ = kullanılmış kırpma koordinatları.
 ```
