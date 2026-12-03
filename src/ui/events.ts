@@ -13,7 +13,8 @@ import { render } from '../render/scene';
 import { lens, renderLens, queueLens, setLens, LENS_MIN, LENS_MAX } from '../render/lens';
 import { drawLoupe } from '../render/backlit';
 import { applyStatic } from './text';
-import { buildPanel, buildSpec, buildMech, buildCord, buildWall, wallChip, selectAll, showControls } from './panel';
+import { buildPanel, buildSpec, buildMech, buildCord, buildWall, wallChip, selectAll, showControls, buildAuto } from './panel';
+import { autoMatch } from './match';
 import { bindCompare } from './compare';
 import { bindLife, buildLife } from './life';
 import { bindSize, buildSize } from './size';
@@ -91,25 +92,30 @@ export function bindEvents() {
     if (typeOf(SERIES[state.series]) === b.dataset.v) return;
     const cat = CATEGORIES.find(c => c.type === b.dataset.v); if (!cat) return;
     if (!state.cmp) state.side = 'A'; // never put another product on the double blind's back layer
-    state.series = SERIES.findIndex(s => s.cat === cat.id); state.color = 0; selectAll(); });
+    state.series = SERIES.findIndex(s => s.cat === cat.id); state.color = 0; autoMatch(); selectAll(); });
   $('ptop').addEventListener('input', ev => { state.ptop = ev.target.value / 100;
     if (state.blind < state.ptop + 0.04) { state.blind = Math.min(1, state.ptop + 0.04); $('blind').value = Math.round(state.blind * 100); }
     render(); save(); });
   $('tilt').addEventListener('input', ev => { state.tilt = +ev.target.value; buildSpec(); render(); save(); });
   $('cat').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
     if (SERIES[state.series].cat === b.dataset.v) return;
-    state.series = SERIES.findIndex(s => s.cat === b.dataset.v); state.color = 0; selectAll(); });
-  $('series').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.series = +b.dataset.i; state.color = 0; selectAll(); });
-  $('swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.color = +b.dataset.i; [...$('swatches').children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === state.color))); buildSpec(); buildLife(); buildSize(); render(); drawLoupe(); save(); });
+    state.series = SERIES.findIndex(s => s.cat === b.dataset.v); state.color = 0; autoMatch(); selectAll(); });
+  $('series').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.series = +b.dataset.i; state.color = 0; autoMatch(); selectAll(); });
+  // "Renk uyumu": a colour picked by hand switches matching off; "Otomatik" matches again (ui/match.ts)
+  function manual() { if (state.autoHw) { state.autoHw = false; buildAuto(); } }
+  function fitAfter() { autoMatch(); } // a new mechanism model offers other colours: match again while automatic
+  $('autoHw').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.autoHw = b.dataset.v === '1';
+    autoMatch(); buildAuto(); buildMech(); buildCord(); buildSpec(); render(); save(); queueHash(); });
+  $('swatches').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.color = +b.dataset.i; [...$('swatches').children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === state.color))); autoMatch(); buildMech(); buildCord(); buildSpec(); buildLife(); buildSize(); render(); drawLoupe(); save(); });
   $('hour').addEventListener('input', ev => { state.hour = +ev.target.value; render(); });
   $('blind').addEventListener('input', ev => { motorStop(); state.blind = ev.target.value / 100; render(); });
   // roller blind: cassette model and bottom bar (Oba aluminium rail catalogue); the colour list follows the model
-  for (const k of ['kasa', 'etek'] as const) $(k).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[k] = b.dataset.v; buildMech(); buildSpec(); render(); save(); });
+  for (const k of ['kasa', 'etek'] as const) $(k).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state[k] = b.dataset.v; fitAfter(); buildMech(); buildSpec(); render(); save(); });
   // roller without cassette: decorative side caps (their colour list replaces the brackets' one)
   // (always offered for the roller: choosing a cap takes the blind off its cassette, as the caps hold an open roll)
   $('kapak').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.kapak = b.dataset.v;
     if (state.kapak && state.mech === 'kaset') state.mech = 'acik';
-    buildMech(); buildSpec(); showControls(); render(); save(); });
+    fitAfter(); buildMech(); buildSpec(); showControls(); render(); save(); });
   // Ada valance in front of the mechanism, and its colour
   // "Üst görünüm": cassette / open roll / the product's own headrail / Ada valance, one choice
   $('ust').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; const v = b.dataset.v;
@@ -119,10 +125,10 @@ export function bindEvents() {
     const wasDual = dualOn(); state.dual = false; if (wasDual) state.side = 'A';
     state.ada = v === 'ada';
     if (v === 'kaset') { state.mech = 'kaset'; state.kapak = ''; } else if (v === 'acik') state.mech = 'acik';
-    if (wasDual) { syncControls(); selectAll(); queueHash(); return; }
-    buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
+    if (wasDual) { autoMatch(); syncControls(); selectAll(); queueHash(); return; }
+    fitAfter(); buildMech(); showControls(); buildSpec(); render(); save(); queueHash(); });
   $('tul').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.tul = b.dataset.v === '1'; buildMech(); buildSpec(); render(); save(); });
-  $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
+  $('acol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.acol = +b.dataset.i; manual(); buildMech(); buildSpec(); render(); save(); });
   $('bblind').addEventListener('input', ev => { motorStop(); state.bblind = ev.target.value / 100; render(); });
   // double roller blind: a sheer in front, a blackout behind; switching it on shows both (the back one partly down)
   $('dual').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; motorStop();
@@ -140,15 +146,16 @@ export function bindEvents() {
   }
   $('cord').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.cord = b.dataset.v;
     if (!cordColOk(state.cord, state.ccol)) state.ccol = 0; if (state.cord === 'mz' && state.ccol === 0) state.ccol = 4;
+    autoMatch();
     buildCord(); buildSpec(); render(); save(); });
-  $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; buildCord(); buildSpec(); render(); save(); });
+  $('ccol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.ccol = +b.dataset.i; manual(); buildCord(); buildSpec(); render(); save(); });
   $('vside').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.vside = b.dataset.v; pressGroup($('vside'), state.vside); buildSpec(); render(); save(); });
   $('wallc').addEventListener('click', ev => { const b = ev.target.closest('button[data-hex]'); if (!b) return; state.wall = b.dataset.hex; buildWall(); render(); save(); });
   $('wallc').addEventListener('input', ev => { if (ev.target.id !== 'wallPick') return; state.wall = ev.target.value; wallChip(); render(); save(); }); // live while dragging
   $('wallc').addEventListener('change', ev => { if (ev.target.id === 'wallPick') buildWall(); });
-  $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; buildMech(); showControls(); buildSpec(); render(); save(); });
-  $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
-  $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; buildMech(); buildSpec(); render(); save(); });
+  $('ladder').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; state.ladder = b.dataset.v; autoMatch(); buildMech(); showControls(); buildSpec(); render(); save(); });
+  $('lcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.lcol = +b.dataset.i; manual(); buildMech(); buildSpec(); render(); save(); });
+  $('mcol').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; state.mcol = +b.dataset.i; manual(); buildMech(); buildSpec(); render(); save(); });
 
   let dragging = false;
   function blindFromEvent(ev: PointerEvent) { const r = cv.getBoundingClientRect(); const V = R.view, y = V.y + (ev.clientY - r.top) / r.height * V.h, x = V.x + (ev.clientX - r.left) / r.width * V.w;

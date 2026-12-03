@@ -11,6 +11,7 @@ export type Side = 'A' | 'B' | 'K'; // K: back layer of the double roller blind
 export const state = {
   hour: 15.5, facade: 270, season: 'yaz', weather: 'acik', blind: 0.55, view: 'in', lit: 'front', mech: 'kaset', mcol: 1, cord: 'pz', ccol: 0,
   tilt: 25, // venetian slat angle, degrees (> 0: room-side edge down)
+  autoHw: true, // "Renk uyumu": hardware colours follow the fabric (ui/match.ts) until one is changed by hand
   ladder: 'ip', lcol: 0, // venetian ladder: 'ip' thin cord | 'bant' fabric tape; tape colour (TAPE_COLORS)
   motor: false, // motorised (D'elite): no chain/cord, a motor head on the headrail, moved by the remote (roller, venetian, vertical)
   vside: 'sol', // vertical blind: side the louvers stack on ('sol' left | 'sag' right)
@@ -50,6 +51,7 @@ try {
   if (s && typeof s.bblind === 'number' && s.bblind >= 0 && s.bblind <= 1) state.bblind = s.bblind;
   if (s && (s.vside === 'sol' || s.vside === 'sag')) state.vside = s.vside;
   if (s && typeof s.ptop === 'number' && s.ptop >= 0 && s.ptop < 1) state.ptop = s.ptop;
+  if (s && typeof s.autoHw === 'boolean') state.autoHw = s.autoHw;
   if (s && (ROOMS as string[]).includes(s.room)) state.room = s.room;
   if (s && s.custom && typeof s.custom === 'object') state.custom = fitCustom({ ...state.custom, ...s.custom });
   if (s && typeof s.wall === 'string' && /^(#[0-9a-f]{6})?$/i.test(s.wall)) state.wall = s.wall;
@@ -76,7 +78,7 @@ export function withSide<T>(side: Side, fn: () => T): T { const keep = state.sid
 
 export function save() {
   try {
-    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, tul: state.tul, kapak: state.kapak, win: state.win, room: state.room, custom: state.custom, wall: state.wall, ptop: state.ptop }));
+    localStorage.setItem('oba-isik', JSON.stringify({ sel: state.sel, mech: state.mech, mcol: state.mcol, cord: state.cord, ccol: state.ccol, tilt: state.tilt, ladder: state.ladder, lcol: state.lcol, vside: state.vside, motor: state.motor, dual: state.dual, bblind: state.bblind, kasa: state.kasa, etek: state.etek, ada: state.ada, acol: state.acol, tul: state.tul, kapak: state.kapak, win: state.win, room: state.room, custom: state.custom, wall: state.wall, ptop: state.ptop, autoHw: state.autoHw }));
     localStorage.setItem('oba-lang', i18n.lang);
   } catch (e) { }
 }

@@ -84,7 +84,10 @@ function buildUst() {
   $('ust').innerHTML = opts.map(o => `<button data-v="${o}" aria-pressed="${o === v}"><svg viewBox="0 0 64 40" aria-hidden="true">${UST_ICON[o]}</svg><span>${t('ust_' + o)}</span></button>`).join('');
   $('ustHint').textContent = t('ustHint_' + v);
 }
+/* "Renk uyumu": Otomatik / Manuel (ui/match.ts) */
+export function buildAuto() { pressGroup($('autoHw'), state.autoHw ? '1' : '0'); $('autoHint').textContent = t(state.autoHw ? 'autoHint1' : 'autoHint0'); }
 export function buildMech() {
+  buildAuto();
   fitMcol(); // only the colours the catalogue offers for this model / product
   const ok = mechChoices();
   $('mcol').innerHTML = ok.map(i => { const m = MECH_COLORS[i]; return `<button data-i="${i}" aria-pressed="${i === state.mcol}" aria-label="${mname(m)}" title="${mname(m)}" style="background:${m.hex}"></button>`; }).join('') + `<span class="mname" id="mname">${mname(MECH_COLORS[state.mcol])}</span>`;

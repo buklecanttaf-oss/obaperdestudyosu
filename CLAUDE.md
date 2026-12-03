@@ -353,6 +353,9 @@ OBA'nın 13 PDF kataloğu sitenin verisinden yeniden üretildi (Blackout, Düz, 
 - PDF: `node scripts/make-catalog-pdfs.mjs [id]` ve `LANG_CAT=en …` → `public/katalog/oba-<id>[-en].pdf` (sayfanın @media print kuralları, A4). Veri veya tasarım değişince ikisini yeniden çalıştırın (dev sunucu açık olmalı).
 - NEOWOOD (Aralık 2026): OBA'nın 6 ürün fotoğrafı + renk kartelası (`catalogs/neowood/`, git dışı) → `node scripts/import-neowood.mjs`: 21 renk kartela fotoğrafından ölçüldü (beyaz şeride göre beyaz dengesi), doku düz yakın çekimden (4.jpg) bir lamel, her renk aynı doku yeniden boyanarak. `src/data/neowood.json` SERIES'in EN SONUNA okunur (blinds.json'a eklense dikey/plise/petek serilerinin sıra numarası kayar, kayıtlı görünümler sıra numarası tutar). Renkler OBA'nın 6 sayfalık kartelasından (k1–k6.jpeg, şerit başına el yazısı ad + NEO kodu, NEO 10…125 / 24 renk); 7 adı fotoğrafta okunamadı (NEO 10, 25, 30, 45, 55, 60, 85) → yalnız kod; lamel 50 mm (kullanıcı onayı 03.12.2026); toplama tablosu TAHMİNİ (`est`), arayüzde "tahmini" etiketli. Kalın lamel kuralı tek yerde: `thickSlat()` (data/catalog.ts). Ada 10'a eklenmedi (Ada kataloğunda yok).
 
+### 5.6 Renk uyumu (Aralık 2026) — `src/ui/match.ts`
+Mekanizma adımının başında "Renk uyumu: Otomatik / Elle". Otomatikken ürün, renk, kasa modeli, yan kapak, üst görünüm, merdiven veya zincir tipi değişince mekanizma/kasa rengi, kurdele, Ada alınlık ve zincir rengi kumaşa/lamele CIELAB'da en yakın olana geçer — yalnız o modelin katalogda sunduğu renkler arasından (`mechChoices`). Bu renklerden biri elle seçilince `state.autoHw = false` (seçim korunur); "Otomatik" yeniden eşleştirir. Hazır görünümler kendi renklerini koyar (eşleştirme yalnız kullanıcının seçim olaylarında çalışır).
+
 ## 6. Yol haritası
 
 ### 6.1 Önce: kod tabanını düzenle (görünüm değişmeden)
