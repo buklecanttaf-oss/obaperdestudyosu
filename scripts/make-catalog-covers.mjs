@@ -19,7 +19,7 @@ const COVERS = [
   { id: 'alu', room: 'living', sel: idx('al25'), blind: 0.75 },
   { id: 'ahsap', room: 'living', sel: idx('aj50', 'AJ560'), blind: 0.7, ladder: 'bant', lcol: 5 },
   { id: 'truwood', room: 'living', sel: idx('tw50', 'TRU80'), blind: 0.7 },
-  { id: 'neowood', room: 'living', sel: idx('nw50', 'Renk 16'), blind: 0.7, ladder: 'bant', lcol: 6, mcol: 7 },
+  { id: 'neowood', room: 'living', sel: idx('nw50', 'NEO 20'), blind: 0.7, ladder: 'bant', lcol: 6, mcol: 7 },
   { id: 'dikey', room: 'living', sel: first('dkpvc', 0), blind: 1 },
   { id: 'ray', room: 'living', sel: first('duz', 0), mech: 'kaset', mcol: 1, detail: 'end' },
   { id: 'ada', room: 'living', sel: first('stor', 1), ada: true, acol: 1, blind: 0.6 },

@@ -44,7 +44,6 @@ export interface Series {
   stack?: [number, number][];     // catalogue stack heights: [drop cm, stack cm]
   perforated?: boolean; blackout?: boolean;
   est?: string[];                 // values read off photos, shown as 'tahmini' (NEOWOOD: slat, stack)
-  codesPending?: boolean;         // colour codes not yet given by Oba (NEOWOOD: "Renk 01…")
   woodgrain?: boolean;            // aluminium printed with a wood pattern (the wood group always has grain)
   profile?: 'flat' | 'curved' | 'grooved'; // vertical louvers: cross-section
   pleat?: number; wash?: string; cell?: boolean; // cell: honeycomb (double layer with air cells)

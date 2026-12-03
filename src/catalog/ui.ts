@@ -101,7 +101,7 @@ function series(s: Series, si: number, c: Catalog) {
   const big = c.kind === 'slat' || c.kind === 'vertical';
   return `<section class="kser" id="k-${s.k}"><header><div><p class="kkick">${esc(x(c.kicker))}</p><h2>${esc(tv(s.name))}</h2></div><span class="kcount">${s.colors.length} ${L('renk', 'colours')}</span></header>
     <div class="kserin"><div class="kserl">${specs(s)}${stackTable(s)}</div>${example(s, si)}</div>
-    ${(s as any).codesPending ? `<p class="kmuted">${L('Renkler OBA kartelasının fotoğrafından ölçülmüştür; renk kodları OBA\'dan bekleniyor ("Renk 01…" geçici adlardır).', 'Colours measured on a photo of OBA\'s swatch fan; the colour codes are awaited from OBA ("Renk 01…" are temporary names).')}</p>` : ''}
+    ${s.k === 'nw50' ? `<p class="kmuted">${L('Renkler OBA kartelasının fotoğraflarından ölçülmüştür. Adı yazmayan renklerin adları OBA\'dan bekleniyor.', 'Colours measured on photos of OBA\'s swatch book. Names missing for some colours are awaited from OBA.')}</p>` : ''}
     <div class="ksw ${big ? 'wide' : ''}">${s.colors.map((col, ci) => `<button type="button" class="kchip" data-s="${si}" data-c="${ci}">
       <span class="kimg" style="background-color:${rgb(col.rgb)}"><img src="${BASE}${col.thumb}" alt="" loading="lazy" onerror="this.remove()"></span>
       <b>${esc(col.code)}</b>${(col as any).name ? `<small>${esc(tv((col as any).name))}</small>` : ''}${(col as any).width ? `<small class="kw">${esc(tv((col as any).width))}</small>` : ''}</button>`).join('')}</div></section>`;

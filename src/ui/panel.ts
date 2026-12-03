@@ -98,7 +98,7 @@ export function buildMech() {
 }
 function slatRows(f: ReturnType<typeof fabric>, est: string) {
   const s = f.s, c = f.c, e = (k: string) => (s.est?.includes(k) ? est : ''); // values read off photos (NEOWOOD)
-  const rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), (c.name ? `${c.name} · ${c.code}` : c.code) + (s.codesPending ? ` <span class="est">${t('codePending')}</span>` : '')], [t('sp_slat'), `${s.slat} mm` + e('slat')]];
+  const rows = [[t('sp_product'), t('CAT_' + s.cat)], [t('sp_color'), (c.name ? `${c.name} · ${c.code}` : c.code)], [t('sp_slat'), `${s.slat} mm` + e('slat')]];
   const width = c.width !== undefined ? c.width : s.width; if (width) rows.push([t('sp_width'), tv(width)]);
   if (s.stack) rows.push([t('sp_stack'), s.stack.map(([d, h]) => t('stackRow', { d: String(d), s: String(h) })).join('<br>') + e('stack')]);
   rows.push([t('sp_mech'), `${t('kaset')} · ${mname(MECH_COLORS[state.mcol])}`]); // venetian blinds always have a cassette
