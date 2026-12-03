@@ -87,6 +87,33 @@ Yeni bir sürümde `npm run build` ile `dist/` üretilir ve içeriği aynı klas
 
 ---
 
+### Seçenek: GitHub Pages (sunucu gerekmez)
+
+Kaynak kod zaten GitHub'da (`buklecanttaf-oss/obaperdestudyosu`). GitHub Pages siteyi oradan derleyip ücretsiz yayınlayabilir. Projede bunun için hazır bir iş akışı vardır: `.github/workflows/pages.yml`. Bu iş akışı **yalnızca elle başlatılır**; kendiliğinden yayın yapmaz.
+
+1. **Erişim:** Repo şu an proje sahibinin kişisel GitHub hesabında. Yazılımcıya erişim vermenin iki yolu var:
+   - repoyu OBA'nın GitHub organizasyonuna aktarmak (önerilen),
+   - yazılımcıyı *Settings → Collaborators* bölümünden eklemek.
+2. **Pages'i açma:** *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
+3. **İlk yayın:** *Actions → "GitHub Pages yayını" → Run workflow*. Yaklaşık 2–3 dakika sürer. Her gönderimde otomatik yayın isteniyorsa iş akışı dosyasındaki `on:` altına `push: { branches: [main] }` eklenebilir.
+4. **Alan adı:** *Settings → Pages → Custom domain* alanına `deneyimstudyo.obaperdesan.com.tr` yazın, ardından DNS'e (Doruk Net paneli) kaydı girin:
+   - Tür: **CNAME**
+   - Ad/Host: **deneyimstudyo**
+   - Değer: **`<hesap-adı>.github.io`**. Repo hangi hesap ya da organizasyondaysa onun adı gelir; örneğin şu anki hesapla `buklecanttaf-oss.github.io`. Repo adı bu değere **eklenmez**.
+   - GitHub, ayarlarda görünen `*.pages.github.io` adresine yönlendirme yapılmamasını açıkça belirtir.
+5. **SSL:** Aynı sayfada **Enforce HTTPS** kutusunu işaretleyin. Bu seçeneğin açılması 24 saati bulabilir.
+
+**Sınırlar** (docs.github.com, *GitHub Pages limits*, Aralık 2026):
+- yayınlanan site en fazla 1 GB (bu site ≈ 323 MB),
+- ayda 100 GB esnek trafik sınırı,
+- yayın en fazla 10 dakika sürebilir.
+
+`.htaccess` dosyası GitHub Pages'te kullanılmaz; dosya türleri ve SSL GitHub tarafından ayarlanır.
+
+**Kullanım koşulu (OBA değerlendirmeli):** GitHub Pages; çevrimiçi bir işi yürütmek, e-ticaret ya da ağırlıklı olarak ticari işlem yapan siteler için ücretsiz barındırma olarak kullanılamaz. Bu site satış ya da ödeme almayan bir tanıtım ve deneyim sitesidir; yine de bu koşulun OBA tarafından değerlendirilmesi önerilir. Trafik çok yüksek olursa ayrıca kendi sunucunuz da düşünülebilir.
+
+---
+
 ## 4. Alan adını bağlama (`deneyimstudyo.obaperdesan.com.tr`)
 
 1. **DNS:** alan adının DNS yönetiminde (Doruk Net paneli) `deneyimstudyo` için bir kayıt girin:
