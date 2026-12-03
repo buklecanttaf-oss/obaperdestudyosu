@@ -17,7 +17,6 @@ Bu belge, projeyi canlıya alacak ve alan adına bağlayacak yazılımcı içind
 | Hedef alan adı | `deneyimstudyo.obaperdesan.com.tr` |
 | Kaynak kod | GitHub: `buklecanttaf-oss/obaperdestudyosu` (`main` dalı) — ayrıca bu paketteki `…-kaynak.zip` |
 | Derlenmiş site | Bu paketteki `…-site.zip` (`dist/` klasörünün içeriği) |
-| Mevcut Vercel projesi | `oba-deneyim-studyosu` (eski bir sürüm canlıda: `oba-deneyim-studyosu.vercel.app`) |
 
 ---
 
@@ -26,7 +25,7 @@ Bu belge, projeyi canlıya alacak ve alan adına bağlayacak yazılımcı içind
 Gereken: Node.js **20.19 veya üstü**. `.nvmrc` dosyasında 22 yazar.
 
 ```bash
-PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci   # playwright yalnızca geliştirme betiklerinde kullanılır; tarayıcı indirmesine gerek yok
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci   # playwright yalnızca geliştirme betiklerinde; tarayıcı indirmesine gerek yok
 npm run dev        # http://localhost:5173
 npm run typecheck  # isteğe bağlı
 npm run build      # çıktı: dist/
@@ -37,43 +36,67 @@ Derleme sonucu: `dist/` yaklaşık **323 MB**, **1.625 dosya**. En büyük tek d
 
 ---
 
-## 3. Yayınlama
+## 3. Yayınlama (statik barındırma)
 
-### Seçenek A — Vercel + GitHub bağlantısı (önerilen)
+Site yalnızca dosyalardan oluşur. Yayınlamak, derlenmiş dosyaları alan adının web kök klasörüne kopyalamaktan ibarettir. PHP, Node.js ya da veritabanı gerekmez.
 
-Repoda bir `vercel.json` vardır. Vite çerçevesini, `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci` kurulum komutunu, `npm run build` derleme komutunu ve `dist` çıktı klasörünü tanımlar; ayrıca `assets/` için uzun süreli önbellek ayarlar.
+### Adımlar
 
-1. Vercel'de mevcut `oba-deneyim-studyosu` projesini açın (ya da *Add New → Project* ile yeni bir proje oluşturun).
-2. *Settings → Git* bölümünden GitHub reposunu bağlayın; *Production Branch* `main` olmalı.
-3. Proje ayarlarında derleme komutu, çıktı klasörü ve kurulum komutu için ek bir şey girmeye gerek yoktur; `vercel.json` bunları zaten tanımlar.
-4. `main` dalına yapılan her gönderim otomatik olarak yayınlanır.
+1. Paketteki `OBA-Deneyim-Studyosu-site.zip` dosyasını açın (ya da kaynak koddan `npm run build` çalıştırıp `dist/` klasörünü kullanın).
+2. İçindeki **her şeyi** (`index.html`, `.htaccess`, `assets/`, `photo/`, `tex/`, `thumb/`, `tilehi/`, `katalog/`, `intro/`, `life/`…) alt alan adının kök klasörüne yükleyin.
+   - **cPanel / Plesk:** önce *Alt alan adları (Subdomains)* bölümünden `deneyimstudyo` alt alan adını oluşturun; panel bunun için bir klasör açar (örneğin `public_html/deneyimstudyo`). Dosyaları *Dosya Yöneticisi* ile zip olarak yükleyip orada açmak, FTP ile tek tek göndermekten çok daha hızlıdır (1.600'ü aşkın dosya, ≈ 323 MB).
+   - **FTP/SFTP:** klasör yapısını koruyarak yükleyin.
+3. **Disk kotası:** sitenin ≈ 330 MB yer kapladığını hesaba katın.
+4. `.htaccess` dosyası gizli dosyadır (adı noktayla başlar). Bazı FTP programları ve dosya yöneticileri onu göstermez ya da atlar; yüklendiğinden emin olun.
 
-**Neden bu yol?** Vercel belgelerine göre (vercel.com/docs/limits, Aralık 2026) **komut satırıyla dosya yükleyerek kurulumda kaynak boyutu sınırı Hobby planda 100 MB, Pro'da 1 GB'tır.** Bu proje 323 MB olduğu için `vercel deploy dist` komutu Hobby planda başarısız olur. Git bağlantısıyla Vercel projeyi kendisi derler; bunun için belgelenmiş bir çıktı boyutu sınırı yoktur, yalnızca derleme süresi en fazla 45 dakikadır (bu projede yaklaşık 1–2 dakika sürüyor).
+### Sunucu ayarları
 
-**Plan konusunda doğrulanması gereken bir nokta:** Vercel'in ücretsiz Hobby planı kullanım şartlarında kişisel kullanım içindir. OBA'nın ticari sitesi için Pro plan gerekebilir. Bunu Vercel'in kullanım şartlarından (vercel.com/legal/terms) teyit edin.
+**Apache (cPanel/Plesk'in çoğu):** Pakette hazır bir `.htaccess` vardır. Yapılması gereken başka bir şey yoktur. Dosya şunları ayarlar:
+- `.avif`, `.webp`, `.glb` gibi dosya türlerini tanıtır,
+- metin dosyalarını sıkıştırır,
+- önbelleği ayarlar,
+- SSL kurulduktan sonra açılabilecek isteğe bağlı bir http→https yönlendirmesi içerir.
 
-### Seçenek B — Herhangi bir statik barındırma (OBA'nın kendi sunucusu, Netlify, S3/CloudFront vb.)
+**Nginx:** `.htaccess` dosyası okunmaz; karşılığı şudur:
 
-- `…-site.zip` dosyasını açın ve içeriğini web kök klasörüne yükleyin. İçerikte `index.html` ile `assets/`, `photo/`, `tex/`, `katalog/` gibi klasörler bulunur.
-- Sunucunun `.webp`, `.avif`, `.glb`, `.pdf` ve `.json` dosyalarını doğru MIME türüyle sunduğundan emin olun.
-- `assets/` içindeki dosya adları içerik özeti (hash) taşıdığı için bu klasöre uzun süreli önbellek verilebilir. Diğer klasörler için kısa önbellek (örneğin 1 gün) önerilir.
+```nginx
+server {
+    server_name deneyimstudyo.obaperdesan.com.tr;
+    root /var/www/deneyimstudyo;          # site.zip içeriğinin bulunduğu klasör
+    index index.html;
+    types { image/avif avif; image/webp webp; model/gltf-binary glb; }   # mime.types'ta yoksa
+    gzip on; gzip_types text/css application/javascript application/json image/svg+xml;
+    location ~* \.(js|css)$ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+    location ~* \.(webp|avif|jpg|jpeg|png|pdf|glb|json)$ { add_header Cache-Control "public, max-age=604800"; }
+    location = /index.html { add_header Cache-Control "no-cache"; }
+}
+```
+
+**IIS (Windows sunucu):** `.avif`, `.webp` ve `.glb` için *MIME Types* bölümünde tür tanımı ekleyin; aksi halde bu dosyalar 404 verir:
+- `.avif` → `image/avif`
+- `.webp` → `image/webp`
+- `.glb` → `model/gltf-binary`
+
+Herhangi bir sunucuda **yönlendirme (rewrite) kuralı gerekmez**. Sayfalar adresteki `#` ile çalışır (`#katalog`, `#teknik`).
+
+### Güncelleme
+
+Yeni bir sürümde `npm run build` ile `dist/` üretilir ve içeriği aynı klasöre yeniden yüklenir. Eski dosyaları silip yenilerini koymak en temizidir. `assets/` içindeki eski dosyalar kalsa da zarar vermez.
 
 ---
 
 ## 4. Alan adını bağlama (`deneyimstudyo.obaperdesan.com.tr`)
 
-**Vercel ile:**
-1. Vercel'de *Project → Settings → Domains* bölümüne gidin ve `deneyimstudyo.obaperdesan.com.tr` adresini ekleyin. Daha önce eklenmişse orada görünür.
-2. Vercel'in gösterdiği DNS kaydını alan adının DNS yönetim paneline (Doruk Net) girin:
-   - Tür: **CNAME**
-   - Ad/Host: **deneyimstudyo**
-   - Değer: Vercel'in o ekranda gösterdiği hedef (genelde `cname.vercel-dns.com`; projeye özel farklı bir değer gösterirse onu kullanın)
-3. DNS yayıldıktan sonra Vercel SSL sertifikasını kendisi düzenler. Bu genelde dakikalar sürer, en fazla birkaç saat.
-4. İsteğe bağlı: eski `oba-deneyim-studyosu.vercel.app` adresinden yeni alan adına yönlendirme.
+1. **DNS:** alan adının DNS yönetiminde (Doruk Net paneli) `deneyimstudyo` için bir kayıt girin:
+   - site, ana sitenin barındığı sunucudaysa: **A** kaydı → sunucunun IP adresi; ya da **CNAME** → `obaperdesan.com.tr`
+   - site başka bir sunucudaysa: **A** kaydı → o sunucunun IP adresi
+   - (cPanel alt alan adını oluştururken bu kaydı çoğu zaman kendisi ekler.)
+2. **SSL:** alan adı sunucuya ulaştıktan sonra sertifikayı kurun: cPanel *AutoSSL* / *Let's Encrypt*, Plesk *SSL It!* ya da sunucuda `certbot`. Sonra `.htaccess` içindeki http→https satırlarının başındaki `#` işaretini kaldırın.
+3. DNS değişikliğinin yayılması birkaç dakika ile birkaç saat sürebilir.
 
-**Başka bir barındırma ile:** `deneyimstudyo` alt alan adını barındırmanın verdiği adrese CNAME (ya da A kaydı) ile yönlendirin ve SSL sertifikası tanımlayın.
+Sitede alan adı **sabit olarak yazılı değildir**. Paylaşım linkleri hangi adreste açılıyorsa o adresi kullanır; kodda bir şey değiştirmek gerekmez.
 
-Sitede alan adı **sabit olarak yazılı değildir**. Paylaşım linkleri hangi adreste açılıyorsa o adresi kullanır; alan adı değişince kodda bir şey değiştirmek gerekmez.
+**Eski deneme sürümü:** Projenin eski bir sürümü hâlâ `oba-deneyim-studyosu.vercel.app` adresinde yayında (proje sahibinin hesabında). Yeni site yayına girince bu kaldırılabilir; karar proje sahibinindir.
 
 ---
 

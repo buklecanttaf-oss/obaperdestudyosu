@@ -409,6 +409,7 @@ renkleri katalogda yok — gelince eklenecek.
 - Tüllerin yüksek çözünürlüklü taramaları (stor, jaluzi, dikey geldi: §5.1).
 
 ### 6.4 Canlıya alma
+Aralık 2026: kullanıcı Vercel kullanılmayacağını söyledi. Yayın statik barındırmada (cPanel/Plesk, Apache/Nginx); ayrıntı `TESLIM.md`. Apache için `public/.htaccess` derlemeye kopyalanır (MIME, sıkıştırma, önbellek).
 - Numune talebi formu + back-end (e-posta/CRM), bayi yönlendirme (ülkeye göre).
 - Hosting (Vercel/Netlify), alan adı (Oba'nın sitesi altında), analitik (simülatörde geçen süre, numune
   talebi, paylaşım tıklaması), SEO, performans (fotoğraflar WebP/AVIF, tembel yükleme).
