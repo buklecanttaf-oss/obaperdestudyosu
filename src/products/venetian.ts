@@ -16,7 +16,7 @@ import { slatPattern } from '../render/slatTexture';
 import { PITCH_RATIO, openAt, rad } from '../light/slats';
 import { drawCassette } from '../render/mechanism';
 import { layered, putLayer } from '../render/layer';
-import { SERIES } from '../data/catalog';
+import { SERIES, thickSlat } from '../data/catalog';
 import { drawBlind3D } from './venetian3d';
 
 import type { Fabric } from '../light/fabric';
@@ -28,7 +28,7 @@ const TAPE_MM = 38; // ASSUMPTION: fabric ladder tape width
 const RAIL_WOOD_MM = 28, RAIL_ALU_MM = 12; // ASSUMPTION: bottom rail height
 
 /* wooden and Truwood blinds can hang on thin cords or on fabric tapes; aluminium always on cords */
-export const hasLadderChoice = (s: Series) => s.cat === 'ahsap' || s.cat === 'truwood';
+export const hasLadderChoice = (s: Series) => thickSlat(s);
 const SS = 4;                                     // vertical supersampling
 
 /* window opening height in metres at scene y (same scale as the roller blind's sun patch) */
@@ -49,7 +49,7 @@ interface Geo {
   n: number; nh: number; t: number; railY: number; stackTop: number; pe: number; ys: number[];
 }
 function geom(s: Series, c: number): Geo {
-  const wood = s.cat === 'ahsap' || s.cat === 'truwood'; // thick slats (wood, PVC wood look)
+  const wood = thickSlat(s); // thick slats (wood, PVC wood look)
   // a venetian blind always comes with a cassette (Oba): the slats hang from the same box as the roller blind
   const head = CAS.y1 - CAS.y0;
   const rail = (wood ? RAIL_WOOD_MM : RAIL_ALU_MM) * MM;   // ASSUMPTION: bottom rail height

@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { state, dualOn, withSide } from '../state';
 import { $ } from '../util';
 import { i18n, t, mname } from '../i18n';
-import { SERIES, typeOf } from '../data/catalog';
+import { SERIES, typeOf, thickSlat } from '../data/catalog';
 import { MECH_COLORS, SIDE_CAPS, BLIND_CASSETTE, TAPE_COLORS, VALANCE, POWDER } from '../data/options';
 import { activeCassette, activeBar } from '../render/mechanism';
 import { valanceFor, valanceOn } from '../render/valance3d';
@@ -156,7 +156,7 @@ function build(again = true) {
     const st = slatMap(f, L, false), sm = new THREE.MeshStandardMaterial({ map: st, color: st ? 0xffffff : css(f.c.rgb), roughness: 0.6 }), sg = new THREE.BoxGeometry(L - 0.01, 0.0026, w);
     for (let i = 0; i < n; i++) { const s = add(new THREE.Mesh(sg, sm)); s.position.set(L / 2, -h - 0.02 - i * pitch, 0.045); s.rotation.x = 0.45; }
     add(new THREE.Mesh(new THREE.BoxGeometry(L - 0.01, 0.012, w * 0.9), satin(mc))).position.set(L / 2, -h - 0.03 - n * pitch, 0.045); // bottom rail
-    const taped = state.ladder === 'bant' && (f.s.cat === 'ahsap' || f.s.cat === 'truwood'), tc = taped ? TAPE_COLORS[state.lcol].hex : '#e8e4dc';
+    const taped = state.ladder === 'bant' && thickSlat(f.s), tc = taped ? TAPE_COLORS[state.lcol].hex : '#e8e4dc';
     const nt = Math.max(2, Math.round(L / 0.55)), tm = new THREE.MeshStandardMaterial({ color: tc, roughness: 0.95, side: THREE.DoubleSide }), tg = new THREE.PlaneGeometry(taped ? 0.038 : 0.002, n * pitch + 0.02);
     for (let i = 0; i < nt; i++) { const tp = add(new THREE.Mesh(tg, tm)); tp.position.set(0.1 + i * (L - 0.2) / (nt - 1), -h - 0.02 - (n - 1) * pitch / 2, 0.045 + w / 2 + 0.002); }
     label = `${mname(MECH_COLORS[state.mcol])} ${t('kaset').toLowerCase()}`; end.set(L, -h, 0.05);

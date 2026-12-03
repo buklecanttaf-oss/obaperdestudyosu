@@ -10,6 +10,7 @@ import { THREE, renderRegion, wx, wy, T3, roomEnv, finish, makeStage, lightStage
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CAS, FAB } from '../data/scene';
 import { state } from '../state';
+import { thickSlat } from '../data/catalog';
 import { TAPE_COLORS, BLIND_CASSETTE, MECH_COLORS } from '../data/options';
 import { slatImage } from '../render/slatTexture';
 import { rad } from '../light/slats';
@@ -91,7 +92,7 @@ export function drawBlind3D(f: Fabric, G: Geo3, look: { mul: RGB; under: number 
   cassette.position.set((cx0 + cx1) / 2, cyB + chh / 2, cz);
   finish(boxMat, MECH_COLORS[state.mcol], () => roomEnv(look.mul.map(v => v * 255 / Math.max(...look.mul)), Math.max(...look.mul), 0.5));
   // ladder: fabric tapes (wood, Truwood with "bant") or thin cords, in front and behind, from the cassette down to the rail
-  const taped = (f.s.cat === 'ahsap' || f.s.cat === 'truwood') && state.ladder === 'bant';
+  const taped = thickSlat(f.s) && state.ladder === 'bant';
   const tw = taped ? TAPE_M : 0.0016, lx = [0.1, 0.37, 0.63, 0.9].map(a => xA + a * len);
   const yTop = cyB, yBot = yRail - railH, zf = DC + w / 2 + 0.0008, zb = DC - w / 2 - 0.0008;
   const pathF = [[yTop, zf], ...front, [yStackTop, zf], [yBot, zf]], pathB = [[yTop, zb], ...back, [yStackTop, zb], [yBot, zb]];

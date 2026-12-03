@@ -46,7 +46,7 @@ function index() {
       <div class="kcbody"><p class="kkick">${esc(x(c.kicker))}</p><h2><a href="#katalog/${c.id}">${esc(x(c.title))}</a></h2>
       <p class="kmeta">${n.a ? `${n.a} ${n.la} · ` : ''}${n.b} ${L('renk', 'colours')}</p>
       <div class="kcact"><a class="kbtn" href="#katalog/${c.id}">${L('Kataloğu aç', 'Open')}</a><a class="kbtn ghost" href="${BASE}${pdfOf(c, i18n.lang)}" download>PDF</a></div></div></article>`; }).join('')}
-    <article class="kcard ksoon"><div class="kcbody"><p class="kkick">${L('Jaluzi', 'Venetian blinds')}</p><h2>NEOWOOD</h2><p class="kmeta">${L('Yakında', 'Coming soon')}</p></div></article></div>
+</div>
   ${foot(null)}`;
 }
 
@@ -71,7 +71,7 @@ function facts(c: Catalog) {
   const S = seriesOf(c).map(o => o.s); if (!S.length) return '';
   const same = (f: (s: Series) => unknown) => { const v = S.map(f); return v.every(y => y === v[0]) && v[0] != null ? v[0] : null; };
   const out: string[] = [];
-  const slats = [...new Set(S.map(s => s.slat).filter(Boolean))]; if (slats.length) out.push(`<div><dt>${t('sp_slat')}</dt><dd>${slats.sort((a, b) => a! - b!).join(' / ')} mm</dd></div>`);
+  const slats = [...new Set(S.map(s => s.slat).filter(Boolean))]; if (slats.length) out.push(`<div><dt>${t('sp_slat')}</dt><dd>${slats.sort((a, b) => a! - b!).join(' / ')} mm${S.some(s => (s as any).est?.includes('slat')) ? ` <span class="kest">${t('est')}</span>` : ''}</dd></div>`);
   const w = same(s => (s as any).width); if (w) out.push(`<div><dt>${t('sp_width')}</dt><dd>${esc(tv(String(w)))}</dd></div>`);
   const comp = same(s => (s as any).comp); if (comp) out.push(`<div><dt>${t('sp_comp')}</dt><dd>${esc(tv(String(comp)))}</dd></div>`);
   return out.join('');
@@ -83,12 +83,12 @@ function specs(s: Series) {
   if (a.ofKnown) add('sp_of', (i18n.lang === 'tr' ? '%' : '') + a.of + (i18n.lang === 'tr' ? '' : '%'));
   if (a.pleat) add(a.cell ? 'sp_cell' : 'sp_pleat', a.pleat + ' mm'); add('sp_wash', a.wash);
   add('sp_fr', a.fr); add('sp_ab', a.ab);
-  if (a.slat) add(a.cat === 'dkpvc' ? 'sp_louver' : 'sp_slat', a.slat + ' mm');
+  if (a.slat) add(a.cat === 'dkpvc' ? 'sp_louver' : 'sp_slat', a.slat + ' mm' + (a.est?.includes('slat') ? ' · ' + t('est') : ''));
   return rows.length ? `<dl class="kspec">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
 }
 function stackTable(s: Series) {
   const st = (s as any).stack as [number, number][] | undefined; if (!st) return '';
-  return `<div class="kstack"><h4>${t('sp_stack')}</h4><table><tr><th>${L('Perde boyu', 'Blind drop')}</th>${st.map(([d]) => `<td>${d} cm</td>`).join('')}</tr>
+  return `<div class="kstack"><h4>${t('sp_stack')}${(s as any).est?.includes('stack') ? ` <span class="kest">${t('est')}</span>` : ''}</h4><table><tr><th>${L('Perde boyu', 'Blind drop')}</th>${st.map(([d]) => `<td>${d} cm</td>`).join('')}</tr>
     <tr><th>${L('Toplama', 'Stack')}</th>${st.map(([, v]) => `<td>${v} cm</td>`).join('')}</tr></table></div>`;
 }
 /* the series in a room (studio picture), as Oba's catalogues show each fabric applied */
@@ -101,6 +101,7 @@ function series(s: Series, si: number, c: Catalog) {
   const big = c.kind === 'slat' || c.kind === 'vertical';
   return `<section class="kser" id="k-${s.k}"><header><div><p class="kkick">${esc(x(c.kicker))}</p><h2>${esc(tv(s.name))}</h2></div><span class="kcount">${s.colors.length} ${L('renk', 'colours')}</span></header>
     <div class="kserin"><div class="kserl">${specs(s)}${stackTable(s)}</div>${example(s, si)}</div>
+    ${(s as any).codesPending ? `<p class="kmuted">${L('Renkler OBA kartelasının fotoğrafından ölçülmüştür; renk kodları OBA\'dan bekleniyor ("Renk 01…" geçici adlardır).', 'Colours measured on a photo of OBA\'s swatch fan; the colour codes are awaited from OBA ("Renk 01…" are temporary names).')}</p>` : ''}
     <div class="ksw ${big ? 'wide' : ''}">${s.colors.map((col, ci) => `<button type="button" class="kchip" data-s="${si}" data-c="${ci}">
       <span class="kimg" style="background-color:${rgb(col.rgb)}"><img src="${BASE}${col.thumb}" alt="" loading="lazy" onerror="this.remove()"></span>
       <b>${esc(col.code)}</b>${(col as any).name ? `<small>${esc(tv((col as any).name))}</small>` : ''}${(col as any).width ? `<small class="kw">${esc(tv((col as any).width))}</small>` : ''}</button>`).join('')}</div></section>`;

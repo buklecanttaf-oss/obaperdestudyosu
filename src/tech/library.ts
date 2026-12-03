@@ -8,6 +8,7 @@ import type { F, Family, MountId, Potential, Product, Status, Txt, Video, SpecKe
 import { pend } from './types';
 
 export const SRC = {
+  neowood: 'OBA NEOWOOD ürün fotoğrafları ve renk kartelası (Aralık 2026) — ölçü ve kod içermez',
   site: 'obaperdesan.com.tr — "Perde Üretimi" ürün grupları (erişim 30.11.2026)',
   ray: 'OBA Alüminyum Ray Kataloğu (Dergi) — kapalı kasa ve etek çıtası kesitleri',
   ahsap: 'OBA Ahşap Jaluzi Kataloğu — lamel, renk/en tablosu, toplama mesafesi tablosu',
@@ -128,7 +129,12 @@ export const PRODUCTS: Product[] = [
     warnings: [txt('TRUWOOD, ahşap veya PVC jaluziyle aynı teknik özelliklere sahip kabul edilmez.', 'TRUWOOD is not assumed to share wood or PVC properties.')],
     safety: [...CHAIN_SAFETY, DRILL], videos: [SITE_VIDEOS.j25], sources: [SRC.truwood, SRC.site] })),
   product({ productId: 'neowood', productFamily: 'jaluzi', productName: txt('NEOWOOD jaluzi', 'NEOWOOD venetian'), material: txt('Neowood (ayrı malzeme ailesi)', 'Neowood (own material family)'),
-    portfolio: pend('obaperdesan.com.tr ürün gruplarında yok; teknik veri yok'), mounts: M('verify', 'verify', 'verify', 'verify', 'verify'), safety: [...CHAIN_SAFETY, DRILL] }),
+    mechanismType: txt('Üst kasa, kurdele (merdiven bandı) ve ip', 'Headrail, ladder tape and cord'),
+    portfolio: { v: true, s: 'oba', src: SRC.neowood, date: '2026-12-03' }, mounts: M('verify', 'verify', 'verify', 'verify', 'verify'),
+    specs: { slatWidthMm: { v: 50, s: 'prelim', src: SRC.neowood, note: 'Fotoğraftaki kurdele / lamel oranından tahmin; OBA doğrulamalı' }, slatRotationEnvelope: { v: 25, s: 'calc', src: SRC.calc } },
+    warnings: [txt('NEOWOOD; ahşap, Truwood veya PVC jaluziyle aynı teknik özelliklere sahip kabul edilmez. Lamel genişliği, en sınırları, toplama mesafesi ve renk kodları OBA\'dan bekleniyor.',
+      'NEOWOOD is not assumed to share wood, Truwood or PVC properties. Slat width, width limits, stack heights and colour codes are awaited from OBA.')],
+    safety: [...CHAIN_SAFETY, DRILL], sources: [SRC.neowood] }),
   product({ productId: 'pvc-jaluzi', productFamily: 'jaluzi', productName: txt('PVC jaluzi', 'PVC venetian'), portfolio: pend(), mounts: M('ok', 'ok', 'cond', 'cond', 'ok'), safety: [...CHAIN_SAFETY, DRILL] }),
   product({ productId: 'jaluzi-63', productFamily: 'jaluzi', productName: txt('63 mm jaluzi', '63 mm venetian'), portfolio: pend(), mounts: M('verify', 'verify', 'verify', 'verify', 'verify'), safety: [...CHAIN_SAFETY, DRILL] }),
   // ── Dikey ──
@@ -158,7 +164,7 @@ export const MISSING: Txt[] = [
   ['Minimum niş derinlikleri ve montaj yüzeyi ölçüleri', 'Minimum recess depths and mounting surface sizes'], ['Minimum / maksimum üretim ölçüleri ve ağırlıkları', 'Min / max production sizes and weights'],
   ['Stor boru çapları ve kumaş sarım çapı tabloları', 'Roller tube diameters and roll diameter tables'], ['Alüminyum jaluzi paket yüksekliği tabloları', 'Aluminium venetian stack height tables'],
   ['Dikey perde paket genişliği tabloları', 'Vertical blind stack width tables'], ['Plise cam çıtası montaj gereksinimleri', 'Pleated glazing-bead mounting requirements'],
-  ['TRUWOOD ağırlık, nem ve ısı verileri', 'TRUWOOD weight, moisture and heat data'], ['NEOWOOD teknik özellikleri (portföyde olup olmadığı dahil)', 'NEOWOOD technical data (incl. whether it is offered)'],
+  ['TRUWOOD ağırlık, nem ve ısı verileri', 'TRUWOOD weight, moisture and heat data'], ['NEOWOOD lamel genişliği, en sınırları, toplama tablosu ve renk kodları', 'NEOWOOD slat width, width limits, stack table and colour codes'],
   ['Motorlu sistemlerin motor, tork ve boru verileri', 'Motor, torque and tube data'], ['Montaj ve üretim toleransları', 'Installation and production tolerances'],
   ['Güncel montaj kılavuzları ve montaj videolarındaki adımların teknik onayı (zaman kodlarıyla); video bağlantıları eklendi', 'Current installation guides and technical sign-off of the steps in the videos (with time codes); video links added'],
   ['Çocuk güvenliği uygulamaları (zincir sabitleyici tipi, kordonsuz seçenekler)', 'Child safety practice (chain tensioner type, cordless options)'], ['Bakım ve servis mesafeleri', 'Service clearances'],

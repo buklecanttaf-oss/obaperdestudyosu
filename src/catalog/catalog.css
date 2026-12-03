@@ -115,3 +115,5 @@
   .ksw{grid-template-columns:repeat(6,1fr)} .ksw.wide{grid-template-columns:repeat(5,1fr)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.kest{font:600 10.5px var(--f);color:var(--warm);text-transform:none;letter-spacing:0;margin-left:4px}

@@ -1,7 +1,7 @@
 /* The digital catalogues (user, Kasım 2026: "dijital katalogları ... bu siteyle uyumlu tarzda güncelle"): Oba's 13 PDF catalogues
    rebuilt from the studio's own data — series, technical values and scanned colours (src/data/*.json, data/options.ts) — so a value
    is written once and the studio, the catalogues and their PDFs show the same. The texts below describe the product type only;
-   they state no measurement, standard or performance figure that the data does not hold. NEOWOOD is added when Oba sends its data. */
+   they state no measurement, standard or performance figure that the data does not hold. NEOWOOD: from Oba's photos and swatch fan (Aralık 2026); its codes and slat data are still to come. */
 import type { RoomId } from '../data/scene';
 
 export type Kind = 'fabric' | 'slat' | 'vertical' | 'pleat' | 'rail' | 'ada' | 'tape';
@@ -41,6 +41,9 @@ export const CATALOGS: Catalog[] = [
   { id: 'truwood', kind: 'slat', cats: ['truwood'], room: 'living', src: 'Truwood',
     title: T('Truwood Jaluzi', 'Truwood Venetian'), kicker: T('Jaluzi', 'Venetian blinds'),
     lede: T('Truwood lamelli jaluziler; ahşap jaluzi ile aynı 25 ve 50 mm genişliklerde, kurdele seçeneğiyle.', 'Venetians with Truwood slats, in the same 25 and 50 mm widths as the wood venetian, with ladder tapes as an option.') },
+  { id: 'neowood', kind: 'slat', cats: ['neowood'], room: 'living', src: 'NEOWOOD ürün fotoğrafları ve kartela (Aralık 2026)',
+    title: T('NEOWOOD Jaluzi', 'NEOWOOD Venetian'), kicker: T('Jaluzi', 'Venetian blinds'),
+    lede: T('Fırçalanmış dokulu, ışıltılı yüzeyli NEOWOOD lameller; 21 renk, kurdele ve kasa lamel rengine uygun seçilebilir.', 'NEOWOOD slats with a brushed, sparkling surface; 21 colours, with ladder tape and headrail to match.') },
   { id: 'dikey', kind: 'vertical', cats: ['dkpvc'], room: 'living', src: 'Dikey PVC',
     title: T('Dikey PVC', 'Vertical PVC'), kicker: T('Dikey perde', 'Vertical blinds'),
     lede: T('Yana toplanan PVC lameller: geniş camlar, balkon kapıları ve ofisler için.', 'PVC louvres that stack to the side: for wide glazing, balcony doors and offices.') },

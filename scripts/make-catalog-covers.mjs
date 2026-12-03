@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 
 const J = f => JSON.parse(fs.readFileSync(`src/data/${f}.json`, 'utf8'));
-const ALL = [...J('fabrics'), ...J('blinds'), ...J('verticals'), ...J('pleats'), ...J('cells')]; // the order of SERIES (data/catalog.ts)
+const ALL = [...J('fabrics'), ...J('blinds'), ...J('verticals'), ...J('pleats'), ...J('cells'), ...J('neowood')]; // the order of SERIES (data/catalog.ts)
 const idx = (k, code) => { const s = ALL.findIndex(x => x.k === k); if (s < 0) throw new Error('no series ' + k); const c = code ? ALL[s].colors.findIndex(x => x.code === code) : 0; return { series: s, color: Math.max(0, c) }; };
 const first = (cat, ci = 0) => { const s = ALL.findIndex(x => x.cat === cat); return { series: s, color: ci }; };
 
@@ -19,6 +19,7 @@ const COVERS = [
   { id: 'alu', room: 'living', sel: idx('al25'), blind: 0.75 },
   { id: 'ahsap', room: 'living', sel: idx('aj50', 'AJ560'), blind: 0.7, ladder: 'bant', lcol: 5 },
   { id: 'truwood', room: 'living', sel: idx('tw50', 'TRU80'), blind: 0.7 },
+  { id: 'neowood', room: 'living', sel: idx('nw50', 'Renk 16'), blind: 0.7, ladder: 'bant', lcol: 6, mcol: 7 },
   { id: 'dikey', room: 'living', sel: first('dkpvc', 0), blind: 1 },
   { id: 'ray', room: 'living', sel: first('duz', 0), mech: 'kaset', mcol: 1, detail: 'end' },
   { id: 'ada', room: 'living', sel: first('stor', 1), ada: true, acol: 1, blind: 0.6 },

@@ -12,6 +12,7 @@ import blinds from './blinds.json';
 import verticals from './verticals.json';
 import pleats from './pleats.json';
 import cells from './cells.json';
+import neowood from './neowood.json'; // last: series indices of the others stay as saved views keep them
 import categories from './categories.json';
 import measured from './measured.json';
 
@@ -42,6 +43,8 @@ export interface Series {
   slat?: number;                  // slat width, mm
   stack?: [number, number][];     // catalogue stack heights: [drop cm, stack cm]
   perforated?: boolean; blackout?: boolean;
+  est?: string[];                 // values read off photos, shown as 'tahmini' (NEOWOOD: slat, stack)
+  codesPending?: boolean;         // colour codes not yet given by Oba (NEOWOOD: "Renk 01…")
   woodgrain?: boolean;            // aluminium printed with a wood pattern (the wood group always has grain)
   profile?: 'flat' | 'curved' | 'grooved'; // vertical louvers: cross-section
   pleat?: number; wash?: string; cell?: boolean; // cell: honeycomb (double layer with air cells)
@@ -54,7 +57,7 @@ export const CATEGORIES: Category[] = categories as Category[];
 export const CAT: Record<string, Category> = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 export const TYPES = [...new Set(CATEGORIES.map(c => c.type))];
 
-export const SERIES: Series[] = ([...fabrics, ...blinds, ...verticals, ...pleats, ...cells] as any[]).map(s => ({
+export const SERIES: Series[] = ([...fabrics, ...blinds, ...verticals, ...pleats, ...cells, ...neowood] as any[]).map(s => ({
   // id: series key + code in lower-case letters and digits only (codes like "TRU X-300"; '-' separates token fields)
   ...s, colors: s.colors.map((c: any) => { const id = s.k + '-' + String(c.code).toLowerCase().replace(/[^a-z0-9]/g, ''); return { ...c, id, file: 'tex/' + id + '.jpg', thumb: 'thumb/' + id + '.jpg' }; }),
 }));
@@ -62,6 +65,8 @@ for (const s of SERIES) if (!CAT[s.cat]) throw new Error(`catalogue: ${s.name} h
 
 export const lightModel = (s: Series) => CAT[s.cat].light;
 export const typeOf = (s: Series) => CAT[s.cat].type;
+/* thick slats (wood, Truwood, NEOWOOD): deeper stack, fabric ladder tape as a choice */
+export const thickSlat = (s: { cat: string }) => s.cat === 'ahsap' || s.cat === 'truwood' || s.cat === 'neowood';
 
 export const ID2: Record<string, [number, number]> = {};
 SERIES.forEach((s, si) => s.colors.forEach((c, ci) => { ID2[c.id] = [si, ci]; }));

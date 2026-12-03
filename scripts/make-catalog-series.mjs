@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 
 const J = f => JSON.parse(fs.readFileSync(`src/data/${f}.json`, 'utf8'));
-const ALL = [...J('fabrics'), ...J('blinds'), ...J('verticals'), ...J('pleats'), ...J('cells')]; // the order of SERIES (data/catalog.ts)
+const ALL = [...J('fabrics'), ...J('blinds'), ...J('verticals'), ...J('pleats'), ...J('cells'), ...J('neowood')]; // the order of SERIES (data/catalog.ts)
 const exampleColor = n => Math.floor(n / 2); // keep in step with src/catalog/data.ts
 // catalogue → its groups and the rooms its pictures use, in turn (keep in step with CATALOGS[].cats)
 const CATS = {
@@ -14,12 +14,12 @@ const CATS = {
   tul: [['tul'], ['living']], screen: [['screen'], ['living']],
   plise: [['plise'], ['living']], honeycomb: [['petek', 'petekbo'], ['living']],
   alu: [['alu'], ['living']], ahsap: [['ahsap'], ['living']], truwood: [['truwood'], ['living']],
-  dikey: [['dkpvc'], ['living']],
+  neowood: [['neowood'], ['living']], dikey: [['dkpvc'], ['living']],
 };
 const jobs = [];
 for (const [id, [cats, rooms]] of Object.entries(CATS)) {
   if (process.argv[2] && process.argv[2] !== id) continue;
-  ALL.map((s, i) => ({ s, i })).filter(({ s }) => cats.includes(s.cat)).forEach(({ s, i }, n) => jobs.push({ k: s.k, sel: { series: i, color: exampleColor(s.colors.length) }, room: rooms[n % rooms.length], vertical: s.cat === 'dkpvc', slat: ['alu', 'ahsap', 'truwood'].includes(s.cat) }));
+  ALL.map((s, i) => ({ s, i })).filter(({ s }) => cats.includes(s.cat)).forEach(({ s, i }, n) => jobs.push({ k: s.k, sel: { series: i, color: exampleColor(s.colors.length) }, room: rooms[n % rooms.length], vertical: s.cat === 'dkpvc', slat: ['alu', 'ahsap', 'truwood', 'neowood'].includes(s.cat) }));
 }
 fs.mkdirSync('public/katalog/s', { recursive: true });
 const b = await chromium.launch({ channel: 'chrome' });
